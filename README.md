@@ -12,3 +12,4 @@ Incorporar los distintos tipos de enemigos, sus comportamientos, las horas y la 
 
 4. Progresion y economia
 Implementar las mejoras, la tienda, los impuestos y las condiciones de victoria y derrota. 
+
