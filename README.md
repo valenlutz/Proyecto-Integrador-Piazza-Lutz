@@ -29,18 +29,18 @@ El sistema implementa **Model–View–Presenter (MVP)** estricto para desacopla
 
 ### Modelo y Servicios (`Model` & `Services` — C# puro)
 - **Grilla y Entidades:**
-  - `Board`: Matriz de `Entity` sin referencias nulas gracias al patrón *Null Object* (`Air`).
+  - `Board` (20×20): Matriz de `List<Entity>` (`List<Entity>[,]`), permitiendo coexistencia en la misma casilla (por ej. moneda + explosión + enemigo) con `Air` como *Null Object* cuando la celda está vacía y máximo 1 `Enemy` por celda.
   - `Entity` (abstracta): Posición (`Vector2Int`) y `CheckCollision(GameManager)`. Subclases: `Player`, `Enemy`, `Coin`, `Explosion`, `Air`.
-  - `Player`: Fusiona estado y entidad en grilla (`Direction: Vector2Int`, `Balance`, `RoundEarnings`).
+  - `Player`: Fusiona estado y entidad en grilla (`Direction: Vector2Int`, `Balance`, `RoundEarnings`, `MoveCooldown`). Movimiento discreto celda a celda (~0.12s hold-repeat).
   - `CollisionManager` (abstracta): `ExplosionCollision`, `CoinCollision`, `EnemyCollision`. Chocar con un enemigo no mata al jugador (bloquea el paso).
 - **Economía:**
   - `StoreManager`: Gestiona el nivel y costo exponencial de las 5 mejoras (`Radius`, `Time`, `Speed`, `Damage`, `Luck`).
-  - `TaxManager`: Calcula el impuesto cada 5 rondas (base inicial 100 monedas, escalado progresivo) y verifica solvencia.
+  - `TaxManager`: Calcula el impuesto cada 5 rondas (base inicial 100 monedas, escalado progresivo `100 * 1.6^(bloque-1)`) y verifica solvencia.
 - **Servicios Externos con Fallback:**
   - `ITriviaService`: `GeminiTriviaService` (vía proxy ligero Cloudflare Worker / Vercel para no exponer la API Key en el cliente WebGL) + `LocalJsonTriviaService` (banco local JSON clasificado por dificultad 1–50 ante corte de red, timeout o error).
-  - `ITranslationService`: `ApiTranslationService` (API pública sin clave como MyMemory) + `LocalTranslationService` (diccionario local de respaldo).
-- **Persistencia (`LocalStorage`):**
-  - **Punto de recuperación documentado:** Se guarda automáticamente **al inicio de cada ronda** (inmediatamente después de cerrar la tienda/impuestos de la ronda previa).
+  - `ITranslationService`: `ApiTranslationService` (API pública sin clave como MyMemory con caché en memoria/`PlayerPrefs`) + `LocalTranslationService` (diccionario local de respaldo ES/EN).
+- **Persistencia (`ISaveStorage` / `LocalStorage` vía `PlayerPrefs`):**
+  - **Punto de recuperación documentado:** Se guarda automáticamente **al inicio de cada ronda** (inmediatamente después de cerrar la tienda/impuestos de la ronda previa) y se limpia al ocurrir **Victoria** o **Bancarrota**.
   - **Datos persistidos:** Ronda actual, dinero disponible (`Balance`), valor del próximo impuesto (`CurrentTax`) y nivel de cada una de las 5 mejoras. Al cargar, la ronda se reconstruye limpia desde su segundo inicial.
 
 ---
@@ -55,12 +55,12 @@ Ningún enemigo puede superponerse con otro en la misma casilla de `Board`.
 | **6** | `Evasive` | Sour Dodger | Media | Media | Se aleja del `Player` al detectar su posición cercana. |
 | **11** | `Greedy` | Golden Glutton | Media | Media | Busca la `Coin` más cercana en el `Board` y la consume al pisarla. |
 | **16** | `Tank` | Fudge Golem | Muy Alta | Muy Lenta | Movimiento lento; suelta gran cantidad de monedas al morir. |
-| **21** | `Ghost` | Cotton Phantom | Media | Media | Se vuelve invisible e inmune por intervalos regulares de segundos. |
+| **21** | `Ghost` | Cotton Phantom | Media | Media | Alterna intervalos regulares (3s visible / 2s invisible e inmune al daño). |
 | **26** | `Fast` | Espresso Bean | Baja | Muy Rápida | Movimiento errático básico pero a alta velocidad de casillas/seg. |
-| **31** | `Mimic` | Mirror Taffy | Media |Igual al jugador| Copia la dirección (`Vector2Int`) de los inputs del jugador. |
-| **36** | `Immolator` | Pop-Rock Bomb | Media | Media | Explota tras unos segundos y elimina enemigos cercanos **sin que generen monedas**. |
-| **41** | `Slime` | Jelly Splitter | Media | Lenta | Al morir se divide en partes pequeñas, débiles y lentas en casillas vacías cercanas. |
-| **46** | `Teleporter` | WonkaVision | Media | Media | Al recibir daño sin morir, se teletransporta a una casilla vacía aleatoria (`Air`). |
+| **31** | `Mimic` | Mirror Taffy | Media | Igual al jugador | Copia la dirección (`Vector2Int`) del último input del jugador. |
+| **36** | `Immolator` | Pop-Rock Bomb | Media | Media | Detona a los 5s de spawnear y elimina enemigos cercanos **sin que generen monedas**. |
+| **41** | `ToothDecay` | Cavity Crunch | Media | Media | Al pasar sobre o adyacente a una `Coin`, la vuelve quebradiza (`IsBrittle = true`); las explosiones del jugador o `Immolator` la destruyen. |
+| **46** | `Teleporter` | WonkaVision | Media | Media | Al recibir daño no letal, se teletransporta a una casilla sin enemigo aleatoria. |
 
 ---
 
