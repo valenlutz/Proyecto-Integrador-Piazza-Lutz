@@ -29,10 +29,10 @@ El sistema implementa **Model–View–Presenter (MVP)** estricto para desacopla
 
 ### Modelo y Servicios (`Model` & `Services` — C# puro)
 - **Grilla y Entidades:**
-  - `Board` (20×20): Matriz de `List<Entity>` (`List<Entity>[,]`), permitiendo coexistencia en la misma casilla (por ej. moneda + explosión + enemigo) con `Air` como *Null Object* cuando la celda está vacía y máximo 1 `Enemy` por celda.
-  - `Entity` (abstracta): Posición (`Vector2Int`) y `CheckCollision(GameManager)`. Subclases: `Player`, `Enemy`, `Coin`, `Explosion`, `Air`.
-  - `Player`: Fusiona estado y entidad en grilla (`Direction: Vector2Int`, `Balance`, `RoundEarnings`, `MoveCooldown`). Movimiento discreto celda a celda (~0.12s hold-repeat).
-  - `CollisionManager` (abstracta): `ExplosionCollision`, `CoinCollision`, `EnemyCollision`. Chocar con un enemigo no mata al jugador (bloquea el paso).
+  - `Board` (20×20) y `Cell`: `Board` administra una matriz `Cell[,]` (20×20). Cada `Cell` mantiene una `List<Entity>` ordenada automáticamente por `Precedence` (`1 = Explosion`, `2 = Enemy / Player`, `3 = Coin`); una celda vacía simplemente tiene `Entities.Count == 0` (`IsEmpty == true`, sin clase `Air`). Máximo 1 `Coin` por celda (si se genera otra en la misma celda, acumula su valor) y máximo 1 entidad sólida (`BlocksMovement == true`) por celda.
+  - `Entity` (abstracta): `Position` (`Vector2Int`), propiedades polimórficas (`Precedence`, `BlocksMovement`, `CanConsumeCoins`, `IsDestructibleByExplosion`) y métodos `CanEnterCell(Cell)` / `CheckCollision(Cell, GameManager)`. Subclases: `Player`, `Enemy`, `Coin`, `Explosion`.
+  - `Player`: Hereda de `Entity` (`Precedence => 2`, `BlocksMovement => true`), con `Direction: Vector2Int`, `Balance`, `RoundEarnings`, `MoveCooldownRemaining`, `ExplosionCooldownRemaining`, `ExplosionRadius`, `ExplosionDamage` y `ExplosionCooldown`. Movimiento discreto celda a celda (`0.12s` cooldown).
+  - `CollisionManager` (abstracta): `CanEnter(Entity, Cell)` y `ManageCollision(Entity, Cell, GameManager)`. Subclases: `ExplosionCollision`, `EnemyCollision`, `CoinCollision`. Cada `Cell` ejecuta `ResolveCollisions(GameManager)` sobre un *snapshot* ordenado por `Precedence` (`1 -> 2 -> 3`). Chocar con un enemigo bloquea el paso mediante `EnemyCollision` sin matar al jugador.
 - **Economía:**
   - `StoreManager`: Gestiona el nivel y costo exponencial de las 5 mejoras (`Radius`, `Time`, `Speed`, `Damage`, `Luck`).
   - `TaxManager`: Calcula el impuesto cada 5 rondas (base inicial 100 monedas, escalado progresivo `100 * 1.6^(bloque-1)`) y verifica solvencia.
@@ -49,7 +49,7 @@ El sistema implementa **Model–View–Presenter (MVP)** estricto para desacopla
 
 Ningún enemigo puede superponerse con otro en la misma casilla de `Board`.
 
-| Ronda | Clase (`Enemy`) | Temática Wonka | Vida | Velocidad | Comportamiento (`behaviour()`) |
+| Ronda | Clase (`Enemy`) | Temática Wonka | Vida | Velocidad | Comportamiento (`Behaviour()`) |
 | :---: | :--- | :--- | :---: | :---: | :--- |
 | **1** | `Basic` | Choco-Mite | Baja | Lenta | Deambula aleatoriamente por casillas vacías adyacentes. |
 | **6** | `Evasive` | Sour Dodger | Media | Media | Se aleja del `Player` al detectar su posición cercana. |
@@ -77,7 +77,7 @@ Ningún enemigo puede superponerse con otro en la misma casilla de `Board`.
 ## 5. Hoja de Ruta y Entregables
 
 - [x] **Etapa 1 — Diseño y planificación:** Temática, 10 enemigos, arquitectura MVP y diagrama de clases (`integrador.drawio`).
-- [ ] **Etapa 2 — Núcleo del juego:** `Board`, `Player` (`Vector2Int`), temporizador de rondas y `Explosion` en cruz.
+- [ ] **Etapa 2 — Núcleo del juego:** `Board` (`Cell[,]` 20×20), `Entity`, `Player` (`Vector2Int`), `Explosion` en cruz, `CollisionManager` por precedencia y temporizador de rondas (`20s`; en Etapa 2, antes de Etapas 4–5, al llegar a `0` reinicia la Ronda 1).
 - [ ] **Etapa 3 — Enemigos y combate:** Los 10 subtipos de `Enemy`, hordas (`RoundEnemiesData`) y recolección de `Coin`.
 - [ ] **Etapa 4 — Progresión y economía:** `StoreManager`, `TaxManager`, condiciones de victoria (ronda 50) y bancarrota.
 - [ ] **Etapa 5 — Versión local completa (Hito 17/11):** Flujo completo de pantallas con `LocalJsonTriviaService` y `LocalTranslationService`.

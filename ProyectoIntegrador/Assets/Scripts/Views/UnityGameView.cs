@@ -1,0 +1,785 @@
+using System.Collections.Generic;
+using IncrementalExplosions.Model;
+using IncrementalExplosions.Presenters;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace IncrementalExplosions.Views
+{
+    /// <summary>
+    /// World-space 2D grid renderer and responsive Wonka-themed HUD implementing <see cref="IGameView"/>.
+    /// Generates all sprites procedurally so Stage 2 runs with zero external art assets.
+    /// </summary>
+    public class UnityGameView : MonoBehaviour, IGameView
+    {
+        private const int SpriteResolution = 16;
+        private const float DefaultOrthographicSize = 11.5f;
+        private const float FeedbackDisplayDuration = 1.2f;
+
+        private readonly List<SpriteRenderer> _entityRendererPool = new List<SpriteRenderer>();
+        private readonly List<Texture2D> _generatedTextures = new List<Texture2D>();
+        private readonly List<Sprite> _generatedSprites = new List<Sprite>();
+
+        private Transform _boardRoot;
+        private Transform _entitiesRoot;
+        private Camera _mainCamera;
+        private Canvas _uiCanvas;
+        private Font _uiFont;
+
+        private Text _roundText;
+        private Text _timerText;
+        private Text _balanceText;
+        private Text _earningsText;
+        private Text _feedbackText;
+
+        private Sprite _floorLightSprite;
+        private Sprite _floorDarkSprite;
+        private Sprite _borderSprite;
+        private Sprite _playerSprite;
+        private Sprite _coinBronzeSprite;
+        private Sprite _coinSilverSprite;
+        private Sprite _coinGoldSprite;
+        private Sprite _goldenTicketSprite;
+        private Sprite _enemySprite;
+        private Sprite _explosionSprite;
+
+        private bool _isInitialized;
+        private int _boardWidth = GameBalanceConfig.BoardWidth;
+        private int _boardHeight = GameBalanceConfig.BoardHeight;
+        private int _lastScreenWidth;
+        private int _lastScreenHeight;
+        private float _feedbackTimer;
+        private float _explosionFlashTimer;
+
+        /// <summary>
+        /// Gets the root transform of the HUD Canvas so input controls (such as the D-Pad) can share it.
+        /// </summary>
+        public Transform UiCanvasTransform
+        {
+            get
+            {
+                EnsureInitialized(_boardWidth, _boardHeight);
+                return _uiCanvas != null ? _uiCanvas.transform : null;
+            }
+        }
+
+        private void Awake()
+        {
+            EnsureInitialized(_boardWidth, _boardHeight);
+        }
+
+        private void Update()
+        {
+            if (Screen.width != _lastScreenWidth || Screen.height != _lastScreenHeight)
+            {
+                UpdateCameraProjection();
+            }
+
+            if (_feedbackTimer > 0f && _feedbackText != null)
+            {
+                _feedbackTimer -= Time.deltaTime;
+                float alpha = Mathf.Clamp01(_feedbackTimer / FeedbackDisplayDuration);
+                Color color = _feedbackText.color;
+                color.a = alpha;
+                _feedbackText.color = color;
+
+                if (_feedbackTimer <= 0f)
+                {
+                    _feedbackText.gameObject.SetActive(false);
+                }
+            }
+
+            if (_explosionFlashTimer > 0f)
+            {
+                _explosionFlashTimer = Mathf.Max(0f, _explosionFlashTimer - Time.deltaTime);
+            }
+        }
+
+        private void OnDestroy()
+        {
+            foreach (Sprite sprite in _generatedSprites)
+            {
+                if (sprite != null)
+                {
+                    Destroy(sprite);
+                }
+            }
+
+            foreach (Texture2D texture in _generatedTextures)
+            {
+                if (texture != null)
+                {
+                    Destroy(texture);
+                }
+            }
+
+            _generatedSprites.Clear();
+            _generatedTextures.Clear();
+        }
+
+        /// <summary>
+        /// Ensures sprites, board floor/border, camera, EventSystem, and HUD Canvas are created.
+        /// Safe to call multiple times.
+        /// </summary>
+        public void EnsureInitialized(int width, int height)
+        {
+            if (_isInitialized && width == _boardWidth && height == _boardHeight)
+            {
+                return;
+            }
+
+            _boardWidth = width;
+            _boardHeight = height;
+
+            if (!_isInitialized)
+            {
+                _uiFont = LoadBuiltinFont();
+                CreateProceduralSprites();
+                EnsureEventSystem();
+                CreateHudCanvas();
+                _isInitialized = true;
+            }
+
+            RebuildStaticBoard(_boardWidth, _boardHeight);
+            ConfigureCamera(_boardWidth, _boardHeight);
+        }
+
+        public void RenderBoard(Board board, Player player)
+        {
+            if (board == null)
+            {
+                return;
+            }
+
+            EnsureInitialized(board.Width, board.Height);
+
+            int poolIndex = 0;
+            for (int x = 0; x < board.Width; x++)
+            {
+                for (int y = 0; y < board.Height; y++)
+                {
+                    Cell cell = board.GetCell(x, y);
+                    IReadOnlyList<Entity> entities = cell.Entities;
+
+                    for (int i = 0; i < entities.Count; i++)
+                    {
+                        Entity entity = entities[i];
+                        Sprite sprite = GetSpriteForEntity(entity);
+                        if (sprite == null)
+                        {
+                            continue;
+                        }
+
+                        SpriteRenderer renderer = GetOrCreatePooledRenderer(poolIndex++);
+                        renderer.gameObject.SetActive(true);
+                        renderer.sprite = sprite;
+                        renderer.sortingOrder = GetSortingOrder(entity);
+                        renderer.color = Color.white;
+                        renderer.flipX = entity is Player p && p.Direction.x < 0;
+                        renderer.transform.position = new Vector3(x, y, 0f);
+                        renderer.transform.localScale = GetEntityScale(entity);
+                    }
+                }
+            }
+
+            for (int i = poolIndex; i < _entityRendererPool.Count; i++)
+            {
+                if (_entityRendererPool[i].gameObject.activeSelf)
+                {
+                    _entityRendererPool[i].gameObject.SetActive(false);
+                }
+            }
+        }
+
+        public void UpdateHud(int round, float timeRemaining, int balance, int roundEarnings)
+        {
+            EnsureInitialized(_boardWidth, _boardHeight);
+
+            if (_roundText != null)
+            {
+                _roundText.text = $"ROUND {round}";
+            }
+
+            if (_timerText != null)
+            {
+                float clampedTime = Mathf.Max(0f, timeRemaining);
+                _timerText.text = $"TIME: {clampedTime:0.0}s";
+                _timerText.color = clampedTime <= 5f
+                    ? new Color(1f, 0.45f, 0.35f, 1f)
+                    : new Color(1f, 0.94f, 0.78f, 1f);
+            }
+
+            if (_balanceText != null)
+            {
+                _balanceText.text = $"BALANCE: {balance} G";
+            }
+
+            if (_earningsText != null)
+            {
+                _earningsText.text = $"EARNINGS: {roundEarnings} G";
+            }
+        }
+
+        public void ShowExplosionEffect(IReadOnlyList<Vector2Int> cells)
+        {
+            EnsureInitialized(_boardWidth, _boardHeight);
+            _explosionFlashTimer = GameBalanceConfig.ExplosionDuration;
+        }
+
+        public void ShowCoinCollectedEffect(Vector2Int position, int value)
+        {
+            EnsureInitialized(_boardWidth, _boardHeight);
+
+            if (_feedbackText == null)
+            {
+                return;
+            }
+
+            _feedbackText.text = $"+{value} G!";
+            _feedbackText.color = value >= (int)CoinType.GoldenTicket
+                ? new Color(1f, 0.92f, 0.25f, 1f)
+                : new Color(1f, 0.85f, 0.45f, 1f);
+            _feedbackText.gameObject.SetActive(true);
+            _feedbackTimer = FeedbackDisplayDuration;
+        }
+
+        private static int GetSortingOrder(Entity entity)
+        {
+            // Model Precedence: 1 = Explosion (top), 2 = Player/Enemy (middle), 3 = Coin (bottom)
+            // SortingOrder: Floor = 0, Coin = 10, Player/Enemy = 20, Explosion = 30
+            return (4 - Mathf.Clamp(entity.Precedence, 1, 3)) * 10;
+        }
+
+        private Vector3 GetEntityScale(Entity entity)
+        {
+            if (entity is Explosion && _explosionFlashTimer > 0f)
+            {
+                float pulse = 1f + 0.14f * (_explosionFlashTimer / GameBalanceConfig.ExplosionDuration);
+                return new Vector3(pulse, pulse, 1f);
+            }
+
+            return Vector3.one;
+        }
+
+        private Sprite GetSpriteForEntity(Entity entity)
+        {
+            if (entity is Explosion)
+            {
+                return _explosionSprite;
+            }
+
+            if (entity is Player)
+            {
+                return _playerSprite;
+            }
+
+            if (entity is Enemy)
+            {
+                return _enemySprite;
+            }
+
+            if (entity is Coin coin)
+            {
+                switch (coin.Type)
+                {
+                    case CoinType.Bronze:
+                        return _coinBronzeSprite;
+                    case CoinType.Silver:
+                        return _coinSilverSprite;
+                    case CoinType.Gold:
+                        return _coinGoldSprite;
+                    case CoinType.GoldenTicket:
+                        return _goldenTicketSprite;
+                    default:
+                        return _coinBronzeSprite;
+                }
+            }
+
+            return null;
+        }
+
+        private SpriteRenderer GetOrCreatePooledRenderer(int index)
+        {
+            while (_entityRendererPool.Count <= index)
+            {
+                var go = new GameObject($"EntityRenderer_{_entityRendererPool.Count}");
+                go.transform.SetParent(_entitiesRoot, false);
+                var sr = go.AddComponent<SpriteRenderer>();
+                go.SetActive(false);
+                _entityRendererPool.Add(sr);
+            }
+
+            return _entityRendererPool[index];
+        }
+
+        private void RebuildStaticBoard(int width, int height)
+        {
+            if (_boardRoot != null)
+            {
+                Destroy(_boardRoot.gameObject);
+            }
+
+            var boardGo = new GameObject("BoardRoot");
+            boardGo.transform.SetParent(transform, false);
+            _boardRoot = boardGo.transform;
+
+            var floorRoot = new GameObject("FloorAndBorder").transform;
+            floorRoot.SetParent(_boardRoot, false);
+
+            var entitiesGo = new GameObject("EntitiesRoot");
+            entitiesGo.transform.SetParent(_boardRoot, false);
+            _entitiesRoot = entitiesGo.transform;
+            _entityRendererPool.Clear();
+
+            for (int x = -1; x <= width; x++)
+            {
+                for (int y = -1; y <= height; y++)
+                {
+                    bool isBorder = x < 0 || x >= width || y < 0 || y >= height;
+                    var tileGo = new GameObject(isBorder ? $"Border_{x}_{y}" : $"Tile_{x}_{y}");
+                    tileGo.transform.SetParent(floorRoot, false);
+                    tileGo.transform.position = new Vector3(x, y, 0f);
+
+                    var sr = tileGo.AddComponent<SpriteRenderer>();
+                    if (isBorder)
+                    {
+                        sr.sprite = _borderSprite;
+                        sr.sortingOrder = -5;
+                    }
+                    else
+                    {
+                        sr.sprite = (x + y) % 2 == 0 ? _floorDarkSprite : _floorLightSprite;
+                        sr.sortingOrder = 0;
+                    }
+                }
+            }
+        }
+
+        private void ConfigureCamera(int width, int height)
+        {
+            _mainCamera = Camera.main;
+            if (_mainCamera == null)
+            {
+                _mainCamera = FindObjectOfType<Camera>();
+            }
+
+            if (_mainCamera == null)
+            {
+                var camGo = new GameObject("Main Camera");
+                camGo.tag = "MainCamera";
+                _mainCamera = camGo.AddComponent<Camera>();
+                camGo.AddComponent<AudioListener>();
+            }
+
+            _mainCamera.orthographic = true;
+            _mainCamera.clearFlags = CameraClearFlags.SolidColor;
+            _mainCamera.backgroundColor = new Color(0.14f, 0.07f, 0.06f, 1f);
+            _mainCamera.transform.position = new Vector3((width - 1) * 0.5f, (height - 1) * 0.5f, -10f);
+            _mainCamera.transform.rotation = Quaternion.identity;
+
+            UpdateCameraProjection();
+        }
+
+        private void UpdateCameraProjection()
+        {
+            if (_mainCamera == null)
+            {
+                return;
+            }
+
+            _lastScreenWidth = Screen.width;
+            _lastScreenHeight = Screen.height;
+
+            float aspect = _mainCamera.aspect;
+            if (aspect <= 0.01f && Screen.height > 0)
+            {
+                aspect = (float)Screen.width / Screen.height;
+            }
+
+            float minSizeForWidth = (_boardWidth * 0.5f + 1.5f) / Mathf.Max(0.25f, aspect);
+            _mainCamera.orthographicSize = Mathf.Max(DefaultOrthographicSize, minSizeForWidth);
+        }
+
+        private void EnsureEventSystem()
+        {
+            if (FindObjectOfType<EventSystem>() != null)
+            {
+                return;
+            }
+
+            var eventSystemGo = new GameObject("EventSystem");
+            eventSystemGo.AddComponent<EventSystem>();
+            eventSystemGo.AddComponent<StandaloneInputModule>();
+        }
+
+        private void CreateHudCanvas()
+        {
+            var canvasGo = new GameObject("WonkaHudCanvas");
+            canvasGo.transform.SetParent(transform, false);
+
+            _uiCanvas = canvasGo.AddComponent<Canvas>();
+            _uiCanvas.renderMode = RenderMode.ScreenSpaceOverlay;
+            _uiCanvas.sortingOrder = 100;
+
+            var scaler = canvasGo.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
+            scaler.matchWidthOrHeight = 0.5f;
+
+            canvasGo.AddComponent<GraphicRaycaster>();
+
+            // Top Wonka velvet banner
+            var topBarGo = new GameObject("TopHudPanel");
+            topBarGo.transform.SetParent(canvasGo.transform, false);
+            var topBarRect = topBarGo.AddComponent<RectTransform>();
+            topBarRect.anchorMin = new Vector2(0f, 1f);
+            topBarRect.anchorMax = new Vector2(1f, 1f);
+            topBarRect.pivot = new Vector2(0.5f, 1f);
+            topBarRect.offsetMin = new Vector2(0f, -88f);
+            topBarRect.offsetMax = Vector2.zero;
+
+            var topBarBg = topBarGo.AddComponent<Image>();
+            topBarBg.color = new Color(0.21f, 0.08f, 0.28f, 0.9f);
+
+            // Golden bottom trim line on HUD banner
+            var trimGo = new GameObject("GoldTrim");
+            trimGo.transform.SetParent(topBarGo.transform, false);
+            var trimRect = trimGo.AddComponent<RectTransform>();
+            trimRect.anchorMin = new Vector2(0f, 0f);
+            trimRect.anchorMax = new Vector2(1f, 0f);
+            trimRect.pivot = new Vector2(0.5f, 0f);
+            trimRect.sizeDelta = new Vector2(0f, 4f);
+            var trimImg = trimGo.AddComponent<Image>();
+            trimImg.color = new Color(0.93f, 0.75f, 0.22f, 1f);
+
+            _roundText = CreateHudText("RoundText", topBarGo.transform, new Vector2(0.02f, 0f), new Vector2(0.22f, 1f), TextAnchor.MiddleLeft, 30, new Color(1f, 0.86f, 0.35f, 1f));
+            _timerText = CreateHudText("TimerText", topBarGo.transform, new Vector2(0.24f, 0f), new Vector2(0.48f, 1f), TextAnchor.MiddleCenter, 32, new Color(1f, 0.94f, 0.78f, 1f));
+            _balanceText = CreateHudText("BalanceText", topBarGo.transform, new Vector2(0.50f, 0f), new Vector2(0.74f, 1f), TextAnchor.MiddleCenter, 30, new Color(0.98f, 0.88f, 0.56f, 1f));
+            _earningsText = CreateHudText("EarningsText", topBarGo.transform, new Vector2(0.76f, 0f), new Vector2(0.98f, 1f), TextAnchor.MiddleRight, 30, new Color(0.62f, 0.96f, 0.65f, 1f));
+
+            // Coin pickup feedback banner
+            _feedbackText = CreateHudText(
+                "CoinFeedbackText",
+                canvasGo.transform,
+                new Vector2(0.35f, 0.80f),
+                new Vector2(0.65f, 0.89f),
+                TextAnchor.MiddleCenter,
+                42,
+                new Color(1f, 0.90f, 0.30f, 1f));
+            _feedbackText.gameObject.SetActive(false);
+        }
+
+        private Text CreateHudText(string objectName, Transform parent, Vector2 anchorMin, Vector2 anchorMax, TextAnchor alignment, int fontSize, Color color)
+        {
+            var go = new GameObject(objectName);
+            go.transform.SetParent(parent, false);
+
+            var rect = go.AddComponent<RectTransform>();
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+
+            var text = go.AddComponent<Text>();
+            text.font = _uiFont;
+            text.fontSize = fontSize;
+            text.fontStyle = FontStyle.Bold;
+            text.alignment = alignment;
+            text.color = color;
+            text.horizontalOverflow = HorizontalWrapMode.Overflow;
+            text.verticalOverflow = VerticalWrapMode.Overflow;
+            text.raycastTarget = false;
+
+            var outline = go.AddComponent<Outline>();
+            outline.effectColor = new Color(0.08f, 0.03f, 0.10f, 0.95f);
+            outline.effectDistance = new Vector2(2f, -2f);
+
+            return text;
+        }
+
+        private static Font LoadBuiltinFont()
+        {
+            Font font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            if (font == null)
+            {
+                font = Resources.GetBuiltinResource<Font>("Arial.ttf");
+            }
+
+            if (font == null)
+            {
+                font = Font.CreateDynamicFontFromOSFont("Arial", 24);
+            }
+
+            return font;
+        }
+
+        private void CreateProceduralSprites()
+        {
+            _floorLightSprite = CreateTileSprite(
+                new Color(0.45f, 0.26f, 0.14f, 1f),
+                new Color(0.51f, 0.30f, 0.17f, 1f),
+                new Color(0.36f, 0.20f, 0.10f, 1f));
+
+            _floorDarkSprite = CreateTileSprite(
+                new Color(0.34f, 0.18f, 0.10f, 1f),
+                new Color(0.39f, 0.22f, 0.12f, 1f),
+                new Color(0.26f, 0.13f, 0.07f, 1f));
+
+            _borderSprite = CreateBorderSprite();
+            _playerSprite = CreatePlayerSprite();
+            _coinBronzeSprite = CreateCoinSprite(new Color(0.76f, 0.44f, 0.22f, 1f), new Color(0.92f, 0.65f, 0.40f, 1f), new Color(0.42f, 0.21f, 0.08f, 1f));
+            _coinSilverSprite = CreateCoinSprite(new Color(0.75f, 0.80f, 0.86f, 1f), new Color(0.95f, 0.98f, 1f, 1f), new Color(0.40f, 0.45f, 0.52f, 1f));
+            _coinGoldSprite = CreateCoinSprite(new Color(0.95f, 0.74f, 0.08f, 1f), new Color(1f, 0.93f, 0.45f, 1f), new Color(0.60f, 0.42f, 0.02f, 1f));
+            _goldenTicketSprite = CreateGoldenTicketSprite();
+            _enemySprite = CreateEnemySprite();
+            _explosionSprite = CreateExplosionSprite();
+        }
+
+        private Sprite CreateTileSprite(Color baseColor, Color highlightColor, Color bevelColor)
+        {
+            Texture2D tex = CreateBlankTexture();
+            for (int y = 0; y < SpriteResolution; y++)
+            {
+                for (int x = 0; x < SpriteResolution; x++)
+                {
+                    bool isOuter = x == 0 || y == 0 || x == SpriteResolution - 1 || y == SpriteResolution - 1;
+                    bool isInnerHighlight = (x == 2 && y >= 2 && y <= 13) || (y == 13 && x >= 2 && x <= 13);
+                    Color c = isOuter ? bevelColor : (isInnerHighlight ? highlightColor : baseColor);
+                    tex.SetPixel(x, y, c);
+                }
+            }
+
+            return FinalizeSprite(tex);
+        }
+
+        private Sprite CreateBorderSprite()
+        {
+            Texture2D tex = CreateBlankTexture();
+            Color baseCocoa = new Color(0.18f, 0.08f, 0.06f, 1f);
+            Color darkRim = new Color(0.10f, 0.04f, 0.03f, 1f);
+            Color goldRivet = new Color(0.86f, 0.67f, 0.20f, 1f);
+
+            for (int y = 0; y < SpriteResolution; y++)
+            {
+                for (int x = 0; x < SpriteResolution; x++)
+                {
+                    bool edge = x == 0 || y == 0 || x == SpriteResolution - 1 || y == SpriteResolution - 1;
+                    bool rivet = (x == 3 || x == 12) && (y == 3 || y == 12);
+                    Color c = rivet ? goldRivet : (edge ? darkRim : baseCocoa);
+                    tex.SetPixel(x, y, c);
+                }
+            }
+
+            return FinalizeSprite(tex);
+        }
+
+        private Sprite CreatePlayerSprite()
+        {
+            Texture2D tex = CreateBlankTexture(Color.clear);
+            Color outline = new Color(0.12f, 0.05f, 0.16f, 1f);
+            Color purpleCoat = new Color(0.46f, 0.16f, 0.62f, 1f);
+            Color darkPurple = new Color(0.32f, 0.10f, 0.45f, 1f);
+            Color goldAccent = new Color(0.98f, 0.80f, 0.22f, 1f);
+            Color skin = new Color(0.97f, 0.82f, 0.69f, 1f);
+            Color eye = new Color(0.10f, 0.08f, 0.12f, 1f);
+
+            // Body / purple velvet coat (y = 2..7)
+            FillRect(tex, 4, 2, 11, 7, purpleCoat);
+            FillRect(tex, 4, 2, 11, 2, darkPurple);
+            // Gold waistcoat & bowtie
+            FillRect(tex, 7, 3, 8, 6, goldAccent);
+
+            // Head (y = 7..10)
+            FillRect(tex, 5, 7, 10, 10, skin);
+            tex.SetPixel(6, 9, eye);
+            tex.SetPixel(9, 9, eye);
+
+            // Top hat brim (y = 11) and gold band (y = 12) and crown (y = 13..14)
+            FillRect(tex, 3, 11, 12, 11, outline);
+            FillRect(tex, 5, 12, 10, 12, goldAccent);
+            FillRect(tex, 5, 13, 10, 14, purpleCoat);
+
+            // Crisp dark outline on outer edges
+            FillRect(tex, 4, 1, 11, 1, outline);
+            FillRect(tex, 5, 15, 10, 15, outline);
+            tex.SetPixel(3, 3, outline);
+            tex.SetPixel(3, 4, outline);
+            tex.SetPixel(3, 5, outline);
+            tex.SetPixel(12, 3, outline);
+            tex.SetPixel(12, 4, outline);
+            tex.SetPixel(12, 5, outline);
+
+            return FinalizeSprite(tex);
+        }
+
+        private Sprite CreateCoinSprite(Color bodyColor, Color shineColor, Color rimColor)
+        {
+            Texture2D tex = CreateBlankTexture(Color.clear);
+            float center = 7.5f;
+
+            for (int y = 0; y < SpriteResolution; y++)
+            {
+                for (int x = 0; x < SpriteResolution; x++)
+                {
+                    float dx = x - center;
+                    float dy = y - center;
+                    float dist = Mathf.Sqrt(dx * dx + dy * dy);
+
+                    if (dist <= 5.6f)
+                    {
+                        if (dist >= 4.4f)
+                        {
+                            tex.SetPixel(x, y, rimColor);
+                        }
+                        else if (dx < -0.5f && dy > 0.5f && dist < 3.5f)
+                        {
+                            tex.SetPixel(x, y, shineColor);
+                        }
+                        else
+                        {
+                            tex.SetPixel(x, y, bodyColor);
+                        }
+                    }
+                }
+            }
+
+            return FinalizeSprite(tex);
+        }
+
+        private Sprite CreateGoldenTicketSprite()
+        {
+            Texture2D tex = CreateBlankTexture(Color.clear);
+            Color gold = new Color(1f, 0.84f, 0.14f, 1f);
+            Color brightGold = new Color(1f, 0.96f, 0.62f, 1f);
+            Color border = new Color(0.65f, 0.42f, 0.04f, 1f);
+
+            FillRect(tex, 2, 4, 13, 11, gold);
+            // Border
+            FillRect(tex, 2, 4, 13, 4, border);
+            FillRect(tex, 2, 11, 13, 11, border);
+            FillRect(tex, 2, 4, 2, 11, border);
+            FillRect(tex, 13, 4, 13, 11, border);
+
+            // Ticket corner notches
+            tex.SetPixel(2, 4, Color.clear);
+            tex.SetPixel(13, 4, Color.clear);
+            tex.SetPixel(2, 11, Color.clear);
+            tex.SetPixel(13, 11, Color.clear);
+
+            // Inner shimmer & "W" emblem
+            FillRect(tex, 4, 9, 11, 9, brightGold);
+            tex.SetPixel(5, 8, border);
+            tex.SetPixel(5, 7, border);
+            tex.SetPixel(6, 6, border);
+            tex.SetPixel(7, 7, border);
+            tex.SetPixel(8, 7, border);
+            tex.SetPixel(9, 6, border);
+            tex.SetPixel(10, 7, border);
+            tex.SetPixel(10, 8, border);
+
+            return FinalizeSprite(tex);
+        }
+
+        private Sprite CreateEnemySprite()
+        {
+            Texture2D tex = CreateBlankTexture(Color.clear);
+            Color body = new Color(0.14f, 0.68f, 0.62f, 1f);
+            Color trim = new Color(0.85f, 0.22f, 0.34f, 1f);
+            Color outline = new Color(0.08f, 0.15f, 0.16f, 1f);
+            Color eye = new Color(1f, 0.95f, 0.55f, 1f);
+
+            FillRect(tex, 4, 2, 11, 12, body);
+            FillRect(tex, 4, 2, 11, 4, trim);
+            FillRect(tex, 4, 1, 11, 1, outline);
+            FillRect(tex, 5, 13, 10, 13, outline);
+            tex.SetPixel(6, 9, eye);
+            tex.SetPixel(9, 9, eye);
+
+            return FinalizeSprite(tex);
+        }
+
+        private Sprite CreateExplosionSprite()
+        {
+            Texture2D tex = CreateBlankTexture(Color.clear);
+            Color outerCaramel = new Color(0.92f, 0.42f, 0.10f, 0.92f);
+            Color midGold = new Color(1f, 0.74f, 0.12f, 0.96f);
+            Color hotCore = new Color(1f, 0.96f, 0.74f, 1f);
+
+            float center = 7.5f;
+            for (int y = 0; y < SpriteResolution; y++)
+            {
+                for (int x = 0; x < SpriteResolution; x++)
+                {
+                    float dx = Mathf.Abs(x - center);
+                    float dy = Mathf.Abs(y - center);
+                    float dist = Mathf.Sqrt(dx * dx + dy * dy);
+                    bool onCrossArm = dx <= 2.2f || dy <= 2.2f;
+
+                    if (dist <= 3.0f)
+                    {
+                        tex.SetPixel(x, y, hotCore);
+                    }
+                    else if (dist <= 5.4f || (onCrossArm && dist <= 7.4f))
+                    {
+                        tex.SetPixel(x, y, midGold);
+                    }
+                    else if (dist <= 7.2f)
+                    {
+                        tex.SetPixel(x, y, outerCaramel);
+                    }
+                }
+            }
+
+            return FinalizeSprite(tex);
+        }
+
+        private Texture2D CreateBlankTexture()
+        {
+            return CreateBlankTexture(Color.black);
+        }
+
+        private Texture2D CreateBlankTexture(Color fillColor)
+        {
+            var tex = new Texture2D(SpriteResolution, SpriteResolution, TextureFormat.RGBA32, false)
+            {
+                filterMode = FilterMode.Point,
+                wrapMode = TextureWrapMode.Clamp
+            };
+
+            Color[] pixels = new Color[SpriteResolution * SpriteResolution];
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                pixels[i] = fillColor;
+            }
+
+            tex.SetPixels(pixels);
+            _generatedTextures.Add(tex);
+            return tex;
+        }
+
+        private Sprite FinalizeSprite(Texture2D tex)
+        {
+            tex.Apply();
+            Sprite sprite = Sprite.Create(
+                tex,
+                new Rect(0f, 0f, SpriteResolution, SpriteResolution),
+                new Vector2(0.5f, 0.5f),
+                SpriteResolution);
+            _generatedSprites.Add(sprite);
+            return sprite;
+        }
+
+        private static void FillRect(Texture2D tex, int xMin, int yMin, int xMax, int yMax, Color color)
+        {
+            for (int y = yMin; y <= yMax; y++)
+            {
+                for (int x = xMin; x <= xMax; x++)
+                {
+                    tex.SetPixel(x, y, color);
+                }
+            }
+        }
+    }
+}

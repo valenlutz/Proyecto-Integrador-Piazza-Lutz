@@ -15,27 +15,29 @@
    - `Views` (`MonoBehaviour`) implementan interfaces `IMenuView`, `IGameView`, `ITriviaView`, `IStoreView`, `ITaxView`, `IGameOverView` más `InputView` y `GameLoopExecute`. No contienen reglas de negocio ni cálculos económicos.
    - `Presenters` en C# puro (sin heredar de `MonoBehaviour`).
    - `Model` y `Services` en C# puro (solo `UnityEngine.Vector2Int` y `UnityEngine.JsonUtility` / `UnityWebRequest` donde corresponda en la capa Unity/WebGL; el núcleo del modelo debe poder testearse en Unity Test Framework EditMode sin escena activa).
-4. **Grilla (`Board`) de 20×20 con listas de entidades:**
-   - `Board` almacena `List<Entity>[,]` de tamaño `20 × 20`.
-   - Cuando una celda no tiene entidades activas, contiene el *Null Object* `Air` (nunca `null`). Al insertar una entidad real en una celda con `Air`, se remueve `Air`; al remover la última entidad real, se repone `Air`.
-   - Varias entidades pueden coexistir en la misma celda (`Coin` + `Enemy` + `Explosion`, o `Player` + `Explosion`), **excepto dos `Enemy`**, lo cual `Board.CanMoveEnemyTo(Vector2Int)` / `Board.HasEnemyAt(Vector2Int)` prohíbe estrictamente.
+4. **Grilla (`Board`) de 20×20 con celdas (`Cell`):**
+   - `Board` almacena una matriz `Cell[,]` de tamaño `20 × 20` (`BoardWidth = 20`, `BoardHeight = 20`).
+   - Cada `Cell` administra una `List<Entity>` que se mantiene ordenada automáticamente de forma ascendente por `Precedence` (`1 = Explosion`, `2 = Enemy / Player`, `3 = Coin`). Cuando una celda no tiene entidades activas, simplemente tiene `Entities.Count == 0` (`IsEmpty == true`, **sin clase `Air`**).
+   - Varias entidades pueden coexistir en la misma `Cell` (`Explosion` + `Enemy`/`Player` + `Coin`), pero entidades sólidas (`BlocksMovement == true`, es decir `Player` y `Enemy`) jamás se superponen gracias a `EnemyCollision.CanEnter`. Además, existe máximo 1 `Coin` por celda: si `Board.SpawnEntity` recibe una `Coin` en una celda que ya contiene otra `Coin`, acumula su valor (`existingCoin.AddValue(newCoin.Value)`) en lugar de duplicarla.
 5. **Movimiento y Controles:**
-   - `Player` hereda de `Entity` (fusiona `Player` y `PlayerEntity`). Usa `Direction: Vector2Int` (eliminando `IDirectionState` y sus 4 subclases).
-   - Movimiento discreto celda a celda (`MoveCooldown = 0.12s` al mantener tecla o dirección táctil; pulsación discreta responde inmediato si cooldown <= 0).
+   - `Player` hereda de `Entity` (`Precedence => 2`, `BlocksMovement => true`). Usa `Direction: Vector2Int` (eliminando `IDirectionState` y sus 4 subclases).
+   - Movimiento discreto celda a celda (`PlayerMoveCooldown = 0.12f` al mantener tecla o dirección táctil; pulsación discreta responde inmediato si `MoveCooldownRemaining <= 0f`).
    - `InputView` soporta teclado (`WASD` / Flechas), D-pad táctil en pantalla (visible en móvil o toggle) y gestos *swipe*.
 6. **Explosiones en Cruz:**
-   - Se disparan automáticamente cada `ExplosionCooldown` segundos centradas en `Player.Position`, cubriendo el centro y 4 brazos cardinales de largo `Radius` (sin salirse del tablero `0..19`).
-   - El daño a enemigos se aplica **instantáneamente una única vez** al crearse la explosión. Las entidades `Explosion` permanecen en `Board` durante `0.25s` solo para renderizado visual (no vuelven a dañar).
+   - Se disparan automáticamente cada `ExplosionCooldown` segundos centradas en `Player.Position`, cubriendo el centro y 4 brazos cardinales de largo `ExplosionRadius` (recortados a los límites del tablero `0..19`).
+   - El daño a enemigos se aplica **una única vez por rayo**: `Explosion` (`Precedence => 1`) registra en un `HashSet<Enemy>` (`HasAlreadyHit` / `MarkAsHit`) a los enemigos ya impactados y permanece en `Board` durante `ExplosionDuration` (`0.10s`, un destello breve) solo para renderizado visual; mientras haya rayos activos (`ActiveExplosions.Count > 0`), el movimiento del `Player` queda bloqueado.
    - Las explosiones **no dañan al `Player`**.
-   - **Destrucción de monedas quebradizas:** tanto la `Explosion` del jugador como la detonación del `Immolator` destruyen cualquier `Coin` en su área que tenga `IsBrittle == true`.
-7. **Colisiones (`CollisionManager`):**
-   - `EnemyCollision`: Chocar con un enemigo **no mata ni daña al jugador**; simplemente bloquea el movimiento hacia la celda ocupada por ese `Enemy`.
-   - `CoinCollision`: Al entrar el `Player` a una celda con una o más `Coin`, las recoge, suma `coin.Value` a `Player.RoundEarnings`, notifica feedback visual/sonoro y las remueve del `Board`.
-   - `ExplosionCollision`: Gestiona el impacto inicial de la explosión sobre `Enemy` (daño normal o crítico $\times 2$ según `Luck`) y sobre `Coin` con `IsBrittle == true`.
+   - **Destrucción de monedas quebradizas:** tanto la `Explosion` del jugador como la detonación del `Immolator` destruyen cualquier `Coin` en su área con `IsDestructibleByExplosion == true` (`IsBrittle == true`).
+7. **Colisiones por Precedencia (`CollisionManager`):**
+   - `CollisionManager` define `CanEnter(Entity incoming, Cell targetCell)` (por defecto `true`) y `ManageCollision(Entity self, Cell currentCell, GameManager gameManager)`.
+   - Al entrar o spawnear una entidad en `Cell.AddEntity`, se ordena `entities` por `Precedence` y se llama `Cell.ResolveCollisions(gameManager)`, que itera un *snapshot* (`new List<Entity>(entities)`) verificando `entities.Contains(entity)` antes de invocar `entity.CheckCollision(this, gameManager)`.
+   - `ExplosionCollision` (Precedencia 1): Daña a un `Enemy` vivo en la celda (si `!explosion.HasAlreadyHit(enemy)`) mediante `enemy.TakeDamage(...)` y destruye monedas con `IsDestructibleByExplosion == true` llamando `gameManager.OnCoinDestroyed(coin)`.
+   - `EnemyCollision` (Precedencia 2): Bloquea preventivamente en `CanEnter` si `incoming.BlocksMovement && targetCell.HasBlockingEntity()`. Chocar con un enemigo no mata ni daña al jugador; simplemente impide compartir celda (`Enemy–Enemy` o `Player–Enemy`).
+   - `CoinCollision` (Precedencia 3): Se evalúa después de `ExplosionCollision` y `EnemyCollision`. Si en la celda está el `Player`, suma `coin.Value` a `Player.RoundEarnings`, remueve la moneda y llama `gameManager.OnCoinCollected(coin)`. Si sigue vivo un enemigo con `CanConsumeCoins == true` (`Greedy`), destruye la moneda llamando `gameManager.OnCoinDestroyed(coin)` sin sumar oro al jugador. Si una `Explosion` mató al `Greedy` en el paso 1, el enemigo ya fue removido antes de `CoinCollision` y la moneda se salva.
 8. **10 Enemigos (1 nuevo cada 5 rondas: R1, R6, R11, R16, R21, R26, R31, R36, R41, R46):**
    - `Basic`, `Evasive`, `Greedy`, `Tank`, `Ghost`, `Fast`, `Mimic`, `Immolator`, `ToothDecay` (reemplaza a `Slime`), `Teleporter` (reemplaza el placeholder `PlayerEntity`).
 9. **Economía y Monedas:**
-   - Ronda base `20s` (`+3s` por nivel de `Time`).
+   - Ronda base `20s` (`GameBalanceConfig.BaseRoundDuration = 20f`; `+3s` por nivel de `Time`). **Alcance Etapa 2 (antes de Etapas 4–5):** cuando el temporizador de ronda (`20s`) llega a `0`, se dispara `OnRoundEnded` y se reinicia automáticamente la **Ronda 1** (`StartRound(1)`).
    - Monedas normales: `Bronze` (`$5`), `Silver` (`$15`), `Gold` (`$50`) según tier del enemigo y `Luck`; `GoldenTicket` (`$100`) con **1% fijo** de probabilidad por enemigo eliminado.
    - Costo exponencial de mejoras: `Mathf.RoundToInt(baseCost * Mathf.Pow(1.5f, level))`, bases `[Radius: 25, Time: 30, Speed: 40, Damage: 35, Luck: 30]`.
    - Impuestos cada 5 rondas (R5, R10, ..., R50): `Mathf.RoundToInt(100f * Mathf.Pow(1.6f, taxBlockIndex - 1))`.
@@ -63,17 +65,15 @@ Assets/
 ├── Scenes/
 │   └── MainScene.unity               # Escena única con Canvas responsivo y paneles MVP
 └── Scripts/
-    ├── AssemblyDefinitions/
-    │   ├── IncrementalExplosions.Core.asmdef      # Model + Services + Presenters (C# puro)
-    │   └── IncrementalExplosions.Views.asmdef     # Views + GameBootstrapper (depende de Core)
+    ├── IncrementalExplosions.Core.asmdef      # Model + Services + Presenters (C# puro; cubre Assets/Scripts/** excepto sub-asmdefs)
     ├── Model/
     │   ├── Config/
     │   │   ├── GameBalanceConfig.cs
     │   │   └── UpgradeType.cs
     │   ├── Grid/
     │   │   ├── Board.cs
+    │   │   ├── Cell.cs
     │   │   ├── Entity.cs
-    │   │   ├── Air.cs
     │   │   ├── Coin.cs
     │   │   ├── CoinType.cs
     │   │   ├── Explosion.cs
@@ -122,6 +122,7 @@ Assets/
     │   ├── RoundHubPresenter.cs
     │   └── GameOverPresenter.cs
     └── Views/
+        ├── IncrementalExplosions.Views.asmdef     # Views + GameBootstrapper (depende de Core y UnityEngine.UI)
         ├── GameBootstrapper.cs
         ├── GameLoopExecute.cs
         ├── InputView.cs
@@ -147,79 +148,121 @@ Tests/
 
 ### 3.1. `Model.Config` y `Model.Grid`
 
-#### `Board`
-- **Constantes:** `public const int Width = 20; public const int Height = 20;`
-- **Atributos:** `private readonly List<Entity>[,] _grid;`
+#### `GameBalanceConfig` (estática)
+- `public const int BoardWidth = 20;`
+- `public const int BoardHeight = 20;`
+- `public const float BaseRoundDuration = 20f;`
+- `public const float PlayerMoveCooldown = 0.12f;`
+- `public const float BaseExplosionCooldown = 1.6f;`
+- `public const float ExplosionDuration = 0.10f;`
+- `public const int BaseExplosionRadius = 2;`
+- `public const int BaseExplosionDamage = 20;`
+
+#### `Cell`
+- **Propiedades:**
+  - `public Vector2Int Coordinates { get; }`
+  - `public IReadOnlyList<Entity> Entities => entities;`
+  - `public bool IsEmpty => entities.Count == 0;`
+- **Constructor:** `public Cell(int x, int y)`
 - **Métodos:**
-  - `public Board()` — Inicializa cada celda `[x, y]` con una lista que contiene una instancia de `Air(new Vector2Int(x, y))`.
+  - `public bool CanEnter(Entity incoming)` — Delega a `incoming.CanEnterCell(this)`.
+  - `public void AddEntity(Entity incoming, GameManager gameManager)` — Asigna `incoming.Position = Coordinates`, agrega a `entities`, ordena ascendentemente por `Precedence` (`1 = Explosion`, `2 = Enemy/Player`, `3 = Coin`) y ejecuta `ResolveCollisions(gameManager)`.
+  - `public void RemoveEntity(Entity entity)` — Remueve `entity` de `entities`.
+  - `public void ResolveCollisions(GameManager gameManager)` — Itera sobre un *snapshot* (`new List<Entity>(entities)`), verificando `entities.Contains(entity)` antes de invocar `entity.CheckCollision(this, gameManager)`.
+  - `public T GetEntity<T>() where T : Entity` — Retorna la primera entidad de tipo `T` o `null`.
+  - `public bool HasBlockingEntity()` — Retorna `true` si alguna entidad en `entities` tiene `BlocksMovement == true`.
+  - `public void Clear()` — Limpia `entities`.
+
+#### `Board`
+- **Constantes y Propiedades:** `public const int DefaultWidth = 20; public const int DefaultHeight = 20; public int Width { get; } public int Height { get; }`
+- **Atributos:** `private readonly Cell[,] cells;`
+- **Métodos:**
+  - `public Board(int width = DefaultWidth, int height = DefaultHeight)` — Inicializa cada posición `[x, y]` con `new Cell(x, y)`.
   - `public bool IsInside(Vector2Int pos)` — `pos.x >= 0 && pos.x < Width && pos.y >= 0 && pos.y < Height`.
-  - `public IReadOnlyList<Entity> GetEntitiesAt(Vector2Int pos)` — Retorna la lista en `[pos.x, pos.y]` (si está fuera de rango, retorna lista vacía).
-  - `public void AddEntity(Entity entity)` — Remueve `Air` de esa celda si existe y agrega `entity`. Actualiza `entity.Position`.
-  - `public void RemoveEntity(Entity entity)` — Remueve `entity` de `[entity.Position.x, entity.Position.y]`; si queda vacía, inserta `Air`.
-  - `public bool MoveEntity(Entity entity, Vector2Int targetPos)` — Verifica `IsInside(targetPos)`. Si `entity is Enemy && HasEnemyAt(targetPos)` retorna `false`. Caso contrario remueve de `entity.Position`, actualiza `entity.Position = targetPos` y agrega en `targetPos`.
-  - `public bool HasEnemyAt(Vector2Int pos)` — Retorna `true` si alguna entidad en `pos` es `Enemy`.
-  - `public List<Vector2Int> GetAdjacentEmptyForEnemy(Vector2Int origin)` — Devuelve las 4 celdas cardinales dentro de `Board` que no tienen `Enemy` ni `Player`.
-  - `public Vector2Int? GetRandomCellWithoutEnemy(Vector2Int? excludePos = null)` — Usado para spawn y `Teleporter`.
-  - `public void Clear()` — Resetea todas las celdas a `[Air]`.
+  - `public Cell GetCell(Vector2Int pos)` / `public Cell GetCell(int x, int y)` — Hace *clamp* al rango `[0..Width-1, 0..Height-1]` y retorna la `Cell`.
+  - `public bool TryMoveEntity(Entity entity, Vector2Int targetPos, GameManager gameManager)` — Retorna `false` si `!IsInside(targetPos)`, `currentCell == targetCell`, o `!targetCell.CanEnter(entity)`. Caso contrario, remueve de `currentCell` y llama `targetCell.AddEntity(entity, gameManager)`.
+  - `public void SpawnEntity(Entity entity, Vector2Int pos, GameManager gameManager)` — Ignora si `!IsInside(pos)`. Si `entity is Coin newCoin` y `cell.GetEntity<Coin>() != null`, suma `existingCoin.AddValue(newCoin.Value)` y retorna (regla de máximo 1 `Coin` por celda); caso contrario llama `cell.AddEntity(entity, gameManager)`.
+  - `public void RemoveEntity(Entity entity)` — Remueve `entity` de `GetCell(entity.Position)`.
+  - `public void Clear()` — Llama `Clear()` en todas las celdas de `cells`.
+  - *(Etapa 3 — helpers de enemigos)*: `GetAdjacentValidCellsForEnemy(Vector2Int origin)` y `GetRandomCellWithoutBlockingEntity(Vector2Int? excludePos = null)` consultando `!cell.HasBlockingEntity()`.
 
 #### `Entity` (abstracta)
-- **Propiedades:** `public Vector2Int Position { get; set; }`
-- **Constructor:** `protected Entity(Vector2Int position)`
-- **Método:** `public abstract void CheckCollision(GameManager gameManager);`
-
-#### `Air : Entity`
-- *Null Object* para celdas sin entidades activas. `CheckCollision(GameManager)` no hace nada.
+- **Propiedades y campos:**
+  - `public Vector2Int Position { get; set; }`
+  - `protected CollisionManager collisionManager;`
+  - `public abstract int Precedence { get; }` (`1 = Explosion`, `2 = Enemy / Player`, `3 = Coin`)
+  - `public virtual bool BlocksMovement => false;`
+  - `public virtual bool CanConsumeCoins => false;`
+  - `public virtual bool IsDestructibleByExplosion => false;`
+- **Métodos:**
+  - `public virtual bool CanEnterCell(Cell targetCell) => collisionManager == null || collisionManager.CanEnter(this, targetCell);`
+  - `public void CheckCollision(Cell currentCell, GameManager gameManager) => collisionManager?.ManageCollision(this, currentCell, gameManager);`
 
 #### `Player : Entity`
 - **Propiedades:**
-  - `public Vector2Int Direction { get; set; }` (última dirección de input ingresada; default `Vector2Int.up`; usada también por `Mimic`).
+  - `public override int Precedence => 2;`
+  - `public override bool BlocksMovement => true;`
+  - `public Vector2Int Direction { get; set; } = Vector2Int.up;` (última dirección de input ingresada; usada también por `Mimic`).
   - `public int Balance { get; set; }` (dinero acumulado consolidado).
   - `public int RoundEarnings { get; set; }` (monedas recolectadas en la ronda actual $G$, sujetas a Trivia).
   - `public float MoveCooldownRemaining { get; set; }`
   - `public float ExplosionCooldownRemaining { get; set; }`
+  - `public int ExplosionRadius { get; set; } = GameBalanceConfig.BaseExplosionRadius;`
+  - `public int ExplosionDamage { get; set; } = GameBalanceConfig.BaseExplosionDamage;`
+  - `public float ExplosionCooldown { get; set; } = GameBalanceConfig.BaseExplosionCooldown;`
+- **Constructor:** Asigna `collisionManager = new EnemyCollision();`.
 - **Métodos:**
-  - `public void ResetForRound(Vector2Int spawnPos, float explosionCooldown)` — Resetea `RoundEarnings = 0`, `Position = spawnPos`, `ExplosionCooldownRemaining = explosionCooldown`.
-  - `public override void CheckCollision(GameManager gameManager)` — Ejecuta `CoinCollision` (si hay monedas en `Position`) y respeta `EnemyCollision` al intentar moverse.
+  - `public void AddEarnings(int amount) => RoundEarnings += amount;`
+  - `public void ResetForRound(Vector2Int spawnPos)` — Asigna `Position = spawnPos`, `RoundEarnings = 0`, `MoveCooldownRemaining = 0f`, `ExplosionCooldownRemaining = ExplosionCooldown`.
 
 #### `Coin : Entity`
-- **Enum `CoinType`:** `Bronze` (`$5`), `Silver` (`$15`), `Gold` (`$50`), `GoldenTicket` (`$100`).
+- **Enum `CoinType`:** `Bronze = 5`, `Silver = 15`, `Gold = 50`, `GoldenTicket = 100`.
 - **Propiedades:**
-  - `public CoinType Type { get; }`
-  - `public int Value { get; }`
+  - `public override int Precedence => 3;`
+  - `public override bool IsDestructibleByExplosion => IsBrittle;`
+  - `public CoinType Type { get; private set; }`
+  - `public int Value { get; private set; }`
   - `public bool IsBrittle { get; set; }` (marcado `true` por `ToothDecay`; vuelve la moneda destruible por explosiones).
-- **Método:** `public override void CheckCollision(GameManager gameManager)` — Delega a `CoinCollision` si el `Player` está en `Position`.
+- **Constructor:** `public Coin(int value = 5, CoinType type = CoinType.Bronze)` — Asigna `collisionManager = new CoinCollision();`.
+- **Métodos:** `public void AddValue(int extraValue) => Value += extraValue;`
 
 #### `Explosion : Entity`
 - **Propiedades:**
+  - `public override int Precedence => 1;`
   - `public int Damage { get; }`
-  - `public bool IsCritical { get; }`
-  - `public float RemainingVisualTime { get; set; }` (inicia en `0.25f`).
-  - `public bool HasDealtDamage { get; set; }` (se marca `true` inmediatamente tras aplicar daño en `ExplosionCollision` para garantizar 1 solo impacto).
-- **Método:** `public override void CheckCollision(GameManager gameManager)` — Si `!HasDealtDamage`, delega a `ExplosionCollision`.
+  - `public float RemainingTime { get; private set; }` (inicia en `GameBalanceConfig.ExplosionDuration = 0.10f`).
+  - `public bool IsExpired => RemainingTime <= 0f;`
+  - `public bool IsCritical { get; }` *(Etapa 4, con mejora `Luck`)*
+- **Constructor:** `public Explosion(int damage, float duration = GameBalanceConfig.ExplosionDuration)` — Asigna `collisionManager = new ExplosionCollision();`.
+- **Métodos:**
+  - `public void Tick(float deltaTime) => RemainingTime -= deltaTime;`
+  - `public bool HasAlreadyHit(Enemy enemy)` / `public void MarkAsHit(Enemy enemy)` (respaldados por `HashSet<Enemy>` para dañar máximo 1 vez por rayo).
 
 ---
 
 ### 3.2. `Model.Collisions`
 
 #### `CollisionManager` (abstracta)
-- `public abstract void ManageCollision(GameManager gameManager, Entity source);`
+- `public virtual bool CanEnter(Entity incoming, Cell targetCell) => true;`
+- `public abstract void ManageCollision(Entity self, Cell currentCell, GameManager gameManager);`
 
-#### `ExplosionCollision : CollisionManager`
-- Recibe la `Explosion` recién creada (o cada celda del patrón en cruz).
-- Por cada entidad en `explosion.Position` (copia de la lista para evitar modificación concurrente):
-  - Si `entity is Enemy enemy` y `!enemy.IsInvulnerable`: llama `enemy.TakeDamage(explosion.Damage, gameManager)` (si `enemy.Health <= 0`, ejecuta muerte + drop de monedas; si `enemy is Teleporter` y sobrevive, dispara teletransporte).
-  - Si `entity is Coin coin` y `coin.IsBrittle`: remueve `coin` del `Board` (destruida).
-- Marca `explosion.HasDealtDamage = true`.
+#### `ExplosionCollision : CollisionManager` *(Precedencia 1)*
+- En `ManageCollision(Entity self, Cell currentCell, GameManager gameManager)`:
+  - Castea `var explosion = (Explosion)self;`.
+  - Busca `Enemy enemy = currentCell.GetEntity<Enemy>();`: si `enemy != null && enemy.IsAlive && !explosion.HasAlreadyHit(enemy)`, ejecuta `explosion.MarkAsHit(enemy)` y `enemy.TakeDamage(explosion.Damage, currentCell, gameManager)`.
+  - Busca `Coin coin = currentCell.GetEntity<Coin>();`: si `coin != null && coin.IsDestructibleByExplosion`, ejecuta `currentCell.RemoveEntity(coin)` y `gameManager.OnCoinDestroyed(coin)`.
 
-#### `CoinCollision : CollisionManager`
-- Busca todas las `Coin` en `gameManager.Player.Position`:
-  - Suma `coin.Value` a `gameManager.Player.RoundEarnings`.
-  - Remueve `coin` de `Board`.
-  - Emite evento `OnCoinCollected(coin.Position, coin.Value)`.
+#### `EnemyCollision : CollisionManager` *(Precedencia 2)*
+- En `CanEnter(Entity incoming, Cell targetCell)`:
+  - Si `incoming.BlocksMovement && targetCell.HasBlockingEntity()`, retorna `false` (impide superposición `Enemy–Enemy` o `Player–Enemy` sin dañar al jugador). En caso contrario retorna `true`.
+- En `ManageCollision(Entity self, Cell currentCell, GameManager gameManager)`:
+  - Sin efecto adicional (el bloqueo físico se resuelve preventivamente en `CanEnter`).
 
-#### `EnemyCollision : CollisionManager`
-- Valida si el `Player` puede moverse a `targetPos`:
-  - Si `Board.HasEnemyAt(targetPos)` es `true`, bloquea el movimiento del jugador (no hay daño al jugador ni Game Over).
+#### `CoinCollision : CollisionManager` *(Precedencia 3)*
+- En `ManageCollision(Entity self, Cell currentCell, GameManager gameManager)`:
+  - Castea `var coin = (Coin)self;`.
+  - **Caso 1 (`Player` presente):** Si `Player player = currentCell.GetEntity<Player>()` no es `null`, ejecuta `player.AddEarnings(coin.Value)`, `currentCell.RemoveEntity(coin)`, `gameManager.OnCoinCollected(coin)` y retorna.
+  - **Caso 2 (`Enemy` con `CanConsumeCoins == true` presente):** Si `Enemy enemy = currentCell.GetEntity<Enemy>()` cumple `enemy != null && enemy.IsAlive && enemy.CanConsumeCoins` (ej. `Greedy`), remueve la moneda (`currentCell.RemoveEntity(coin)`) y llama `gameManager.OnCoinDestroyed(coin)`. Si el enemigo murió en Precedencia 1 (`ExplosionCollision`), ya fue removido de `currentCell` y la moneda se salva.
 
 ---
 
@@ -230,33 +273,37 @@ Tests/
 
 #### `Enemy : Entity` (abstracta)
 - **Propiedades:**
-  - `public EnemyType Type { get; }`
+  - `public override int Precedence => 2;`
+  - `public override bool BlocksMovement => true;`
+  - `public EnemyType Type { get; }` *(Etapa 3)*
   - `public int Health { get; protected set; }`
-  - `public int MaxHealth { get; }`
+  - `public int MaxHealth { get; protected set; }`
   - `public float Speed { get; protected set; }` (movimientos/seg o intervalo `MoveInterval = 1f / Speed`)
-  - `public bool IsInvisible { get; protected set; }`
+  - `public bool IsAlive => Health > 0;`
+  - `public bool IsInvisible { get; protected set; }` *(Etapa 3, para `Ghost`)*
   - `public bool IsInvulnerable => IsInvisible;`
   - `protected float MoveTimer { get; set; }`
+- **Constructor:** `protected Enemy(int health, float speed)` — Asigna `Health = MaxHealth = health`, `Speed = speed` y `collisionManager = new EnemyCollision()`.
 - **Métodos:**
   - `public void Tick(float deltaTime, GameManager gameManager)` — Acumula `MoveTimer`; cuando alcanza `1f / Speed`, ejecuta `Behaviour(gameManager)`. Actualiza temporizadores propios (ej. `Ghost`, `Immolator`).
   - `public abstract void Behaviour(GameManager gameManager);`
-  - `public virtual void TakeDamage(int amount, GameManager gameManager, bool dropCoins = true)` — Resta `Health`. Si `Health <= 0`, llama `Die(gameManager, dropCoins)`.
-  - `protected virtual void Die(GameManager gameManager, bool dropCoins)` — Remueve de `Board` y `GameManager.Enemies`; si `dropCoins == true`, genera monedas según `CoinDropTier` y `Luck` (más 1% fijo de `GoldenTicket`).
+  - `public virtual void TakeDamage(int damage, Cell cell, GameManager gameManager, bool dropCoins = true)` — Resta `damage` a `Health`. Si `Health <= 0`, llama `Die(cell, gameManager, dropCoins)`.
+  - `protected virtual void Die(Cell cell, GameManager gameManager, bool dropCoins)` — Remueve `this` de `cell` (`cell.RemoveEntity(this)`) y llama `gameManager.OnEnemyKilled(this, dropCoins)`.
 
 #### Comportamiento exacto de los 10 enemigos
 
 | Ronda Desbloqueo | Clase | Vida Base | Vel. (celdas/s) | Drop Base (monedas) | Comportamiento (`Behaviour` y reglas especiales) |
 | :---: | :--- | :---: | :---: | :---: | :--- |
-| **1** | `BasicEnemy` | 20 | 1.2 | 1 | Elige al azar una celda cardinal adyacente válida sin enemigo ni jugador y se mueve allí. |
+| **1** | `BasicEnemy` | 20 | 1.2 | 1 | Elige al azar una celda cardinal adyacente válida sin entidad sólida (`!cell.HasBlockingEntity()`) y se mueve allí. |
 | **6** | `EvasiveEnemy` | 30 | 1.8 | 1–2 | Si distancia Manhattan al `Player` $\le 6$, elige la celda adyacente válida que **maximiza** la distancia al `Player`; si no, deambula como `Basic`. |
-| **11** | `GreedyEnemy` | 30 | 1.8 | 1–2 | Busca la `Coin` más cercana en el `Board` (distancia Manhattan). Se mueve hacia ella 1 paso cardinal; si pisa una celda con `Coin`, consume todas las `Coin` de esa celda (se eliminan sin sumar al jugador). Si no hay monedas, deambula. |
+| **11** | `GreedyEnemy` | 30 | 1.8 | 1–2 | Sobrescribe `public override bool CanConsumeCoins => true;`. Busca la `Coin` más cercana en el `Board` (distancia Manhattan) y se mueve hacia ella; al entrar a la `Cell`, `CoinCollision` consume la moneda si el `Greedy` sigue vivo tras `ExplosionCollision`. Si no hay monedas, deambula. |
 | **16** | `TankEnemy` | 90 | 0.7 | 3–4 (mayor prob. Silver/Gold) | Se mueve lento hacia casillas válidas (sesgo leve hacia el centro o aleatorio). Gran recompensa al morir. |
-| **21** | `GhostEnemy` | 40 | 1.6 | 2 | Ciclo continuo: **3.0s visible** (`IsInvisible = false`) $\rightarrow$ **2.0s invisible** (`IsInvisible = true`, inmune a daño de explosión). Se mueve de forma errática. |
+| **21** | `GhostEnemy` | 40 | 1.6 | 2 | Ciclo continuo: **3.0s visible** (`IsInvisible = false`) $\rightarrow$ **2.0s invisible** (`IsInvisible = true`, inmune a daño de explosión en `TakeDamage`). Se mueve de forma errática. |
 | **26** | `FastEnemy` | 20 | 3.2 | 1–2 | Movimiento errático como `Basic` pero a alta frecuencia (`3.2` celdas/s). |
-| **31** | `MimicEnemy` | 45 | 2.0 | 2 | Cuando el `Player` realiza un movimiento válido con dirección `dir`, el `Mimic` intenta moverse exactamente en `dir` en su siguiente paso (respetando límites del tablero y sin superponerse a otro `Enemy`). |
-| **36** | `ImmolatorEnemy` | 40 | 1.5 | 2 (si lo mata el jugador) | Inicia un temporizador de **5.0s** al spawnear. Al llegar a `0`, detona en cruz radio `2`: **mata instantáneamente a todos los enemigos en esa cruz con `dropCoins = false`** (hace perder esas monedas), destruye `Coin` con `IsBrittle == true`, y muere él mismo con `dropCoins = false`. No daña al `Player`. |
-| **41** | `ToothDecayEnemy` | 50 | 1.3 | 2–3 | Se mueve aleatoriamente o hacia la `Coin` normal (`!IsBrittle`) más cercana. En cada paso (y al spawnear), toda `Coin` en su celda o en las 4 celdas adyacentes cardinales pasa a `coin.IsBrittle = true`. |
-| **46** | `TeleporterEnemy` | 55 | 1.7 | 3 | Se mueve normalmente (evasivo suave). Al recibir daño (`TakeDamage`) y **sobrevivir** (`Health > 0`), se teletransporta inmediatamente a una celda aleatoria sin enemigo (`Board.GetRandomCellWithoutEnemy(Position)`). |
+| **31** | `MimicEnemy` | 45 | 2.0 | 2 | Cuando el `Player` realiza un movimiento válido con dirección `dir`, el `Mimic` intenta moverse exactamente en `dir` en su siguiente paso (respetando límites del tablero y `EnemyCollision.CanEnter`). |
+| **36** | `ImmolatorEnemy` | 40 | 1.5 | 2 (si lo mata el jugador) | Inicia un temporizador de **5.0s** al spawnear. Al llegar a `0`, detona en cruz radio `2`: **mata instantáneamente a todos los enemigos en esa cruz con `dropCoins = false`** (hace perder esas monedas), destruye `Coin` con `IsDestructibleByExplosion == true`, y muere él mismo con `dropCoins = false`. No daña al `Player`. |
+| **41** | `ToothDecayEnemy` | 50 | 1.3 | 2–3 | Se mueve aleatoriamente o hacia la `Coin` normal (`!IsBrittle`) más cercana. En cada paso (y al spawnear), toda `Coin` en su celda o en las 4 celdas adyacentes cardinales pasa a `coin.IsBrittle = true` (`IsDestructibleByExplosion == true`). |
+| **46** | `TeleporterEnemy` | 55 | 1.7 | 3 | Se mueve normalmente (evasivo suave). Al recibir daño (`TakeDamage`) y **sobrevivir** (`Health > 0`), se teletransporta inmediatamente a una celda aleatoria sin entidad bloqueante (`!cell.HasBlockingEntity()`). |
 
 > **Escalado leve de vida por ronda (para que las mejoras de `Damage` sigan importando hasta R50):**
 > `scaledHealth = Mathf.RoundToInt(baseHealth * (1f + (round - unlockRound) * 0.06f))`
@@ -318,19 +365,25 @@ Tests/
 - **Atributos/Propiedades:**
   - `public Board Board { get; }`
   - `public Player Player { get; }`
-  - `public StoreManager Store { get; }`
-  - `public TaxManager Tax { get; }`
+  - `public StoreManager Store { get; }` *(Etapa 4)*
+  - `public TaxManager Tax { get; }` *(Etapa 4)*
   - `public int CurrentRound { get; private set; }`
+  - `public float RoundDuration { get; }` (`GameBalanceConfig.BaseRoundDuration = 20f` en Etapa 2; escalado por mejora `Time` en Etapa 4)
   - `public float RoundTimeRemaining { get; private set; }`
-  - `public int TotalDamageDealtThisRound { get; private set; }` (para indicador opcional de daño del PDF Sección 6)
-  - `public IReadOnlyList<Enemy> Enemies => _enemies;`
-  - **Eventos C#:** `OnStateUpdated`, `OnExplosionSpawned(List<Vector2Int> cells, bool isCrit)`, `OnCoinCollected(Vector2Int pos, int value)`, `OnEnemyDied(Vector2Int pos)`, `OnRoundEnded(int roundNumber, int roundEarnings)`.
+  - `public bool IsRoundActive { get; private set; }`
+  - `public int TotalDamageDealtThisRound { get; private set; }` *(indicador opcional Etapa 4+)*
+  - `public IReadOnlyList<Explosion> ActiveExplosions { get; }`
+  - `public IReadOnlyList<Enemy> Enemies { get; }`
+  - **Eventos C#:** `OnStateChanged`, `OnExplosionTriggered` (`Action<IReadOnlyList<Vector2Int>>`), `OnCoinCollectedEvent` (`Action<Coin>`), `OnCoinDestroyedEvent` (`Action<Coin>`), `OnEnemyKilledEvent` (`Action<Enemy, bool>`), `OnRoundEnded` (`Action<int>`).
 - **Métodos clave:**
-  - `public void StartNewGame()` — Resetea `CurrentRound = 1`, `Player.Balance = 0`, `Store` a niveles `0`, `Tax` a ronda 5 (`$100`), inicia ronda 1.
-  - `public void LoadGame(SaveData data)` — Restaura `CurrentRound`, `Player.Balance`, `Store` levels, `Tax.CurrentTax`, e inicia `CurrentRound`.
-  - `public void StartRound(int roundNumber)` — Limpia `Board`, ubica `Player` en `(10, 10)`, calcula `RoundTimeRemaining` según mejora `Time`, resetea `waveIndex = 0` y spawnea la primera horda en celdas sin enemigo a distancia Manhattan $\ge 3$ del `Player`.
-  - `public void Tick(float deltaTime)` — Decrementa `RoundTimeRemaining`. Si llega a `<= 0`, finaliza combate y dispara `OnRoundEnded`. Actualiza tiempo visual de `Explosion` activas (las elimina al vencer `0.25s`). Decrementa `Player.ExplosionCooldownRemaining`; si `<= 0`, dispara explosión en cruz y reinicia cooldown. Actualiza `Tick` de cada `Enemy`. Si `_enemies.Count == 0`, spawnea nueva horda (`waveIndex++`).
-  - `public void TryMovePlayer(Vector2Int dir)` — Actualiza `Player.Direction = dir`. Si `MoveCooldownRemaining <= 0`, verifica `Board.IsInside(target)` y `EnemyCollision`: si no hay `Enemy`, mueve `Player`, resetea `MoveCooldownRemaining = 0.12f`, ejecuta `CoinCollision` y notifica a todos los `MimicEnemy` activos la dirección `dir`.
+  - `public GameManager(int width = Board.DefaultWidth, int height = Board.DefaultHeight)`
+  - `public void StartNewGame()` *(Etapas 4–5)* — Resetea `CurrentRound = 1`, `Player.Balance = 0`, `Store` a niveles `0`, `Tax` a ronda 5 (`$100`), inicia ronda 1.
+  - `public void LoadGame(SaveData data)` *(Etapa 7)* — Restaura `CurrentRound`, `Player.Balance`, `Store` levels, `Tax.CurrentTax`, e inicia `CurrentRound`.
+  - `public void StartRound(int roundNumber = 1, bool spawnTestCoins = true)` — Limpia `Board`, `ActiveExplosions` y `Enemies`, asigna `CurrentRound = roundNumber`, `RoundTimeRemaining = RoundDuration`, `IsRoundActive = true`, reinicia `Player` en `(width / 2, height / 2)` y lo spawnea vía `Board.SpawnEntity`. En **Etapa 2**, si `spawnTestCoins` es `true`, spawnea monedas de prueba (`Bronze`, `Silver`, `Gold`, `GoldenTicket`) en celdas distintas a la del jugador; en **Etapa 3+**, spawnea la primera horda a distancia Manhattan $\ge 3$ del `Player`. Dispara `OnStateChanged`.
+  - `public void Tick(float deltaTime)` — Si `!IsRoundActive`, retorna. Decrementa `Player.MoveCooldownRemaining` y `Player.ExplosionCooldownRemaining` (clamp $\ge 0$). Actualiza `RemainingTime` de cada `Explosion` activa y remueve las expiradas (`IsExpired`) de `Board` y `ActiveExplosions`. Si `ExplosionCooldownRemaining <= 0f`, ejecuta `TriggerCrossExplosion()` y reinicia el cooldown a `Player.ExplosionCooldown`. Actualiza el `Tick` de cada `Enemy` (Etapa 3+). Decrementa `RoundTimeRemaining`: si llega a `<= 0f`, dispara `OnRoundEnded?.Invoke(CurrentRound)` — **en Etapa 2 (antes de Etapas 4–5), reinicia inmediatamente la Ronda 1 (`StartRound(1, spawnTestCoins: true)`)**. Dispara `OnStateChanged`.
+  - `public List<Vector2Int> TriggerCrossExplosion()` — Genera entidades `Explosion` en `Player.Position` y en los 4 brazos cardinales hasta `Player.ExplosionRadius` (solo dentro de `Board.IsInside`), las registra en `ActiveExplosions`, las spawnea con `Board.SpawnEntity` (disparando `ExplosionCollision` por precedencia) e invoca `OnExplosionTriggered`.
+  - `public bool TryMovePlayer(Vector2Int direction)` — Verifica `IsRoundActive`, `ActiveExplosions.Count == 0` (congela al jugador mientras duren los rayos), `direction != Vector2Int.zero`, `Player.MoveCooldownRemaining <= 0f`, `Board.IsInside(targetPos)` y `Board.TryMoveEntity(Player, targetPos, this)` (que valida `EnemyCollision.CanEnter` y dispara `Cell.ResolveCollisions` incluyendo `CoinCollision`). Si tiene éxito, fija `Player.MoveCooldownRemaining = GameBalanceConfig.PlayerMoveCooldown`, invoca `OnStateChanged` y retorna `true`.
+  - **Callbacks:** `OnCoinCollected(Coin)`, `OnCoinDestroyed(Coin)`, `OnEnemyKilled(Enemy, bool)` (actualizan listas internas y disparan los eventos correspondientes).
 
 ---
 
@@ -418,8 +471,8 @@ public interface ISaveStorage
 
 #### Contratos de Vistas e Interfaces
 - **`IMenuView`:** `Show()`, `Hide()`, `SetContinueEnabled(bool)`, `UpdateTexts(Func<string, string> t)`, eventos `OnNewGameClicked`, `OnContinueClicked`, `OnLanguageChanged(string lang)`.
-- **`IGameView`:** `Show()`, `Hide()`, `RenderBoard(Board board, Player player)`, `UpdateHud(int round, float timeRemaining, int balance, int roundEarnings, int totalDamage)`, `PlayExplosionVfx(List<Vector2Int> cells, bool isCrit)`, `PlayCoinVfx(Vector2Int pos, int value)`.
-- **`InputView`:** Captura teclado (`WASD`/Flechas) + botones táctiles (D-Pad UI) + detección de swipe táctil $\rightarrow$ invoca `InputPresenter.OnDirectionInput(Vector2Int)`.
+- **`IGameView`:** `RenderBoard(Board board, Player player)`, `UpdateHud(int round, float timeRemaining, int balance, int roundEarnings)`, `ShowExplosionEffect(IReadOnlyList<Vector2Int> cells)`, `ShowCoinCollectedEffect(Vector2Int position, int value)` *(en Etapas 4–5 se amplía con `Show()`, `Hide()` y total de daño si aplica)*.
+- **`InputView`:** Captura teclado (`WASD`/Flechas) + botones táctiles (D-Pad UI) + detección de swipe táctil $\rightarrow$ invoca `InputPresenter.OnMoveInput(Vector2Int)`.
 - **`GameLoopExecute`:** `Update()` invoca `ExecutePresenter.Tick(Time.deltaTime)` solo cuando la fase de combate está activa.
 - **`ITriviaView`:** `Show()`, `Hide()`, `ShowParticipationPrompt(int roundEarnings)` (muestra $G$ y botones *Participar* / *Abstenerse* **sin mostrar la pregunta**), `ShowLoading()`, `ShowQuestion(TriviaQuestion q)`, `ShowResult(bool isCorrect, int newEarnings, bool usedFallback)`, eventos `OnParticipateClicked`, `OnAbstainClicked`, `OnAnswerSelected(int index)`, `OnContinueClicked`.
 - **`IStoreView`:** `Show()`, `Hide()`, `RenderStore(int balance, IReadOnlyList<StoreItemDto> items, int nextTaxAmount, int roundsUntilTax)`, eventos `OnBuyUpgradeClicked(UpgradeType)`, `OnNextRoundClicked`.
@@ -433,8 +486,8 @@ public interface ISaveStorage
 Una vez aprobado este plan, un coordinador puede lanzar un swarm con workers paralelos usando `workspace:"share"` (o secuenciales por dependencia) respetando estas fronteras de archivos:
 
 1. **Worker 1 — `core-model` (Etapas 2, 3, 4 y 7.5 Modelo):**
-   - **Archivos:** `Assets/Scripts/AssemblyDefinitions/IncrementalExplosions.Core.asmdef`, `Assets/Scripts/Model/**`.
-   - **Entregable:** `Board` (20×20 `List<Entity>[,]`), `Entity`, `Air`, `Player`, `Coin`, `Explosion`, `CollisionManager` + 3 subclases, `Enemy` + 10 subclases (`Basic`, `Evasive`, `Greedy`, `Tank`, `Ghost`, `Fast`, `Mimic`, `Immolator`, `ToothDecay`, `Teleporter`), `RoundEnemiesData`, `EnemyFactory`, `StoreManager`, `TaxManager`, `TriviaRewardCalculator`, `SaveData`/`ISaveStorage`/`LocalStorage`, `GameManager`.
+   - **Archivos:** `Assets/Scripts/IncrementalExplosions.Core.asmdef`, `Assets/Scripts/Model/**`.
+   - **Entregable:** `Board` (20×20 `Cell[,]`), `Cell` (`List<Entity>` ordenada por `Precedence`), `Entity` (propiedades polimórficas `Precedence`, `BlocksMovement`, `CanConsumeCoins`, `IsDestructibleByExplosion`), `Player`, `Coin`, `Explosion`, `CollisionManager` + 3 subclases (`ExplosionCollision`, `EnemyCollision`, `CoinCollision`), `Enemy` + 10 subclases (`Basic`, `Evasive`, `Greedy`, `Tank`, `Ghost`, `Fast`, `Mimic`, `Immolator`, `ToothDecay`, `Teleporter`), `RoundEnemiesData`, `EnemyFactory`, `StoreManager`, `TaxManager`, `TriviaRewardCalculator`, `SaveData`/`ISaveStorage`/`LocalStorage`, `GameManager`.
 
 2. **Worker 2 — `external-services` (Etapas 5 y 6 Servicios + JSONs):**
    - **Archivos:** `Assets/Scripts/Services/**`, `Assets/Resources/Data/trivia_bank.json`, `Assets/Resources/Data/i18n_fallback.json`, `Assets/Scripts/Model/Config/GameConfig.cs`.
@@ -446,7 +499,7 @@ Una vez aprobado este plan, un coordinador puede lanzar un swarm con workers par
    - **Entregable:** `MenuPresenter`, `GamePresenter`, `ExecutePresenter`, `InputPresenter`, `RoundHubPresenter`, `GameOverPresenter`, `IAppNavigator` + interfaces `I*View` + suite completa de tests EditMode cubriendo `Board`, colisiones (`Explosion`, `Coin`, `Enemy`), comportamientos de los 10 enemigos (incluyendo `ToothDecay` + moneda quebradiza, `Immolator`, `Ghost`, `Teleporter`, `Mimic`), `StoreManager`, `TaxManager`, `LocalStorage` y fallbacks de Trivia/Traducción.
 
 4. **Worker 4 — `unity-views-and-scene` (Vistas Unity, Temática Wonka, UI Responsiva y WebGL):**
-   - **Archivos:** `Assets/Scripts/Views/**`, `Assets/Scripts/AssemblyDefinitions/IncrementalExplosions.Views.asmdef`, `Assets/Scenes/MainScene.unity` (y prefabs/sprites simples generados o configurados para la grilla 20×20 y temática Charlie & the Chocolate Factory).
+   - **Archivos:** `Assets/Scripts/Views/**`, `Assets/Scripts/Views/IncrementalExplosions.Views.asmdef`, `Assets/Scenes/MainScene.unity` (y prefabs/sprites simples generados o configurados para la grilla 20×20 y temática Charlie & the Chocolate Factory).
    - **Entregable:** `GameBootstrapper`, `GameLoopExecute`, `InputView` (teclado + D-pad táctil + swipe), `UnityMenuView`, `UnityGameView`, `UnityTriviaView`, `UnityStoreView`, `UnityTaxView`, `UnityGameOverView` con `CanvasScaler` (*Scale With Screen Size*) responsivo para desktop y móvil, Build Settings con `MainScene.unity` y verificación de compilación WebGL.
 
 ---
