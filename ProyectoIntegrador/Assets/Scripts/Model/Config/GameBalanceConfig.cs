@@ -10,5 +10,7 @@ namespace IncrementalExplosions.Model
         public const float ExplosionDuration = 0.10f;
         public const int BaseExplosionRadius = 2;
         public const int BaseExplosionDamage = 20;
+        public const float WaveSpawnInterval = 0.2f;
+        public const float EnemySpeedJitter = 0.07f;
     }
 }

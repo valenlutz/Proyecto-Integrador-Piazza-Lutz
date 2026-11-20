@@ -8,11 +8,11 @@
     <mxCell id="Yu61U0Vbk7BWdwcH2bhe-2" parent="1" style="html=1;whiteSpace=wrap;fillColor=#e1d5e7;strokeColor=#9673a6;align=left;" value="UnityMenuView" vertex="1">
       <mxGeometry height="30" width="90" x="274" y="405" as="geometry" />
     </mxCell>
-    <mxCell id="Yu61U0Vbk7BWdwcH2bhe-4" parent="1" style="html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;align=left;" value="&lt;b&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;br&gt;IGameView&lt;/b&gt;" vertex="1">
-      <mxGeometry height="75" width="115" x="1055" y="290" as="geometry" />
+    <mxCell id="Yu61U0Vbk7BWdwcH2bhe-4" parent="1" style="html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;align=left;" value="&lt;b&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;br&gt;IGameView&lt;/b&gt;&lt;hr&gt;+ RenderBoard(Board, Player)&lt;br&gt;+ UpdateHud(int, float, int, int)&lt;br&gt;+ ShowExplosionEffect(IReadOnlyList&amp;lt;Vector2Int&amp;gt;)&lt;br&gt;+ ShowImmolatorDetonationEffect(IReadOnlyList&amp;lt;Vector2Int&amp;gt;)&lt;br&gt;+ ShowCoinCollectedEffect(Vector2Int, int)" vertex="1">
+      <mxGeometry height="150" width="210" x="1048" y="210" as="geometry" />
     </mxCell>
     <mxCell id="Yu61U0Vbk7BWdwcH2bhe-5" parent="1" style="html=1;whiteSpace=wrap;fillColor=#e1d5e7;strokeColor=#9673a6;align=left;" value="UnityGameView" vertex="1">
-      <mxGeometry height="30" width="95" x="1016.5" y="405" as="geometry" />
+      <mxGeometry height="35" width="120" x="1016.5" y="405" as="geometry" />
     </mxCell>
     <mxCell id="Yu61U0Vbk7BWdwcH2bhe-7" parent="1" style="html=1;whiteSpace=wrap;fillColor=#dae8fc;strokeColor=#6c8ebf;align=left;" value="&lt;b&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;br&gt;IGameOverView&lt;/b&gt;" vertex="1">
       <mxGeometry height="75" width="150" x="1266.5" y="290" as="geometry" />
@@ -43,14 +43,20 @@
     <mxCell id="Yu61U0Vbk7BWdwcH2bhe-Cell" parent="1" style="html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;align=left;" value="&lt;b&gt;Cell&lt;/b&gt;&lt;hr&gt;+ Coordinates: Vector2Int&lt;br&gt;+ Entities: IReadOnlyList&amp;lt;Entity&amp;gt;&lt;br&gt;+ IsEmpty: bool&lt;hr&gt;+ CanEnter(Entity): bool&lt;br&gt;+ AddEntity(Entity, GameManager)&lt;br&gt;+ RemoveEntity(Entity)&lt;br&gt;+ ResolveCollisions(GameManager)&lt;br&gt;+ GetEntity&amp;lt;T&amp;gt;(): T&lt;br&gt;+ HasBlockingEntity(): bool" vertex="1">
       <mxGeometry height="165" width="285" x="965" y="1210" as="geometry" />
     </mxCell>
-    <mxCell id="Yu61U0Vbk7BWdwcH2bhe-15" parent="1" style="html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;align=left;" value="&lt;b&gt;Player&lt;/b&gt;&lt;hr&gt;+ Precedence: int = 2&lt;br&gt;+ BlocksMovement: bool = true&lt;br&gt;+ Direction: Vector2Int&lt;br&gt;+ Balance: int&lt;br&gt;+ RoundEarnings: int&lt;br&gt;+ MoveCooldownRemaining: float&lt;br&gt;+ ExplosionCooldownRemaining: float&lt;hr&gt;+ AddEarnings(int)&lt;br&gt;+ ResetForRound(Vector2Int)" vertex="1">
-      <mxGeometry height="165" width="215" x="1340" y="1380" as="geometry" />
+    <mxCell id="Yu61U0Vbk7BWdwcH2bhe-15" parent="1" style="html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;align=left;" value="&lt;b&gt;Player&lt;/b&gt;&lt;hr&gt;+ Precedence: int = 2&lt;br&gt;+ BlocksMovement: bool = true&lt;br&gt;+ Direction: Vector2Int&lt;br&gt;+ Balance: int / RoundEarnings: int&lt;br&gt;+ LuckLevel: int&lt;br&gt;+ MoveCooldownRemaining: float&lt;br&gt;+ ExplosionCooldownRemaining: float&lt;hr&gt;+ AddEarnings(int)&lt;br&gt;+ ResetForRound(Vector2Int)" vertex="1">
+      <mxGeometry height="175" width="215" x="1340" y="1370" as="geometry" />
     </mxCell>
     <mxCell id="Yu61U0Vbk7BWdwcH2bhe-16" parent="1" style="html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;align=left;" value="&lt;b&gt;&amp;lt;&amp;lt;abstract&amp;gt;&amp;gt;&lt;br&gt;Entity&lt;/b&gt;&lt;hr&gt;+ Position: Vector2Int&lt;br&gt;# collisionManager: CollisionManager&lt;br&gt;+ abstract Precedence: int&lt;br&gt;+ virtual BlocksMovement: bool&lt;br&gt;+ virtual CanConsumeCoins: bool&lt;br&gt;+ virtual IsDestructibleByExplosion: bool&lt;hr&gt;+ CanEnterCell(Cell): bool&lt;br&gt;+ CheckCollision(Cell, GameManager)" vertex="1">
       <mxGeometry height="155" width="285" x="965" y="1410" as="geometry" />
     </mxCell>
     <mxCell id="Yu61U0Vbk7BWdwcH2bhe-18" parent="1" style="html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;align=left;" value="&lt;b&gt;Coin&lt;/b&gt;&lt;hr&gt;+ Precedence: int = 3&lt;br&gt;+ IsDestructibleByExplosion: bool&lt;br&gt;+ Type: CoinType&lt;br&gt;+ Value: int&lt;br&gt;+ IsBrittle: bool&lt;hr&gt;+ AddValue(int)" vertex="1">
-      <mxGeometry height="130" width="195" x="1325" y="1640" as="geometry" />
+      <mxGeometry height="130" width="195" x="1335" y="1640" as="geometry" />
+    </mxCell>
+    <mxCell id="YK82fQywTzWlZ8IQAskK-CoinType" parent="1" style="html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;align=left;" value="&lt;b&gt;&amp;lt;&amp;lt;enumeration&amp;gt;&amp;gt;&lt;br&gt;CoinType&lt;/b&gt;&lt;hr&gt;Bronze = 5&lt;br&gt;Silver = 15&lt;br&gt;Gold = 50&lt;br&gt;GoldenTicket = 100" vertex="1">
+      <mxGeometry height="110" width="165" x="1350" y="1805" as="geometry" />
+    </mxCell>
+    <mxCell id="YK82fQywTzWlZ8IQAskK-CoinToCoinType" edge="1" parent="1" source="Yu61U0Vbk7BWdwcH2bhe-18" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;dashed=1;strokeColor=#3700CC;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="YK82fQywTzWlZ8IQAskK-CoinType">
+      <mxGeometry relative="1" as="geometry" />
     </mxCell>
     <mxCell id="Yu61U0Vbk7BWdwcH2bhe-22" edge="1" parent="1" source="Yu61U0Vbk7BWdwcH2bhe-2" style="endArrow=block;dashed=1;endFill=0;strokeColor=#3700CC;fillColor=#6a00ff;align=left;entryX=0.206;entryY=1.072;entryDx=0;entryDy=0;entryPerimeter=0;" target="Yu61U0Vbk7BWdwcH2bhe-1">
       <mxGeometry relative="1" as="geometry" />
@@ -127,8 +133,8 @@
     <mxCell id="YK82fQywTzWlZ8IQAskK-15" edge="1" parent="1" source="Yu61U0Vbk7BWdwcH2bhe-42" style="edgeStyle=orthogonalEdgeStyle;curved=0;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;" target="YK82fQywTzWlZ8IQAskK-13">
       <mxGeometry relative="1" as="geometry" />
     </mxCell>
-    <mxCell id="Yu61U0Vbk7BWdwcH2bhe-42" parent="1" style="html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;align=left;" value="&lt;b&gt;GameManager&lt;/b&gt;&lt;hr&gt;+ CurrentRound: int&lt;br&gt;+ RoundTimeRemaining: float&lt;br&gt;+ IsRoundActive: bool&lt;br&gt;- enemies: List&amp;lt;Enemy&amp;gt;&lt;hr&gt;+ StartRound(int, bool)&lt;br&gt;+ Tick(float)&lt;br&gt;+ TryMovePlayer(Vector2Int): bool&lt;br&gt;+ TriggerCrossExplosion()" vertex="1">
-      <mxGeometry height="130" width="205" x="1005" y="865" as="geometry" />
+    <mxCell id="Yu61U0Vbk7BWdwcH2bhe-42" parent="1" style="html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;align=left;" value="&lt;b&gt;GameManager&lt;/b&gt;&lt;hr&gt;+ CurrentRound: int / CurrentWaveIndex: int&lt;br&gt;+ PendingWaveSpawnCount: int&lt;br&gt;+ RoundTimeRemaining: float / IsRoundActive: bool&lt;br&gt;+ EnemyFactory: IEnemyFactory / RoundEnemiesData&lt;br&gt;- enemies: List&amp;lt;Enemy&amp;gt;&lt;hr&gt;+ StartRound(int, bool, bool) / JumpToRound(int)&lt;br&gt;+ SpawnEnemy(EnemyType, Vector2Int, bool): Enemy&lt;br&gt;+ Tick(float) / TryMovePlayer(Vector2Int): bool&lt;br&gt;+ SetDebugRoundDuration(...) / ApplyDebugPlayerStats(...)&lt;br&gt;+ TriggerCrossExplosion() / NotifyImmolatorDetonated(...)" vertex="1">
+      <mxGeometry height="165" width="265" x="970" y="845" as="geometry" />
     </mxCell>
     <mxCell id="Yu61U0Vbk7BWdwcH2bhe-44" edge="1" parent="1" source="Yu61U0Vbk7BWdwcH2bhe-45" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;startArrow=classic;startFill=1;" target="Yu61U0Vbk7BWdwcH2bhe-46">
       <mxGeometry relative="1" as="geometry">
@@ -197,11 +203,10 @@
     <mxCell id="YK82fQywTzWlZ8IQAskK-38" edge="1" parent="1" source="YK82fQywTzWlZ8IQAskK-37" style="endArrow=block;dashed=1;endFill=0;strokeColor=#3700CC;fillColor=#6a00ff;align=left;" target="Yu61U0Vbk7BWdwcH2bhe-75">
       <mxGeometry relative="1" as="geometry" />
     </mxCell>
-    <mxCell id="Yu61U0Vbk7BWdwcH2bhe-76" edge="1" parent="1" source="Yu61U0Vbk7BWdwcH2bhe-42" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.996;exitY=0.533;exitDx=0;exitDy=0;entryX=0.306;entryY=1.005;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;exitPerimeter=0;" target="Yu61U0Vbk7BWdwcH2bhe-75">
+    <mxCell id="Yu61U0Vbk7BWdwcH2bhe-76" edge="1" parent="1" source="Yu61U0Vbk7BWdwcH2bhe-42" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.6;exitDx=0;exitDy=0;entryX=0.306;entryY=1.005;entryDx=0;entryDy=0;entryPerimeter=0;defaultLabelBackgroundColor=page;" target="Yu61U0Vbk7BWdwcH2bhe-75">
       <mxGeometry relative="1" x="-0.0235" as="geometry">
         <Array as="points">
-          <mxPoint x="1180.5" y="944.6" />
-          <mxPoint x="1287.3" y="945" />
+          <mxPoint x="1287.3" y="942" />
         </Array>
       </mxGeometry>
     </mxCell>
@@ -252,126 +257,146 @@
     <mxCell id="Yu61U0Vbk7BWdwcH2bhe-91" parent="1" style="html=1;whiteSpace=wrap;fillColor=#ffe6cc;strokeColor=#d79b00;align=left;" value="&lt;b&gt;RoundHubPresenter&lt;/b&gt;" vertex="1">
       <mxGeometry height="75" width="160" x="758.5" y="685" as="geometry" />
     </mxCell>
-    <mxCell id="Yu61U0Vbk7BWdwcH2bhe-92" parent="1" style="html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;align=left;" value="&lt;b&gt;&amp;lt;&amp;lt;abstract&amp;gt;&amp;gt;&lt;br&gt;Enemy&lt;/b&gt;&lt;hr&gt;+ Precedence: int = 2&lt;br&gt;+ BlocksMovement: bool = true&lt;br&gt;+ Health: int / MaxHealth: int&lt;br&gt;+ Speed: float / IsAlive: bool&lt;hr&gt;+ TakeDamage(int, Cell, GameManager, bool)&lt;br&gt;+ abstract Behaviour(GameManager)" vertex="1">
-      <mxGeometry height="150" width="215" x="905" y="1640" as="geometry" />
+    <mxCell id="Yu61U0Vbk7BWdwcH2bhe-92" parent="1" style="html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;align=left;" value="&lt;b&gt;&amp;lt;&amp;lt;abstract&amp;gt;&amp;gt;&lt;br&gt;Enemy&lt;/b&gt;&lt;hr&gt;+ Precedence: int = 2 / BlocksMovement: bool = true&lt;br&gt;+ virtual Type: EnemyType&lt;br&gt;+ Health: int / MaxHealth: int&lt;br&gt;+ Speed: float / MoveTimerValue: float / IsAlive: bool&lt;br&gt;+ IsInvisible: bool / IsInvulnerable: bool&lt;hr&gt;+ virtual Tick(float, GameManager)&lt;br&gt;+ virtual TakeDamage(int, Cell, GameManager, bool)&lt;br&gt;+ virtual OnSpawned(GameManager)&lt;br&gt;+ virtual OnPlayerMoved(Vector2Int, GameManager)&lt;br&gt;+ virtual ApplySpawnVariation(Random)&lt;br&gt;+ virtual GetCoinDropCount(Random): int&lt;br&gt;+ virtual RollCoinType(int, Random): CoinType&lt;br&gt;+ abstract Behaviour(GameManager)" vertex="1">
+      <mxGeometry height="220" width="275" x="865" y="1640" as="geometry" />
     </mxCell>
-    <mxCell id="Yu61U0Vbk7BWdwcH2bhe-93" parent="1" style="html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;align=left;" value="Basic" vertex="1">
-      <mxGeometry height="30" width="85" x="1045" y="1835" as="geometry" />
+    <mxCell id="Yu61U0Vbk7BWdwcH2bhe-93" parent="1" style="html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;align=left;" value="BasicEnemy" vertex="1">
+      <mxGeometry height="30" width="145" x="1025" y="1895" as="geometry" />
     </mxCell>
     <mxCell id="Yu61U0Vbk7BWdwcH2bhe-94" edge="1" parent="1" source="Yu61U0Vbk7BWdwcH2bhe-93" style="endArrow=block;endFill=0;strokeColor=#3700CC;fillColor=#6a00ff;align=left;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;rounded=0;curved=0;" target="Yu61U0Vbk7BWdwcH2bhe-92">
       <mxGeometry relative="1" as="geometry">
         <Array as="points">
-          <mxPoint x="1012.5" y="1850" />
+          <mxPoint x="1002.5" y="1910" />
         </Array>
       </mxGeometry>
     </mxCell>
-    <mxCell id="Yu61U0Vbk7BWdwcH2bhe-95" parent="1" style="html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;align=left;" value="Tank" vertex="1">
-      <mxGeometry height="30" width="85" x="1045" y="1870" as="geometry" />
+    <mxCell id="Yu61U0Vbk7BWdwcH2bhe-95" parent="1" style="html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;align=left;" value="TankEnemy" vertex="1">
+      <mxGeometry height="30" width="145" x="1025" y="1930" as="geometry" />
     </mxCell>
-    <mxCell id="Yu61U0Vbk7BWdwcH2bhe-96" parent="1" style="html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;align=left;" value="Immolator" vertex="1">
-      <mxGeometry height="30" width="85" x="1045" y="1940" as="geometry" />
+    <mxCell id="Yu61U0Vbk7BWdwcH2bhe-96" parent="1" style="html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;align=left;" value="&lt;b&gt;ImmolatorEnemy&lt;/b&gt;&lt;br&gt;+ DetonationTimeRemaining" vertex="1">
+      <mxGeometry height="38" width="160" x="1025" y="2005" as="geometry" />
     </mxCell>
-    <mxCell id="Yu61U0Vbk7BWdwcH2bhe-98" parent="1" style="html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;align=left;" value="Mimic" vertex="1">
-      <mxGeometry height="30" width="85" x="1045" y="1905" as="geometry" />
+    <mxCell id="Yu61U0Vbk7BWdwcH2bhe-98" parent="1" style="html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;align=left;" value="&lt;b&gt;MimicEnemy&lt;/b&gt;&lt;br&gt;reactive -dir on Player move" vertex="1">
+      <mxGeometry height="36" width="160" x="1025" y="1964" as="geometry" />
     </mxCell>
-    <mxCell id="Yu61U0Vbk7BWdwcH2bhe-99" parent="1" style="html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;align=left;" value="Evasive" vertex="1">
-      <mxGeometry height="30" width="85" x="895" y="1835" as="geometry" />
+    <mxCell id="Yu61U0Vbk7BWdwcH2bhe-99" parent="1" style="html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;align=left;" value="EvasiveEnemy" vertex="1">
+      <mxGeometry height="30" width="135" x="845" y="1895" as="geometry" />
     </mxCell>
-    <mxCell id="Yu61U0Vbk7BWdwcH2bhe-101" parent="1" style="html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;align=left;" value="Greedy" vertex="1">
-      <mxGeometry height="30" width="85" x="895" y="1870" as="geometry" />
+    <mxCell id="Yu61U0Vbk7BWdwcH2bhe-101" parent="1" style="html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;align=left;" value="GreedyEnemy" vertex="1">
+      <mxGeometry height="30" width="135" x="845" y="1930" as="geometry" />
     </mxCell>
-    <mxCell id="Yu61U0Vbk7BWdwcH2bhe-102" parent="1" style="html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;align=left;" value="Teleporter" vertex="1">
-      <mxGeometry height="30" width="85" x="1045" y="1975" as="geometry" />
+    <mxCell id="Yu61U0Vbk7BWdwcH2bhe-102" parent="1" style="html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;align=left;" value="TeleporterEnemy" vertex="1">
+      <mxGeometry height="30" width="145" x="1025" y="2048" as="geometry" />
     </mxCell>
-    <mxCell id="Yu61U0Vbk7BWdwcH2bhe-103" parent="1" style="html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;align=left;" value="ToothDecay" vertex="1">
-      <mxGeometry height="30" width="85" x="895" y="1975" as="geometry" />
+    <mxCell id="Yu61U0Vbk7BWdwcH2bhe-103" parent="1" style="html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;align=left;" value="ToothDecayEnemy" vertex="1">
+      <mxGeometry height="30" width="135" x="845" y="2048" as="geometry" />
     </mxCell>
-    <mxCell id="Yu61U0Vbk7BWdwcH2bhe-104" parent="1" style="html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;align=left;" value="Fast" vertex="1">
-      <mxGeometry height="30" width="85" x="895" y="1940" as="geometry" />
+    <mxCell id="Yu61U0Vbk7BWdwcH2bhe-104" parent="1" style="html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;align=left;" value="FastEnemy" vertex="1">
+      <mxGeometry height="30" width="135" x="845" y="2005" as="geometry" />
     </mxCell>
-    <mxCell id="Yu61U0Vbk7BWdwcH2bhe-105" parent="1" style="html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;align=left;" value="Ghost" vertex="1">
-      <mxGeometry height="30" width="85" x="895" y="1905" as="geometry" />
+    <mxCell id="Yu61U0Vbk7BWdwcH2bhe-105" parent="1" style="html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;align=left;" value="GhostEnemy" vertex="1">
+      <mxGeometry height="30" width="135" x="845" y="1967" as="geometry" />
     </mxCell>
     <mxCell id="YK82fQywTzWlZ8IQAskK-1" edge="1" parent="1" source="Yu61U0Vbk7BWdwcH2bhe-95" style="endArrow=block;endFill=0;strokeColor=#3700CC;fillColor=#6a00ff;align=left;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;rounded=0;curved=0;" target="Yu61U0Vbk7BWdwcH2bhe-92">
       <mxGeometry relative="1" x="-0.1261" as="geometry">
         <Array as="points">
-          <mxPoint x="1012.5" y="1885" />
+          <mxPoint x="1002.5" y="1945" />
         </Array>
       </mxGeometry>
     </mxCell>
     <mxCell id="YK82fQywTzWlZ8IQAskK-2" edge="1" parent="1" source="Yu61U0Vbk7BWdwcH2bhe-98" style="endArrow=block;endFill=0;strokeColor=#3700CC;fillColor=#6a00ff;align=left;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;rounded=0;curved=0;" target="Yu61U0Vbk7BWdwcH2bhe-92">
       <mxGeometry relative="1" as="geometry">
         <Array as="points">
-          <mxPoint x="1012.5" y="1920" />
+          <mxPoint x="1002.5" y="1982" />
         </Array>
       </mxGeometry>
     </mxCell>
     <mxCell id="YK82fQywTzWlZ8IQAskK-3" edge="1" parent="1" source="Yu61U0Vbk7BWdwcH2bhe-96" style="endArrow=block;endFill=0;strokeColor=#3700CC;fillColor=#6a00ff;align=left;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;rounded=0;curved=0;" target="Yu61U0Vbk7BWdwcH2bhe-92">
       <mxGeometry relative="1" as="geometry">
         <Array as="points">
-          <mxPoint x="1012.5" y="1955" />
+          <mxPoint x="1002.5" y="2024" />
         </Array>
       </mxGeometry>
     </mxCell>
     <mxCell id="YK82fQywTzWlZ8IQAskK-4" edge="1" parent="1" source="Yu61U0Vbk7BWdwcH2bhe-102" style="endArrow=block;endFill=0;strokeColor=#3700CC;fillColor=#6a00ff;align=left;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;rounded=0;curved=0;" target="Yu61U0Vbk7BWdwcH2bhe-92">
       <mxGeometry relative="1" x="-0.16" as="geometry">
         <Array as="points">
-          <mxPoint x="1012.5" y="1990" />
+          <mxPoint x="1002.5" y="2063" />
         </Array>
       </mxGeometry>
     </mxCell>
     <mxCell id="YK82fQywTzWlZ8IQAskK-5" edge="1" parent="1" source="Yu61U0Vbk7BWdwcH2bhe-99" style="endArrow=block;endFill=0;strokeColor=#3700CC;fillColor=#6a00ff;align=left;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;rounded=0;curved=0;" target="Yu61U0Vbk7BWdwcH2bhe-92">
       <mxGeometry relative="1" x="0.3589" as="geometry">
         <Array as="points">
-          <mxPoint x="1012.5" y="1850" />
+          <mxPoint x="1002.5" y="1910" />
         </Array>
       </mxGeometry>
     </mxCell>
     <mxCell id="YK82fQywTzWlZ8IQAskK-6" edge="1" parent="1" source="Yu61U0Vbk7BWdwcH2bhe-101" style="endArrow=block;endFill=0;strokeColor=#3700CC;fillColor=#6a00ff;align=left;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;rounded=0;curved=0;" target="Yu61U0Vbk7BWdwcH2bhe-92">
       <mxGeometry relative="1" x="0.2003" as="geometry">
         <Array as="points">
-          <mxPoint x="1012.5" y="1885" />
+          <mxPoint x="1002.5" y="1945" />
         </Array>
       </mxGeometry>
     </mxCell>
     <mxCell id="YK82fQywTzWlZ8IQAskK-7" edge="1" parent="1" source="Yu61U0Vbk7BWdwcH2bhe-105" style="endArrow=block;endFill=0;strokeColor=#3700CC;fillColor=#6a00ff;align=left;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;rounded=0;curved=0;" target="Yu61U0Vbk7BWdwcH2bhe-92">
       <mxGeometry relative="1" x="0.1577" as="geometry">
         <Array as="points">
-          <mxPoint x="1012.5" y="1920" />
+          <mxPoint x="1002.5" y="1982" />
         </Array>
       </mxGeometry>
     </mxCell>
     <mxCell id="YK82fQywTzWlZ8IQAskK-8" edge="1" parent="1" source="Yu61U0Vbk7BWdwcH2bhe-104" style="endArrow=block;endFill=0;strokeColor=#3700CC;fillColor=#6a00ff;align=left;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;rounded=0;curved=0;" target="Yu61U0Vbk7BWdwcH2bhe-92">
       <mxGeometry relative="1" x="0.1323" as="geometry">
         <Array as="points">
-          <mxPoint x="1012.5" y="1955" />
+          <mxPoint x="1002.5" y="2020" />
         </Array>
       </mxGeometry>
     </mxCell>
     <mxCell id="YK82fQywTzWlZ8IQAskK-9" edge="1" parent="1" source="Yu61U0Vbk7BWdwcH2bhe-103" style="endArrow=block;endFill=0;strokeColor=#3700CC;fillColor=#6a00ff;align=left;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;rounded=0;curved=0;" target="Yu61U0Vbk7BWdwcH2bhe-92">
       <mxGeometry relative="1" x="0.0308" as="geometry">
         <Array as="points">
-          <mxPoint x="1012.5" y="1990" />
+          <mxPoint x="1002.5" y="2063" />
         </Array>
       </mxGeometry>
     </mxCell>
     <mxCell id="YK82fQywTzWlZ8IQAskK-10" parent="1" style="html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;align=left;" value="&lt;b&gt;Explosion&lt;/b&gt;&lt;hr&gt;+ Precedence: int = 1&lt;br&gt;+ Damage: int&lt;br&gt;+ RemainingTime: float&lt;br&gt;+ IsExpired: bool&lt;hr&gt;+ Tick(float)&lt;br&gt;+ HasAlreadyHit(Enemy): bool" vertex="1">
-      <mxGeometry height="130" width="170" x="1135" y="1640" as="geometry" />
+      <mxGeometry height="130" width="170" x="1150" y="1640" as="geometry" />
     </mxCell>
     <mxCell id="YK82fQywTzWlZ8IQAskK-11" edge="1" parent="1" source="YK82fQywTzWlZ8IQAskK-10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=0;strokeColor=#3700CC;fillColor=#6a00ff;align=left;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.55;entryY=1;entryDx=0;entryDy=0;" target="Yu61U0Vbk7BWdwcH2bhe-16">
       <mxGeometry relative="1" as="geometry" />
     </mxCell>
-    <mxCell id="YK82fQywTzWlZ8IQAskK-13" parent="1" style="html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;align=left;" value="&lt;b&gt;RoundEnemiesData&lt;/b&gt;&lt;hr&gt;- enemyTypes: Dictionary&amp;lt;EnemyType, int&amp;gt;&lt;hr&gt;+ BuildWave(int round): Dictionary&amp;lt;EnemyType, int&amp;gt;" vertex="1">
-      <mxGeometry height="85" width="265" x="685" y="900" as="geometry" />
+    <mxCell id="YK82fQywTzWlZ8IQAskK-13" parent="1" style="html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;align=left;" value="&lt;b&gt;RoundEnemiesData&lt;/b&gt;&lt;hr&gt;+ MaxSimultaneousEnemies: int = 35&lt;hr&gt;+ GetUnlockRound(EnemyType): int&lt;br&gt;+ GetUnlockedTypes(int): List&amp;lt;EnemyType&amp;gt;&lt;br&gt;+ GetWaveEnemyCount(int, int): int&lt;br&gt;+ BuildWave(int, int, Random): Dictionary&amp;lt;EnemyType, int&amp;gt;" vertex="1">
+      <mxGeometry height="125" width="275" x="680" y="865" as="geometry" />
     </mxCell>
-    <mxCell id="YK82fQywTzWlZ8IQAskK-39" parent="1" style="html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;align=left;" value="&lt;b&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;br&gt;IEnemyFactory&lt;/b&gt;&lt;hr&gt;+ Create(EnemyType, Vector2Int): Enemy" vertex="1">
-      <mxGeometry height="70" width="215" x="705" y="1025" as="geometry" />
+    <mxCell id="YK82fQywTzWlZ8IQAskK-39" parent="1" style="html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;align=left;" value="&lt;b&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;br&gt;IEnemyFactory&lt;/b&gt;&lt;hr&gt;+ Create(EnemyType, Vector2Int, int, Random, bool): Enemy" vertex="1">
+      <mxGeometry height="75" width="275" x="680" y="1020" as="geometry" />
+    </mxCell>
+    <mxCell id="YK82fQywTzWlZ8IQAskK-EnemyFactory" parent="1" style="html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;align=left;" value="&lt;b&gt;EnemyFactory&lt;/b&gt;&lt;hr&gt;+ GetBaseHealth(EnemyType): int&lt;br&gt;+ GetScaledHealth(EnemyType, int): int&lt;br&gt;+ Create(EnemyType, Vector2Int, int, Random, bool): Enemy" vertex="1">
+      <mxGeometry height="95" width="275" x="680" y="1130" as="geometry" />
+    </mxCell>
+    <mxCell id="YK82fQywTzWlZ8IQAskK-EnemyFactoryImpl" edge="1" parent="1" source="YK82fQywTzWlZ8IQAskK-EnemyFactory" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;dashed=1;endFill=0;strokeColor=#3700CC;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" target="YK82fQywTzWlZ8IQAskK-39">
+      <mxGeometry relative="1" as="geometry" />
+    </mxCell>
+    <mxCell id="YK82fQywTzWlZ8IQAskK-FactoryToRoundData" edge="1" parent="1" source="YK82fQywTzWlZ8IQAskK-EnemyFactory" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;dashed=1;strokeColor=#3700CC;exitX=0;exitY=0.25;exitDx=0;exitDy=0;entryX=0;entryY=0.75;entryDx=0;entryDy=0;" target="YK82fQywTzWlZ8IQAskK-13">
+      <mxGeometry relative="1" as="geometry">
+        <Array as="points">
+          <mxPoint x="665" y="1154" />
+          <mxPoint x="665" y="959" />
+        </Array>
+      </mxGeometry>
+    </mxCell>
+    <mxCell id="YK82fQywTzWlZ8IQAskK-EnemyType" parent="1" style="html=1;whiteSpace=wrap;fillColor=#d5e8d4;strokeColor=#82b366;align=left;" value="&lt;b&gt;&amp;lt;&amp;lt;enumeration&amp;gt;&amp;gt;&lt;br&gt;EnemyType&lt;/b&gt;&lt;hr&gt;Basic&lt;br&gt;Evasive&lt;br&gt;Greedy&lt;br&gt;Tank&lt;br&gt;Ghost&lt;br&gt;Fast&lt;br&gt;Mimic&lt;br&gt;Immolator&lt;br&gt;ToothDecay&lt;br&gt;Teleporter" vertex="1">
+      <mxGeometry height="190" width="165" x="485" y="1130" as="geometry" />
+    </mxCell>
+    <mxCell id="YK82fQywTzWlZ8IQAskK-FactoryToEnemyType" edge="1" parent="1" source="YK82fQywTzWlZ8IQAskK-EnemyFactory" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=open;dashed=1;strokeColor=#3700CC;exitX=0;exitY=0.6;exitDx=0;exitDy=0;entryX=1;entryY=0.3;entryDx=0;entryDy=0;" target="YK82fQywTzWlZ8IQAskK-EnemyType">
+      <mxGeometry relative="1" as="geometry" />
     </mxCell>
     <mxCell id="YK82fQywTzWlZ8IQAskK-40" edge="1" parent="1" source="Yu61U0Vbk7BWdwcH2bhe-42" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="YK82fQywTzWlZ8IQAskK-39">
       <mxGeometry relative="1" as="geometry" />
     </mxCell>
-    <mxCell id="YK82fQywTzWlZ8IQAskK-41" parent="1" style="html=1;whiteSpace=wrap;fillColor=#ffe6cc;strokeColor=#d79b00;align=left;" value="&lt;b&gt;GameBootstrapper&lt;/b&gt;&lt;hr&gt;Composition Root (Unity)" vertex="1">
-      <mxGeometry height="60" width="160" x="550" y="550" as="geometry" />
+    <mxCell id="YK82fQywTzWlZ8IQAskK-41" parent="1" style="html=1;whiteSpace=wrap;fillColor=#ffe6cc;strokeColor=#d79b00;align=left;" value="&lt;b&gt;GameBootstrapper&lt;/b&gt;&lt;hr&gt;- startRound: int = 1&lt;br&gt;- roundDuration: float = 20&lt;br&gt;- radiusLevel, timeLevel, speedLevel,&lt;br&gt;  damageLevel, luckLevel: int&lt;hr&gt;Composition Root (Unity)&lt;br&gt;- Awake() / OnValidate()" vertex="1">
+      <mxGeometry height="130" width="215" x="550" y="490" as="geometry" />
     </mxCell>
     <mxCell id="YK82fQywTzWlZ8IQAskK-42" edge="1" parent="1" source="Yu61U0Vbk7BWdwcH2bhe-91" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="Yu61U0Vbk7BWdwcH2bhe-42">
       <mxGeometry relative="1" as="geometry" />

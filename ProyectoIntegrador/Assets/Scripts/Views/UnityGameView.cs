@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using IncrementalExplosions.Model;
 using IncrementalExplosions.Presenters;
@@ -9,20 +10,42 @@ namespace IncrementalExplosions.Views
 {
     /// <summary>
     /// World-space 2D grid renderer and responsive Wonka-themed HUD implementing <see cref="IGameView"/>.
-    /// Generates all sprites procedurally so Stage 2 runs with zero external art assets.
+    /// Supports optional Inspector-assigned sprites with procedural fallback sprites for zero-asset execution.
     /// </summary>
     public class UnityGameView : MonoBehaviour, IGameView
     {
         private const int SpriteResolution = 16;
         private const float DefaultOrthographicSize = 11.5f;
         private const float FeedbackDisplayDuration = 1.2f;
+        private const float DetonationFlashDuration = 0.35f;
+
+        [Header("Entity Sprites (Optional - procedural fallback if empty)")]
+        [SerializeField] private Sprite playerSprite = null;
+        [SerializeField] private Sprite explosionSprite = null;
+        [SerializeField] private Sprite coinBronzeSprite = null;
+        [SerializeField] private Sprite coinSilverSprite = null;
+        [SerializeField] private Sprite coinGoldSprite = null;
+        [SerializeField] private Sprite goldenTicketSprite = null;
+        [SerializeField] private Sprite basicEnemySprite = null;
+        [SerializeField] private Sprite evasiveEnemySprite = null;
+        [SerializeField] private Sprite greedyEnemySprite = null;
+        [SerializeField] private Sprite tankEnemySprite = null;
+        [SerializeField] private Sprite ghostEnemySprite = null;
+        [SerializeField] private Sprite fastEnemySprite = null;
+        [SerializeField] private Sprite mimicEnemySprite = null;
+        [SerializeField] private Sprite immolatorEnemySprite = null;
+        [SerializeField] private Sprite toothDecayEnemySprite = null;
+        [SerializeField] private Sprite teleporterEnemySprite = null;
 
         private readonly List<SpriteRenderer> _entityRendererPool = new List<SpriteRenderer>();
+        private readonly List<SpriteRenderer> _detonationOverlayPool = new List<SpriteRenderer>();
         private readonly List<Texture2D> _generatedTextures = new List<Texture2D>();
         private readonly List<Sprite> _generatedSprites = new List<Sprite>();
+        private readonly Dictionary<EnemyType, Sprite> _fallbackEnemySprites = new Dictionary<EnemyType, Sprite>();
 
         private Transform _boardRoot;
         private Transform _entitiesRoot;
+        private Transform _overlaysRoot;
         private Camera _mainCamera;
         private Canvas _uiCanvas;
         private Font _uiFont;
@@ -32,17 +55,18 @@ namespace IncrementalExplosions.Views
         private Text _balanceText;
         private Text _earningsText;
         private Text _feedbackText;
+        private Text _debugHintText;
 
-        private Sprite _floorLightSprite;
-        private Sprite _floorDarkSprite;
-        private Sprite _borderSprite;
-        private Sprite _playerSprite;
-        private Sprite _coinBronzeSprite;
-        private Sprite _coinSilverSprite;
-        private Sprite _coinGoldSprite;
-        private Sprite _goldenTicketSprite;
-        private Sprite _enemySprite;
-        private Sprite _explosionSprite;
+        private Sprite _fallbackFloorLightSprite;
+        private Sprite _fallbackFloorDarkSprite;
+        private Sprite _fallbackBorderSprite;
+        private Sprite _fallbackPlayerSprite;
+        private Sprite _fallbackCoinBronzeSprite;
+        private Sprite _fallbackCoinSilverSprite;
+        private Sprite _fallbackCoinGoldSprite;
+        private Sprite _fallbackGoldenTicketSprite;
+        private Sprite _fallbackExplosionSprite;
+        private Sprite _fallbackDetonationFlashSprite;
 
         private bool _isInitialized;
         private int _boardWidth = GameBalanceConfig.BoardWidth;
@@ -51,6 +75,8 @@ namespace IncrementalExplosions.Views
         private int _lastScreenHeight;
         private float _feedbackTimer;
         private float _explosionFlashTimer;
+        private float _detonationFlashTimer;
+        private int _activeDetonationOverlayCount;
 
         /// <summary>
         /// Gets the root transform of the HUD Canvas so input controls (such as the D-Pad) can share it.
@@ -94,6 +120,8 @@ namespace IncrementalExplosions.Views
             {
                 _explosionFlashTimer = Mathf.Max(0f, _explosionFlashTimer - Time.deltaTime);
             }
+
+            UpdateDetonationOverlays();
         }
 
         private void OnDestroy()
@@ -116,11 +144,12 @@ namespace IncrementalExplosions.Views
 
             _generatedSprites.Clear();
             _generatedTextures.Clear();
+            _fallbackEnemySprites.Clear();
         }
 
         /// <summary>
         /// Ensures sprites, board floor/border, camera, EventSystem, and HUD Canvas are created.
-        /// Safe to call multiple times.
+        /// Idempotent and safe to call multiple times.
         /// </summary>
         public void EnsureInitialized(int width, int height)
         {
@@ -171,11 +200,11 @@ namespace IncrementalExplosions.Views
                             continue;
                         }
 
-                        SpriteRenderer renderer = GetOrCreatePooledRenderer(poolIndex++);
+                        SpriteRenderer renderer = GetOrCreatePooledRenderer(_entityRendererPool, _entitiesRoot, "EntityRenderer", poolIndex++);
                         renderer.gameObject.SetActive(true);
                         renderer.sprite = sprite;
                         renderer.sortingOrder = GetSortingOrder(entity);
-                        renderer.color = Color.white;
+                        renderer.color = GetEntityColor(entity);
                         renderer.flipX = entity is Player p && p.Direction.x < 0;
                         renderer.transform.position = new Vector3(x, y, 0f);
                         renderer.transform.localScale = GetEntityScale(entity);
@@ -227,6 +256,38 @@ namespace IncrementalExplosions.Views
             _explosionFlashTimer = GameBalanceConfig.ExplosionDuration;
         }
 
+        public void ShowImmolatorDetonationEffect(IReadOnlyList<Vector2Int> cells)
+        {
+            EnsureInitialized(_boardWidth, _boardHeight);
+            if (cells == null || cells.Count == 0)
+            {
+                return;
+            }
+
+            _detonationFlashTimer = DetonationFlashDuration;
+            _activeDetonationOverlayCount = cells.Count;
+
+            for (int i = 0; i < cells.Count; i++)
+            {
+                Vector2Int pos = cells[i];
+                SpriteRenderer overlay = GetOrCreatePooledRenderer(_detonationOverlayPool, _overlaysRoot, "DetonationFlash", i);
+                overlay.gameObject.SetActive(true);
+                overlay.sprite = _fallbackDetonationFlashSprite;
+                overlay.sortingOrder = 35;
+                overlay.color = new Color(1f, 0.36f, 0.10f, 0.85f);
+                overlay.transform.position = new Vector3(pos.x, pos.y, 0f);
+                overlay.transform.localScale = Vector3.one * 1.05f;
+            }
+
+            for (int i = cells.Count; i < _detonationOverlayPool.Count; i++)
+            {
+                if (_detonationOverlayPool[i].gameObject.activeSelf)
+                {
+                    _detonationOverlayPool[i].gameObject.SetActive(false);
+                }
+            }
+        }
+
         public void ShowCoinCollectedEffect(Vector2Int position, int value)
         {
             EnsureInitialized(_boardWidth, _boardHeight);
@@ -244,11 +305,61 @@ namespace IncrementalExplosions.Views
             _feedbackTimer = FeedbackDisplayDuration;
         }
 
+        private void UpdateDetonationOverlays()
+        {
+            if (_detonationFlashTimer <= 0f)
+            {
+                return;
+            }
+
+            _detonationFlashTimer = Mathf.Max(0f, _detonationFlashTimer - Time.deltaTime);
+            float ratio = _detonationFlashTimer / DetonationFlashDuration;
+
+            for (int i = 0; i < _activeDetonationOverlayCount && i < _detonationOverlayPool.Count; i++)
+            {
+                SpriteRenderer overlay = _detonationOverlayPool[i];
+                if (_detonationFlashTimer <= 0f)
+                {
+                    overlay.gameObject.SetActive(false);
+                }
+                else
+                {
+                    overlay.color = new Color(1f, 0.36f, 0.10f, 0.85f * ratio);
+                }
+            }
+
+            if (_detonationFlashTimer <= 0f)
+            {
+                _activeDetonationOverlayCount = 0;
+            }
+        }
+
         private static int GetSortingOrder(Entity entity)
         {
             // Model Precedence: 1 = Explosion (top), 2 = Player/Enemy (middle), 3 = Coin (bottom)
             // SortingOrder: Floor = 0, Coin = 10, Player/Enemy = 20, Explosion = 30
             return (4 - Mathf.Clamp(entity.Precedence, 1, 3)) * 10;
+        }
+
+        private static Color GetEntityColor(Entity entity)
+        {
+            if (entity is GhostEnemy ghost && ghost.IsInvisible)
+            {
+                return new Color(1f, 1f, 1f, 0.25f);
+            }
+
+            if (entity is ImmolatorEnemy immolator && immolator.DetonationTimeRemaining <= 1.5f)
+            {
+                float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 18f);
+                return Color.Lerp(Color.white, new Color(1f, 0.25f, 0.12f, 1f), pulse);
+            }
+
+            if (entity is Coin coin && coin.IsBrittle)
+            {
+                return new Color(0.65f, 0.62f, 0.58f, 1f);
+            }
+
+            return Color.white;
         }
 
         private Vector3 GetEntityScale(Entity entity)
@@ -259,6 +370,13 @@ namespace IncrementalExplosions.Views
                 return new Vector3(pulse, pulse, 1f);
             }
 
+            if (entity is ImmolatorEnemy immolator && immolator.DetonationTimeRemaining <= 1.5f)
+            {
+                float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 18f);
+                float scale = 1f + 0.16f * pulse;
+                return new Vector3(scale, scale, 1f);
+            }
+
             return Vector3.one;
         }
 
@@ -266,17 +384,17 @@ namespace IncrementalExplosions.Views
         {
             if (entity is Explosion)
             {
-                return _explosionSprite;
+                return explosionSprite != null ? explosionSprite : _fallbackExplosionSprite;
             }
 
             if (entity is Player)
             {
-                return _playerSprite;
+                return playerSprite != null ? playerSprite : _fallbackPlayerSprite;
             }
 
-            if (entity is Enemy)
+            if (entity is Enemy enemy)
             {
-                return _enemySprite;
+                return GetEnemySprite(enemy.Type);
             }
 
             if (entity is Coin coin)
@@ -284,33 +402,71 @@ namespace IncrementalExplosions.Views
                 switch (coin.Type)
                 {
                     case CoinType.Bronze:
-                        return _coinBronzeSprite;
+                        return coinBronzeSprite != null ? coinBronzeSprite : _fallbackCoinBronzeSprite;
                     case CoinType.Silver:
-                        return _coinSilverSprite;
+                        return coinSilverSprite != null ? coinSilverSprite : _fallbackCoinSilverSprite;
                     case CoinType.Gold:
-                        return _coinGoldSprite;
+                        return coinGoldSprite != null ? coinGoldSprite : _fallbackCoinGoldSprite;
                     case CoinType.GoldenTicket:
-                        return _goldenTicketSprite;
+                        return goldenTicketSprite != null ? goldenTicketSprite : _fallbackGoldenTicketSprite;
                     default:
-                        return _coinBronzeSprite;
+                        return coinBronzeSprite != null ? coinBronzeSprite : _fallbackCoinBronzeSprite;
                 }
             }
 
             return null;
         }
 
-        private SpriteRenderer GetOrCreatePooledRenderer(int index)
+        private Sprite GetEnemySprite(EnemyType enemyType)
         {
-            while (_entityRendererPool.Count <= index)
+            Sprite custom = GetCustomEnemySprite(enemyType);
+            if (custom != null)
             {
-                var go = new GameObject($"EntityRenderer_{_entityRendererPool.Count}");
-                go.transform.SetParent(_entitiesRoot, false);
-                var sr = go.AddComponent<SpriteRenderer>();
-                go.SetActive(false);
-                _entityRendererPool.Add(sr);
+                return custom;
             }
 
-            return _entityRendererPool[index];
+            if (_fallbackEnemySprites.TryGetValue(enemyType, out Sprite fallback))
+            {
+                return fallback;
+            }
+
+            return _fallbackEnemySprites.TryGetValue(EnemyType.Basic, out Sprite basicFallback) ? basicFallback : null;
+        }
+
+        private Sprite GetCustomEnemySprite(EnemyType enemyType)
+        {
+            switch (enemyType)
+            {
+                case EnemyType.Basic: return basicEnemySprite;
+                case EnemyType.Evasive: return evasiveEnemySprite;
+                case EnemyType.Greedy: return greedyEnemySprite;
+                case EnemyType.Tank: return tankEnemySprite;
+                case EnemyType.Ghost: return ghostEnemySprite;
+                case EnemyType.Fast: return fastEnemySprite;
+                case EnemyType.Mimic: return mimicEnemySprite;
+                case EnemyType.Immolator: return immolatorEnemySprite;
+                case EnemyType.ToothDecay: return toothDecayEnemySprite;
+                case EnemyType.Teleporter: return teleporterEnemySprite;
+                default: return null;
+            }
+        }
+
+        private static SpriteRenderer GetOrCreatePooledRenderer(
+            List<SpriteRenderer> pool,
+            Transform parent,
+            string prefix,
+            int index)
+        {
+            while (pool.Count <= index)
+            {
+                var go = new GameObject($"{prefix}_{pool.Count}");
+                go.transform.SetParent(parent, false);
+                var sr = go.AddComponent<SpriteRenderer>();
+                go.SetActive(false);
+                pool.Add(sr);
+            }
+
+            return pool[index];
         }
 
         private void RebuildStaticBoard(int width, int height)
@@ -332,6 +488,12 @@ namespace IncrementalExplosions.Views
             _entitiesRoot = entitiesGo.transform;
             _entityRendererPool.Clear();
 
+            var overlaysGo = new GameObject("OverlaysRoot");
+            overlaysGo.transform.SetParent(_boardRoot, false);
+            _overlaysRoot = overlaysGo.transform;
+            _detonationOverlayPool.Clear();
+            _activeDetonationOverlayCount = 0;
+
             for (int x = -1; x <= width; x++)
             {
                 for (int y = -1; y <= height; y++)
@@ -344,12 +506,12 @@ namespace IncrementalExplosions.Views
                     var sr = tileGo.AddComponent<SpriteRenderer>();
                     if (isBorder)
                     {
-                        sr.sprite = _borderSprite;
+                        sr.sprite = _fallbackBorderSprite;
                         sr.sortingOrder = -5;
                     }
                     else
                     {
-                        sr.sprite = (x + y) % 2 == 0 ? _floorDarkSprite : _floorLightSprite;
+                        sr.sprite = (x + y) % 2 == 0 ? _fallbackFloorDarkSprite : _fallbackFloorLightSprite;
                         sr.sortingOrder = 0;
                     }
                 }
@@ -415,6 +577,11 @@ namespace IncrementalExplosions.Views
 
         private void CreateHudCanvas()
         {
+            if (_uiCanvas != null)
+            {
+                return;
+            }
+
             var canvasGo = new GameObject("WonkaHudCanvas");
             canvasGo.transform.SetParent(transform, false);
 
@@ -469,6 +636,17 @@ namespace IncrementalExplosions.Views
                 42,
                 new Color(1f, 0.90f, 0.30f, 1f));
             _feedbackText.gameObject.SetActive(false);
+
+            // Subtle bottom-left debug round hint
+            _debugHintText = CreateHudText(
+                "DebugHintText",
+                canvasGo.transform,
+                new Vector2(0.02f, 0.01f),
+                new Vector2(0.60f, 0.05f),
+                TextAnchor.LowerLeft,
+                19,
+                new Color(1f, 0.90f, 0.68f, 0.70f));
+            _debugHintText.text = "Keys 1-0: Rounds 1..46 | +/-: Step Round";
         }
 
         private Text CreateHudText(string objectName, Transform parent, Vector2 anchorMin, Vector2 anchorMax, TextAnchor alignment, int fontSize, Color color)
@@ -517,24 +695,61 @@ namespace IncrementalExplosions.Views
 
         private void CreateProceduralSprites()
         {
-            _floorLightSprite = CreateTileSprite(
+            _fallbackFloorLightSprite = CreateTileSprite(
                 new Color(0.45f, 0.26f, 0.14f, 1f),
                 new Color(0.51f, 0.30f, 0.17f, 1f),
                 new Color(0.36f, 0.20f, 0.10f, 1f));
 
-            _floorDarkSprite = CreateTileSprite(
+            _fallbackFloorDarkSprite = CreateTileSprite(
                 new Color(0.34f, 0.18f, 0.10f, 1f),
                 new Color(0.39f, 0.22f, 0.12f, 1f),
                 new Color(0.26f, 0.13f, 0.07f, 1f));
 
-            _borderSprite = CreateBorderSprite();
-            _playerSprite = CreatePlayerSprite();
-            _coinBronzeSprite = CreateCoinSprite(new Color(0.76f, 0.44f, 0.22f, 1f), new Color(0.92f, 0.65f, 0.40f, 1f), new Color(0.42f, 0.21f, 0.08f, 1f));
-            _coinSilverSprite = CreateCoinSprite(new Color(0.75f, 0.80f, 0.86f, 1f), new Color(0.95f, 0.98f, 1f, 1f), new Color(0.40f, 0.45f, 0.52f, 1f));
-            _coinGoldSprite = CreateCoinSprite(new Color(0.95f, 0.74f, 0.08f, 1f), new Color(1f, 0.93f, 0.45f, 1f), new Color(0.60f, 0.42f, 0.02f, 1f));
-            _goldenTicketSprite = CreateGoldenTicketSprite();
-            _enemySprite = CreateEnemySprite();
-            _explosionSprite = CreateExplosionSprite();
+            _fallbackBorderSprite = CreateBorderSprite();
+            _fallbackPlayerSprite = CreatePlayerSprite();
+            _fallbackCoinBronzeSprite = CreateCoinSprite(new Color(0.76f, 0.44f, 0.22f, 1f), new Color(0.92f, 0.65f, 0.40f, 1f), new Color(0.42f, 0.21f, 0.08f, 1f));
+            _fallbackCoinSilverSprite = CreateCoinSprite(new Color(0.75f, 0.80f, 0.86f, 1f), new Color(0.95f, 0.98f, 1f, 1f), new Color(0.40f, 0.45f, 0.52f, 1f));
+            _fallbackCoinGoldSprite = CreateCoinSprite(new Color(0.95f, 0.74f, 0.08f, 1f), new Color(1f, 0.93f, 0.45f, 1f), new Color(0.60f, 0.42f, 0.02f, 1f));
+            _fallbackGoldenTicketSprite = CreateGoldenTicketSprite();
+            _fallbackExplosionSprite = CreateExplosionSprite();
+            _fallbackDetonationFlashSprite = CreateDetonationFlashSprite();
+
+            CreateFallbackEnemySprites();
+        }
+
+        private void CreateFallbackEnemySprites()
+        {
+            _fallbackEnemySprites[EnemyType.Basic] = CreateCandyCreatureSprite(
+                new Color(0.14f, 0.68f, 0.62f, 1f),
+                new Color(0.85f, 0.22f, 0.34f, 1f),
+                new Color(1f, 0.95f, 0.55f, 1f));
+
+            _fallbackEnemySprites[EnemyType.Evasive] = CreateCandyCreatureSprite(
+                new Color(0.26f, 0.86f, 0.62f, 1f),
+                new Color(0.95f, 0.98f, 0.95f, 1f),
+                new Color(0.10f, 0.35f, 0.25f, 1f));
+
+            _fallbackEnemySprites[EnemyType.Greedy] = CreateCandyCreatureSprite(
+                new Color(0.32f, 0.24f, 0.78f, 1f),
+                new Color(0.98f, 0.76f, 0.16f, 1f),
+                new Color(1f, 0.92f, 0.30f, 1f));
+
+            _fallbackEnemySprites[EnemyType.Tank] = CreateTankEnemySprite();
+            _fallbackEnemySprites[EnemyType.Ghost] = CreateGhostEnemySprite();
+
+            _fallbackEnemySprites[EnemyType.Fast] = CreateCandyCreatureSprite(
+                new Color(0.96f, 0.88f, 0.18f, 1f),
+                new Color(0.94f, 0.24f, 0.62f, 1f),
+                new Color(0.18f, 0.08f, 0.14f, 1f));
+
+            _fallbackEnemySprites[EnemyType.Mimic] = CreateCandyCreatureSprite(
+                new Color(0.42f, 0.16f, 0.48f, 1f),
+                new Color(0.84f, 0.88f, 0.95f, 1f),
+                new Color(0.95f, 0.32f, 0.82f, 1f));
+
+            _fallbackEnemySprites[EnemyType.Immolator] = CreateImmolatorEnemySprite();
+            _fallbackEnemySprites[EnemyType.ToothDecay] = CreateToothDecayEnemySprite();
+            _fallbackEnemySprites[EnemyType.Teleporter] = CreateTeleporterEnemySprite();
         }
 
         private Sprite CreateTileSprite(Color baseColor, Color highlightColor, Color bevelColor)
@@ -585,23 +800,18 @@ namespace IncrementalExplosions.Views
             Color skin = new Color(0.97f, 0.82f, 0.69f, 1f);
             Color eye = new Color(0.10f, 0.08f, 0.12f, 1f);
 
-            // Body / purple velvet coat (y = 2..7)
             FillRect(tex, 4, 2, 11, 7, purpleCoat);
             FillRect(tex, 4, 2, 11, 2, darkPurple);
-            // Gold waistcoat & bowtie
             FillRect(tex, 7, 3, 8, 6, goldAccent);
 
-            // Head (y = 7..10)
             FillRect(tex, 5, 7, 10, 10, skin);
             tex.SetPixel(6, 9, eye);
             tex.SetPixel(9, 9, eye);
 
-            // Top hat brim (y = 11) and gold band (y = 12) and crown (y = 13..14)
             FillRect(tex, 3, 11, 12, 11, outline);
             FillRect(tex, 5, 12, 10, 12, goldAccent);
             FillRect(tex, 5, 13, 10, 14, purpleCoat);
 
-            // Crisp dark outline on outer edges
             FillRect(tex, 4, 1, 11, 1, outline);
             FillRect(tex, 5, 15, 10, 15, outline);
             tex.SetPixel(3, 3, outline);
@@ -656,19 +866,16 @@ namespace IncrementalExplosions.Views
             Color border = new Color(0.65f, 0.42f, 0.04f, 1f);
 
             FillRect(tex, 2, 4, 13, 11, gold);
-            // Border
             FillRect(tex, 2, 4, 13, 4, border);
             FillRect(tex, 2, 11, 13, 11, border);
             FillRect(tex, 2, 4, 2, 11, border);
             FillRect(tex, 13, 4, 13, 11, border);
 
-            // Ticket corner notches
             tex.SetPixel(2, 4, Color.clear);
             tex.SetPixel(13, 4, Color.clear);
             tex.SetPixel(2, 11, Color.clear);
             tex.SetPixel(13, 11, Color.clear);
 
-            // Inner shimmer & "W" emblem
             FillRect(tex, 4, 9, 11, 9, brightGold);
             tex.SetPixel(5, 8, border);
             tex.SetPixel(5, 7, border);
@@ -682,20 +889,139 @@ namespace IncrementalExplosions.Views
             return FinalizeSprite(tex);
         }
 
-        private Sprite CreateEnemySprite()
+        private Sprite CreateCandyCreatureSprite(Color bodyColor, Color trimColor, Color eyeColor)
         {
             Texture2D tex = CreateBlankTexture(Color.clear);
-            Color body = new Color(0.14f, 0.68f, 0.62f, 1f);
-            Color trim = new Color(0.85f, 0.22f, 0.34f, 1f);
-            Color outline = new Color(0.08f, 0.15f, 0.16f, 1f);
-            Color eye = new Color(1f, 0.95f, 0.55f, 1f);
+            Color outline = new Color(0.10f, 0.07f, 0.12f, 1f);
 
-            FillRect(tex, 4, 2, 11, 12, body);
-            FillRect(tex, 4, 2, 11, 4, trim);
+            FillRect(tex, 4, 2, 11, 12, bodyColor);
+            FillRect(tex, 4, 2, 11, 4, trimColor);
             FillRect(tex, 4, 1, 11, 1, outline);
             FillRect(tex, 5, 13, 10, 13, outline);
+            tex.SetPixel(6, 9, eyeColor);
+            tex.SetPixel(9, 9, eyeColor);
+
+            return FinalizeSprite(tex);
+        }
+
+        private Sprite CreateTankEnemySprite()
+        {
+            Texture2D tex = CreateBlankTexture(Color.clear);
+            Color armor = new Color(0.36f, 0.34f, 0.42f, 1f);
+            Color cocoaCore = new Color(0.24f, 0.14f, 0.12f, 1f);
+            Color rim = new Color(0.14f, 0.12f, 0.18f, 1f);
+            Color visor = new Color(1f, 0.42f, 0.18f, 1f);
+
+            FillRect(tex, 2, 2, 13, 13, armor);
+            FillRect(tex, 4, 4, 11, 11, cocoaCore);
+            FillRect(tex, 2, 1, 13, 1, rim);
+            FillRect(tex, 2, 14, 13, 14, rim);
+            FillRect(tex, 1, 2, 1, 13, rim);
+            FillRect(tex, 14, 2, 14, 13, rim);
+            FillRect(tex, 5, 9, 10, 10, visor);
+
+            return FinalizeSprite(tex);
+        }
+
+        private Sprite CreateGhostEnemySprite()
+        {
+            Texture2D tex = CreateBlankTexture(Color.clear);
+            Color wisp = new Color(0.88f, 0.84f, 0.98f, 0.95f);
+            Color shade = new Color(0.66f, 0.60f, 0.88f, 0.95f);
+            Color eye = new Color(0.24f, 0.10f, 0.40f, 1f);
+
+            FillRect(tex, 4, 4, 11, 12, wisp);
+            FillRect(tex, 5, 13, 10, 13, wisp);
+            FillRect(tex, 4, 2, 5, 3, shade);
+            FillRect(tex, 7, 2, 8, 3, shade);
+            FillRect(tex, 10, 2, 11, 3, shade);
             tex.SetPixel(6, 9, eye);
             tex.SetPixel(9, 9, eye);
+
+            return FinalizeSprite(tex);
+        }
+
+        private Sprite CreateImmolatorEnemySprite()
+        {
+            Texture2D tex = CreateBlankTexture(Color.clear);
+            Color fieryRed = new Color(0.92f, 0.20f, 0.12f, 1f);
+            Color hotOrange = new Color(1f, 0.56f, 0.10f, 1f);
+            Color spark = new Color(1f, 0.95f, 0.45f, 1f);
+            Color dark = new Color(0.22f, 0.05f, 0.04f, 1f);
+
+            float center = 7.5f;
+            for (int y = 1; y < 13; y++)
+            {
+                for (int x = 2; x < 14; x++)
+                {
+                    float dist = Mathf.Sqrt((x - center) * (x - center) + (y - 6.5f) * (y - 6.5f));
+                    if (dist <= 5.2f)
+                    {
+                        tex.SetPixel(x, y, dist <= 3.0f ? hotOrange : fieryRed);
+                    }
+                }
+            }
+
+            tex.SetPixel(6, 7, dark);
+            tex.SetPixel(9, 7, dark);
+            // Burning fuse
+            tex.SetPixel(7, 12, dark);
+            tex.SetPixel(8, 13, dark);
+            tex.SetPixel(9, 14, spark);
+            tex.SetPixel(10, 14, spark);
+            tex.SetPixel(9, 15, hotOrange);
+
+            return FinalizeSprite(tex);
+        }
+
+        private Sprite CreateToothDecayEnemySprite()
+        {
+            Texture2D tex = CreateBlankTexture(Color.clear);
+            Color enamel = new Color(0.94f, 0.92f, 0.84f, 1f);
+            Color decay = new Color(0.56f, 0.84f, 0.20f, 1f);
+            Color cavity = new Color(0.22f, 0.16f, 0.12f, 1f);
+
+            FillRect(tex, 4, 6, 11, 13, enamel);
+            FillRect(tex, 4, 2, 6, 5, enamel);
+            FillRect(tex, 9, 2, 11, 5, enamel);
+            FillRect(tex, 6, 9, 9, 11, decay);
+            tex.SetPixel(5, 11, cavity);
+            tex.SetPixel(10, 11, cavity);
+            FillRect(tex, 6, 7, 9, 7, cavity);
+
+            return FinalizeSprite(tex);
+        }
+
+        private Sprite CreateTeleporterEnemySprite()
+        {
+            Texture2D tex = CreateBlankTexture(Color.clear);
+            Color outerMagenta = new Color(0.76f, 0.18f, 0.88f, 1f);
+            Color innerCyan = new Color(0.32f, 0.92f, 0.96f, 1f);
+            Color coreWhite = new Color(0.98f, 0.92f, 1f, 1f);
+
+            float center = 7.5f;
+            for (int y = 0; y < SpriteResolution; y++)
+            {
+                for (int x = 0; x < SpriteResolution; x++)
+                {
+                    float dist = Mathf.Sqrt((x - center) * (x - center) + (y - center) * (y - center));
+                    if (dist <= 5.8f)
+                    {
+                        if (dist <= 2.1f)
+                        {
+                            tex.SetPixel(x, y, coreWhite);
+                        }
+                        else if (dist <= 3.8f)
+                        {
+                            tex.SetPixel(x, y, innerCyan);
+                        }
+                        else
+                        {
+                            tex.SetPixel(x, y, outerMagenta);
+                        }
+                    }
+                }
+            }
 
             return FinalizeSprite(tex);
         }
@@ -730,6 +1056,21 @@ namespace IncrementalExplosions.Views
                         tex.SetPixel(x, y, outerCaramel);
                     }
                 }
+            }
+
+            return FinalizeSprite(tex);
+        }
+
+        private Sprite CreateDetonationFlashSprite()
+        {
+            Texture2D tex = CreateBlankTexture(new Color(1f, 0.36f, 0.10f, 0.85f));
+            Color rim = new Color(1f, 0.82f, 0.25f, 1f);
+            for (int i = 0; i < SpriteResolution; i++)
+            {
+                tex.SetPixel(i, 0, rim);
+                tex.SetPixel(i, SpriteResolution - 1, rim);
+                tex.SetPixel(0, i, rim);
+                tex.SetPixel(SpriteResolution - 1, i, rim);
             }
 
             return FinalizeSprite(tex);

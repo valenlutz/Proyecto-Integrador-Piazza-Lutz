@@ -13,8 +13,9 @@ El sistema implementa **Model–View–Presenter (MVP)** estricto para desacopla
 
 ### Vistas (`Views` — `MonoBehaviour`)
 - `IMenuView` / `UnityMenuView`: Menú principal (Nueva partida, Continuar, Idioma).
-- `IGameView` / `UnityGameView`: Renderizado de la grilla, jugador, enemigos, explosiones, monedas y HUD (ronda, tiempo, saldo).
-- `InputView`: Captura de teclado y controles táctiles en pantalla para WebGL móvil/desktop.
+- `IGameView` / `UnityGameView`: Renderizado de la grilla, jugador, los 10 tipos de enemigos, explosiones, monedas y HUD (ronda, tiempo, saldo, ganancias), con slots `[SerializeField]` opcionales para sprites en `Assets/Sprites/` (y fallback procedural temático).
+- `GameBootstrapper`: *Composition Root* de la escena con campos de depuración en el Inspector (`startRound`, `roundDuration` y niveles `radiusLevel`, `timeLevel`, `speedLevel`, `damageLevel`, `luckLevel`) aplicados al inicio y en vivo en Play Mode mediante `OnValidate()`.
+- `InputView`: Captura de teclado (`WASD`/Flechas), controles táctiles en pantalla (D-Pad / swipe) y atajos de depuración para saltar de ronda en Play Mode (`1–0` rondas de desbloqueo, `+`/`-` paso de ronda).
 - `GameLoopExecute`: Puente del `Update()` de Unity hacia `ExecutePresenter`.
 - `ITriviaView` / `UnityTriviaView`: Pregunta de opción múltiple, ganancias en juego ($G$) y opción de plantarse.
 - `IStoreView` / `UnityStoreView`: Niveles y costos exponenciales de mejoras, próximo impuesto y rondas restantes.
@@ -51,16 +52,16 @@ Ningún enemigo puede superponerse con otro en la misma casilla de `Board`.
 
 | Ronda | Clase (`Enemy`) | Temática Wonka | Vida | Velocidad | Comportamiento (`Behaviour()`) |
 | :---: | :--- | :--- | :---: | :---: | :--- |
-| **1** | `Basic` | Choco-Mite | Baja | Lenta | Deambula aleatoriamente por casillas vacías adyacentes. |
-| **6** | `Evasive` | Sour Dodger | Media | Media | Se aleja del `Player` al detectar su posición cercana. |
-| **11** | `Greedy` | Golden Glutton | Media | Media | Busca la `Coin` más cercana en el `Board` y la consume al pisarla. |
-| **16** | `Tank` | Fudge Golem | Muy Alta | Muy Lenta | Movimiento lento; suelta gran cantidad de monedas al morir. |
-| **21** | `Ghost` | Cotton Phantom | Media | Media | Alterna intervalos regulares (3s visible / 2s invisible e inmune al daño). |
-| **26** | `Fast` | Espresso Bean | Baja | Muy Rápida | Movimiento errático básico pero a alta velocidad de casillas/seg. |
-| **31** | `Mimic` | Mirror Taffy | Media | Igual al jugador | Copia la dirección (`Vector2Int`) del último input del jugador. |
-| **36** | `Immolator` | Pop-Rock Bomb | Media | Media | Detona a los 5s de spawnear y elimina enemigos cercanos **sin que generen monedas**. |
-| **41** | `ToothDecay` | Cavity Crunch | Media | Media | Al pasar sobre o adyacente a una `Coin`, la vuelve quebradiza (`IsBrittle = true`); las explosiones del jugador o `Immolator` la destruyen. |
-| **46** | `Teleporter` | WonkaVision | Media | Media | Al recibir daño no letal, se teletransporta a una casilla sin enemigo aleatoria. |
+| **1** | `BasicEnemy` | Choco-Mite | Baja (`20`) | `1.2` | Deambula aleatoriamente por casillas adyacentes válidas. |
+| **6** | `EvasiveEnemy` | Sour Dodger | Media (`30`) | `1.8` | Se aleja del `Player` cuando la distancia Manhattan es $\le 6$. |
+| **11** | `GreedyEnemy` | Golden Glutton | Media (`30`) | `1.8` | `CanConsumeCoins => true`: busca la `Coin` más cercana en el `Board` y la destruye al pisarla. |
+| **16** | `TankEnemy` | Fudge Golem | Muy Alta (`90`) | `0.7` | Movimiento lento con leve sesgo al centro; suelta `3–4` monedas (mayor prob. `Silver`/`Gold`). |
+| **21** | `GhostEnemy` | Cotton Phantom | Media (`40`) | `1.6` | Alterna intervalos regulares (`3.0s` visible / `2.0s` invisible e inmune al daño). |
+| **26** | `FastEnemy` | Espresso Bean | Baja (`20`) | `3.2` | Movimiento errático básico a alta velocidad de casillas/seg. |
+| **31** | `MimicEnemy` | Mirror Taffy | Media (`45`) | Reactivo (`Player`) | Se mueve de forma reactiva en la **dirección opuesta (`-direction`)** en el mismo instante y ritmo en que se mueve el `Player` (`OnPlayerMoved`). |
+| **36** | `ImmolatorEnemy` | Pop-Rock Bomb | Media (`40`) | `1.5` | Detona a los `5.0s` en cruz radio `2`: elimina enemigos cercanos **sin que generen monedas**, destruye monedas quebradizas y no daña al `Player`. |
+| **41** | `ToothDecayEnemy` | Cavity Crunch | Media (`50`) | `1.3` | Al spawnear o moverse, marca toda `Coin` en su celda o en las 4 adyacentes cardinales como quebradiza (`IsBrittle = true`). |
+| **46** | `TeleporterEnemy` | WonkaVision | Media (`55`) | `1.7` | Al recibir daño no letal, se teletransporta a una celda aleatoria sin entidad bloqueante. |
 
 ---
 
@@ -77,8 +78,8 @@ Ningún enemigo puede superponerse con otro en la misma casilla de `Board`.
 ## 5. Hoja de Ruta y Entregables
 
 - [x] **Etapa 1 — Diseño y planificación:** Temática, 10 enemigos, arquitectura MVP y diagrama de clases (`integrador.drawio`).
-- [ ] **Etapa 2 — Núcleo del juego:** `Board` (`Cell[,]` 20×20), `Entity`, `Player` (`Vector2Int`), `Explosion` en cruz, `CollisionManager` por precedencia y temporizador de rondas (`20s`; en Etapa 2, antes de Etapas 4–5, al llegar a `0` reinicia la Ronda 1).
-- [ ] **Etapa 3 — Enemigos y combate:** Los 10 subtipos de `Enemy`, hordas (`RoundEnemiesData`) y recolección de `Coin`.
+- [x] **Etapa 2 — Núcleo del juego:** `Board` (`Cell[,]` 20×20), `Entity`, `Player` (`Vector2Int`), `Explosion` en cruz, `CollisionManager` por precedencia y temporizador de rondas (`20s`; en Etapa 2, antes de Etapas 4–5, al llegar a `0` reinicia la Ronda 1).
+- [x] **Etapa 3 — Enemigos y combate:** Los 10 subtipos de `Enemy`, hordas escalonadas (`WaveSpawnInterval = 0.2s`, `PendingWaveSpawnCount`, variación al spawnear en `ApplySpawnVariation`, `RoundEnemiesData`, `IEnemyFactory`/`EnemyFactory`), recolección y drops de `Coin`, slots `[SerializeField]` de sprites en `Assets/Sprites/` sobre `UnityGameView`, parámetros debug en Inspector (`GameBootstrapper`) y progresión continua de rondas en Play Mode.
 - [ ] **Etapa 4 — Progresión y economía:** `StoreManager`, `TaxManager`, condiciones de victoria (ronda 50) y bancarrota.
 - [ ] **Etapa 5 — Versión local completa (Hito 17/11):** Flujo completo de pantallas con `LocalJsonTriviaService` y `LocalTranslationService`.
 - [ ] **Etapa 6 — Integración de APIs (Hito 20/11 - Preliminar):** `GeminiTriviaService` y `ApiTranslationService` con fallback transparente.

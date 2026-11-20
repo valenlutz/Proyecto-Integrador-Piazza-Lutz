@@ -4,11 +4,12 @@ namespace IncrementalExplosions.Model
 {
     public class Explosion : Entity
     {
+        private const float ExpirationEpsilon = 1e-5f;
         private readonly HashSet<Enemy> hitEnemies = new HashSet<Enemy>();
 
         public int Damage { get; }
         public float RemainingTime { get; private set; }
-        public bool IsExpired => RemainingTime <= 0f;
+        public bool IsExpired => RemainingTime <= ExpirationEpsilon;
         public override int Precedence => 1;
 
         public Explosion(int damage, float duration = GameBalanceConfig.ExplosionDuration)

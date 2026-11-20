@@ -21,6 +21,7 @@ namespace IncrementalExplosions.Presenters
 
             _gameManager.OnStateChanged += HandleStateChanged;
             _gameManager.OnExplosionTriggered += HandleExplosionTriggered;
+            _gameManager.OnImmolatorDetonated += HandleImmolatorDetonated;
             _gameManager.OnCoinCollectedEvent += HandleCoinCollected;
             _gameManager.OnRoundEnded += HandleRoundEnded;
         }
@@ -50,6 +51,7 @@ namespace IncrementalExplosions.Presenters
             _disposed = true;
             _gameManager.OnStateChanged -= HandleStateChanged;
             _gameManager.OnExplosionTriggered -= HandleExplosionTriggered;
+            _gameManager.OnImmolatorDetonated -= HandleImmolatorDetonated;
             _gameManager.OnCoinCollectedEvent -= HandleCoinCollected;
             _gameManager.OnRoundEnded -= HandleRoundEnded;
         }
@@ -67,6 +69,16 @@ namespace IncrementalExplosions.Presenters
             }
 
             _view.ShowExplosionEffect(cells);
+        }
+
+        private void HandleImmolatorDetonated(IReadOnlyList<Vector2Int> cells)
+        {
+            if (_disposed || cells == null)
+            {
+                return;
+            }
+
+            _view.ShowImmolatorDetonationEffect(cells);
         }
 
         private void HandleCoinCollected(Coin coin)

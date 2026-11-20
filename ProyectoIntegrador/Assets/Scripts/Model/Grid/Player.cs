@@ -12,6 +12,7 @@ namespace IncrementalExplosions.Model
         public int ExplosionRadius { get; set; } = GameBalanceConfig.BaseExplosionRadius;
         public int ExplosionDamage { get; set; } = GameBalanceConfig.BaseExplosionDamage;
         public float ExplosionCooldown { get; set; } = GameBalanceConfig.BaseExplosionCooldown;
+        public int LuckLevel { get; set; }
 
         public override int Precedence => 2;
         public override bool BlocksMovement => true;

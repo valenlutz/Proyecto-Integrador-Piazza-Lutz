@@ -30,6 +30,7 @@ namespace IncrementalExplosions.Tests
             public int RenderBoardCalls { get; private set; }
             public int UpdateHudCalls { get; private set; }
             public int ExplosionEffectCalls { get; private set; }
+            public int ImmolatorDetonationEffectCalls { get; private set; }
             public int CoinCollectedEffectCalls { get; private set; }
 
             public Board LastBoard { get; private set; }
@@ -39,6 +40,7 @@ namespace IncrementalExplosions.Tests
             public int LastBalance { get; private set; }
             public int LastRoundEarnings { get; private set; }
             public IReadOnlyList<Vector2Int> LastExplosionCells { get; private set; }
+            public IReadOnlyList<Vector2Int> LastImmolatorDetonationCells { get; private set; }
             public Vector2Int LastCollectedPosition { get; private set; }
             public int LastCollectedValue { get; private set; }
 
@@ -62,6 +64,12 @@ namespace IncrementalExplosions.Tests
             {
                 ExplosionEffectCalls++;
                 LastExplosionCells = cells;
+            }
+
+            public void ShowImmolatorDetonationEffect(IReadOnlyList<Vector2Int> cells)
+            {
+                ImmolatorDetonationEffectCalls++;
+                LastImmolatorDetonationCells = cells;
             }
 
             public void ShowCoinCollectedEffect(Vector2Int position, int value)

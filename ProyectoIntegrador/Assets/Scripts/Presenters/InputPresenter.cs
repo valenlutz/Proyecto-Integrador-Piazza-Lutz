@@ -25,5 +25,17 @@ namespace IncrementalExplosions.Presenters
                 _gamePresenter.RefreshView();
             }
         }
+
+        public void OnDebugJumpRound(int round)
+        {
+            _gameManager.JumpToRound(round);
+            _gamePresenter.RefreshView();
+        }
+
+        public void OnDebugStepRound(int delta)
+        {
+            _gameManager.JumpToRound(_gameManager.CurrentRound + delta);
+            _gamePresenter.RefreshView();
+        }
     }
 }

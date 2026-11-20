@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace IncrementalExplosions.Model
@@ -8,6 +10,7 @@ namespace IncrementalExplosions.Model
         public const int DefaultHeight = GameBalanceConfig.BoardHeight;
 
         private readonly Cell[,] cells;
+        private readonly System.Random fallbackRandom = new System.Random();
 
         public int Width { get; }
         public int Height { get; }
@@ -94,6 +97,100 @@ namespace IncrementalExplosions.Model
             }
 
             GetCell(entity.Position).RemoveEntity(entity);
+        }
+
+        public List<Cell> GetAdjacentValidCellsForEnemy(Vector2Int origin)
+        {
+            var valid = new List<Cell>(4);
+            Vector2Int[] dirs = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
+
+            foreach (Vector2Int dir in dirs)
+            {
+                Vector2Int pos = origin + dir;
+                if (IsInside(pos))
+                {
+                    Cell cell = cells[pos.x, pos.y];
+                    if (!cell.HasBlockingEntity())
+                    {
+                        valid.Add(cell);
+                    }
+                }
+            }
+
+            return valid;
+        }
+
+        public Cell GetRandomCellWithoutBlockingEntity(Vector2Int? excludePos = null, System.Random rng = null)
+        {
+            var candidates = new List<Cell>();
+
+            for (int x = 0; x < Width; x++)
+            {
+                for (int y = 0; y < Height; y++)
+                {
+                    if (excludePos.HasValue && excludePos.Value.x == x && excludePos.Value.y == y)
+                    {
+                        continue;
+                    }
+
+                    Cell cell = cells[x, y];
+                    if (!cell.HasBlockingEntity())
+                    {
+                        candidates.Add(cell);
+                    }
+                }
+            }
+
+            if (candidates.Count == 0)
+            {
+                return null;
+            }
+
+            System.Random random = rng ?? fallbackRandom;
+            return candidates[random.Next(candidates.Count)];
+        }
+
+        public Cell GetRandomCoinDropCell(Vector2Int origin, System.Random rng = null)
+        {
+            var preferredNoCoinNoPlayer = new List<Cell>();
+            var noCoin = new List<Cell>();
+            var allValid = new List<Cell>();
+
+            for (int dx = -1; dx <= 1; dx++)
+            {
+                for (int dy = -1; dy <= 1; dy++)
+                {
+                    Vector2Int pos = new Vector2Int(origin.x + dx, origin.y + dy);
+                    if (!IsInside(pos))
+                    {
+                        continue;
+                    }
+
+                    Cell cell = cells[pos.x, pos.y];
+                    allValid.Add(cell);
+
+                    if (cell.GetEntity<Coin>() == null)
+                    {
+                        noCoin.Add(cell);
+                        if (cell.GetEntity<Player>() == null)
+                        {
+                            preferredNoCoinNoPlayer.Add(cell);
+                        }
+                    }
+                }
+            }
+
+            List<Cell> pool = preferredNoCoinNoPlayer.Count > 0
+                ? preferredNoCoinNoPlayer
+                : (noCoin.Count > 0 ? noCoin : allValid);
+
+            if (pool.Count == 0)
+            {
+                return null;
+            }
+
+            System.Random random = rng ?? fallbackRandom;
+            return pool[random.Next(pool.Count)];
         }
 
         public void Clear()

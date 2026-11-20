@@ -7,12 +7,26 @@ using UnityEngine.UI;
 namespace IncrementalExplosions.Views
 {
     /// <summary>
-    /// Captures keyboard (WASD / Arrow keys), touch swipe gestures, and an on-screen D-Pad,
-    /// forwarding movement intents to <see cref="InputPresenter"/>.
+    /// Captures keyboard (WASD / Arrow keys), debug round keys, touch swipe gestures,
+    /// and an on-screen D-Pad, forwarding intents to <see cref="InputPresenter"/>.
     /// </summary>
     public class InputView : MonoBehaviour
     {
         private const float SwipeThresholdPixels = 40f;
+
+        private static readonly (KeyCode key, int round)[] DebugRoundHotkeys =
+        {
+            (KeyCode.Alpha1, 1),
+            (KeyCode.Alpha2, 6),
+            (KeyCode.Alpha3, 11),
+            (KeyCode.Alpha4, 16),
+            (KeyCode.Alpha5, 21),
+            (KeyCode.Alpha6, 26),
+            (KeyCode.Alpha7, 31),
+            (KeyCode.Alpha8, 36),
+            (KeyCode.Alpha9, 41),
+            (KeyCode.Alpha0, 46)
+        };
 
         private InputPresenter _inputPresenter;
         private GameObject _dpadRoot;
@@ -44,6 +58,8 @@ namespace IncrementalExplosions.Views
                 return;
             }
 
+            ProcessDebugRoundKeys();
+
             Vector2Int keyboardDirection = ReadKeyboardDirection();
             if (keyboardDirection != Vector2Int.zero)
             {
@@ -58,6 +74,34 @@ namespace IncrementalExplosions.Views
             }
 
             ProcessTouchSwipe();
+        }
+
+        private void ProcessDebugRoundKeys()
+        {
+            for (int i = 0; i < DebugRoundHotkeys.Length; i++)
+            {
+                if (Input.GetKeyDown(DebugRoundHotkeys[i].key))
+                {
+                    _inputPresenter.OnDebugJumpRound(DebugRoundHotkeys[i].round);
+                    return;
+                }
+            }
+
+            if (Input.GetKeyDown(KeyCode.Equals) ||
+                Input.GetKeyDown(KeyCode.Plus) ||
+                Input.GetKeyDown(KeyCode.KeypadPlus) ||
+                Input.GetKeyDown(KeyCode.PageUp))
+            {
+                _inputPresenter.OnDebugStepRound(1);
+                return;
+            }
+
+            if (Input.GetKeyDown(KeyCode.Minus) ||
+                Input.GetKeyDown(KeyCode.KeypadMinus) ||
+                Input.GetKeyDown(KeyCode.PageDown))
+            {
+                _inputPresenter.OnDebugStepRound(-1);
+            }
         }
 
         private static Vector2Int ReadKeyboardDirection()
