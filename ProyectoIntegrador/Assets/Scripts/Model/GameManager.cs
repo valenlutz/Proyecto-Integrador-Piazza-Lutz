@@ -27,6 +27,8 @@ namespace IncrementalExplosions.Model
 
         public Board Board { get; }
         public Player Player { get; }
+        public StoreManager Store { get; }
+        public TaxManager Tax { get; }
         public IEnemyFactory EnemyFactory { get; }
         public RoundEnemiesData RoundEnemiesData { get; }
         public int CurrentRound { get; private set; } = 1;
@@ -35,15 +37,22 @@ namespace IncrementalExplosions.Model
         public float RoundDuration { get; set; } = GameBalanceConfig.BaseRoundDuration;
         public float RoundTimeRemaining { get; private set; }
         public bool IsRoundActive { get; private set; }
+        public bool IsPaused { get; private set; }
+        public int TotalDamageDealtThisRound { get; private set; }
+        public bool AutoAdvanceOnRoundEnd { get; set; } = true;
+        public bool DeferEarningsSettlement { get; set; }
 
         public IReadOnlyList<Explosion> ActiveExplosions => activeExplosions;
         public IReadOnlyList<Enemy> Enemies => enemies;
 
         public event Action OnStateChanged;
+        public event Action<int> OnRoundStarted;
         public event Action<IReadOnlyList<Vector2Int>> OnExplosionTriggered;
+        public event Action<IReadOnlyList<Vector2Int>, bool> OnExplosionTriggeredWithCrit;
         public event Action<IReadOnlyList<Vector2Int>> OnImmolatorDetonated;
         public event Action<Coin> OnCoinCollectedEvent;
         public event Action<Coin> OnCoinDestroyedEvent;
+        public event Action<Vector2Int, int> OnEnemyDamaged;
         public event Action<Enemy, bool> OnEnemyKilledEvent;
         public event Action<int> OnRoundEnded;
 
@@ -52,8 +61,19 @@ namespace IncrementalExplosions.Model
             this.rng = rng ?? new System.Random();
             Board = new Board(width, height);
             Player = new Player();
+            Store = new StoreManager();
+            Tax = new TaxManager();
             RoundEnemiesData = new RoundEnemiesData(this.rng);
             EnemyFactory = new EnemyFactory(RoundEnemiesData, this.rng);
+        }
+
+        public void StartNewGame(bool spawnEnemies = true, float baseRoundDuration = GameBalanceConfig.BaseRoundDuration)
+        {
+            Store.Reset();
+            Tax.Reset();
+            Player.Balance = 0;
+            ApplyUpgradesFromStore(baseRoundDuration);
+            StartRound(1, spawnTestCoins: false, spawnEnemies: spawnEnemies);
         }
 
         public void StartRound(int roundNumber = 1, bool spawnTestCoins = false, bool spawnEnemies = false)
@@ -63,12 +83,14 @@ namespace IncrementalExplosions.Model
             enemies.Clear();
             pendingWaveSpawns.Clear();
             waveSpawnTimer = 0f;
+            TotalDamageDealtThisRound = 0;
 
             CurrentRound = Mathf.Clamp(roundNumber, 1, MaxRound);
             CurrentWaveIndex = 0;
             spawnEnemiesEnabled = spawnEnemies;
             RoundTimeRemaining = RoundDuration;
             IsRoundActive = true;
+            IsPaused = false;
 
             Vector2Int spawnPos = new Vector2Int(Board.Width / 2, Board.Height / 2);
             Player.ResetForRound(spawnPos);
@@ -84,13 +106,76 @@ namespace IncrementalExplosions.Model
                 SpawnCurrentWave();
             }
 
+            OnRoundStarted?.Invoke(CurrentRound);
             OnStateChanged?.Invoke();
         }
 
         public void JumpToRound(int roundNumber)
         {
             int clamped = Mathf.Clamp(roundNumber, 1, MaxRound);
+            Tax.SyncForRound(clamped);
             StartRound(clamped, spawnTestCoins: false, spawnEnemies: true);
+        }
+
+        public void SetPaused(bool paused)
+        {
+            if (!IsRoundActive)
+            {
+                IsPaused = false;
+                return;
+            }
+
+            IsPaused = paused;
+            OnStateChanged?.Invoke();
+        }
+
+        public void StopRound()
+        {
+            IsRoundActive = false;
+            IsPaused = false;
+            activeExplosions.Clear();
+            enemies.Clear();
+            pendingWaveSpawns.Clear();
+            waveSpawnTimer = 0f;
+            Board.Clear();
+            OnStateChanged?.Invoke();
+        }
+
+        public void ApplyUpgradesFromStore(float baseRoundDuration = GameBalanceConfig.BaseRoundDuration)
+        {
+            int radiusLevel = Store.GetLevel(UpgradeType.Radius);
+            int timeLevel = Store.GetLevel(UpgradeType.Time);
+            int speedLevel = Store.GetLevel(UpgradeType.Speed);
+            int damageLevel = Store.GetLevel(UpgradeType.Damage);
+            int luckLevel = Store.GetLevel(UpgradeType.Luck);
+
+            RoundDuration = Mathf.Max(1f, baseRoundDuration + timeLevel * GameBalanceConfig.TimePerLevel);
+            Player.ExplosionRadius = GameBalanceConfig.BaseExplosionRadius + radiusLevel * GameBalanceConfig.RadiusPerLevel;
+            Player.ExplosionDamage = GameBalanceConfig.BaseExplosionDamage + damageLevel * GameBalanceConfig.DamagePerLevel;
+            Player.ExplosionCooldown = Mathf.Max(
+                GameBalanceConfig.MinExplosionCooldown,
+                GameBalanceConfig.BaseExplosionCooldown * Mathf.Pow(GameBalanceConfig.SpeedCooldownMultiplier, speedLevel));
+            Player.ExplosionCooldownRemaining = Mathf.Min(Player.ExplosionCooldownRemaining, Player.ExplosionCooldown);
+            Player.LuckLevel = luckLevel;
+        }
+
+        public float GetCritChance()
+        {
+            return Mathf.Min(
+                GameBalanceConfig.MaxCritChance,
+                GameBalanceConfig.BaseCritChance + Player.LuckLevel * GameBalanceConfig.CritChancePerLuckLevel);
+        }
+
+        public void RecordDamageDealt(int amount)
+        {
+            TotalDamageDealtThisRound += Mathf.Max(0, amount);
+        }
+
+        public void SettleRoundEarnings(int settledDelta)
+        {
+            Player.Balance += settledDelta;
+            Player.RoundEarnings = 0;
+            OnStateChanged?.Invoke();
         }
 
         public void SetDebugRoundDuration(float duration, bool resetRemainingIfLargerOrChanged = false)
@@ -151,7 +236,7 @@ namespace IncrementalExplosions.Model
 
         public void Tick(float deltaTime)
         {
-            if (!IsRoundActive)
+            if (!IsRoundActive || IsPaused)
             {
                 return;
             }
@@ -214,6 +299,17 @@ namespace IncrementalExplosions.Model
                 int endedRound = CurrentRound;
                 IsRoundActive = false;
 
+                if (!AutoAdvanceOnRoundEnd)
+                {
+                    if (spawnEnemiesEnabled && !DeferEarningsSettlement)
+                    {
+                        Player.Balance += Player.RoundEarnings;
+                    }
+
+                    OnRoundEnded?.Invoke(endedRound);
+                    return;
+                }
+
                 if (spawnEnemiesEnabled)
                 {
                     Player.Balance += Player.RoundEarnings;
@@ -237,8 +333,10 @@ namespace IncrementalExplosions.Model
         {
             var affectedCells = new List<Vector2Int>();
             Vector2Int center = Player.Position;
+            bool isCritical = rng.NextDouble() < GetCritChance();
+            int damage = isCritical ? Player.ExplosionDamage * 2 : Player.ExplosionDamage;
 
-            SpawnExplosionAt(center, affectedCells);
+            SpawnExplosionAt(center, damage, isCritical, affectedCells);
 
             foreach (Vector2Int dir in CardinalDirections)
             {
@@ -250,10 +348,11 @@ namespace IncrementalExplosions.Model
                         break;
                     }
 
-                    SpawnExplosionAt(targetPos, affectedCells);
+                    SpawnExplosionAt(targetPos, damage, isCritical, affectedCells);
                 }
             }
 
+            OnExplosionTriggeredWithCrit?.Invoke(affectedCells, isCritical);
             OnExplosionTriggered?.Invoke(affectedCells);
             OnStateChanged?.Invoke();
             return affectedCells;
@@ -261,7 +360,7 @@ namespace IncrementalExplosions.Model
 
         public bool TryMovePlayer(Vector2Int direction)
         {
-            if (!IsRoundActive || activeExplosions.Count > 0 || direction == Vector2Int.zero || Player.MoveCooldownRemaining > 0f)
+            if (!IsRoundActive || IsPaused || activeExplosions.Count > 0 || direction == Vector2Int.zero || Player.MoveCooldownRemaining > 0f)
             {
                 return false;
             }
@@ -297,6 +396,14 @@ namespace IncrementalExplosions.Model
         public void NotifyImmolatorDetonated(IReadOnlyList<Vector2Int> cells)
         {
             OnImmolatorDetonated?.Invoke(cells);
+        }
+
+        public void NotifyEnemyDamaged(Vector2Int position, int damage)
+        {
+            if (damage > 0)
+            {
+                OnEnemyDamaged?.Invoke(position, damage);
+            }
         }
 
         public void OnCoinCollected(Coin coin)
@@ -411,14 +518,14 @@ namespace IncrementalExplosions.Model
             return candidates;
         }
 
-        private void SpawnExplosionAt(Vector2Int pos, List<Vector2Int> affectedCells)
+        private void SpawnExplosionAt(Vector2Int pos, int damage, bool isCritical, List<Vector2Int> affectedCells)
         {
             if (!Board.IsInside(pos))
             {
                 return;
             }
 
-            var explosion = new Explosion(Player.ExplosionDamage);
+            var explosion = new Explosion(damage, GameBalanceConfig.ExplosionDuration, isCritical);
             activeExplosions.Add(explosion);
             Board.SpawnEntity(explosion, pos, this);
             affectedCells.Add(pos);

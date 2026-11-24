@@ -1,0 +1,369 @@
+{
+  "entries": [
+    {
+      "key": "menu.title",
+      "es": "INCREMENTAL EXPLOSIONS",
+      "en": "INCREMENTAL EXPLOSIONS"
+    },
+    {
+      "key": "menu.subtitle",
+      "es": "Fábrica de Chocolate Wonka — Edición Explosiva",
+      "en": "Wonka Chocolate Factory — Explosive Edition"
+    },
+    {
+      "key": "menu.new_game",
+      "es": "NUEVA PARTIDA",
+      "en": "NEW GAME"
+    },
+    {
+      "key": "menu.continue",
+      "es": "CONTINUAR",
+      "en": "CONTINUE"
+    },
+    {
+      "key": "menu.continue_unavailable",
+      "es": "SIN PARTIDA GUARDADA",
+      "en": "NO SAVED GAME"
+    },
+    {
+      "key": "menu.language",
+      "es": "IDIOMA",
+      "en": "LANGUAGE"
+    },
+    {
+      "key": "menu.lang_es",
+      "es": "ESPAÑOL",
+      "en": "ESPAÑOL"
+    },
+    {
+      "key": "menu.lang_en",
+      "es": "ENGLISH",
+      "en": "ENGLISH"
+    },
+    {
+      "key": "menu.translating",
+      "es": "Traduciendo...",
+      "en": "Translating..."
+    },
+    {
+      "key": "hud.round",
+      "es": "RONDA {0}",
+      "en": "ROUND {0}"
+    },
+    {
+      "key": "hud.time",
+      "es": "TIEMPO {0}s",
+      "en": "TIME {0}s"
+    },
+    {
+      "key": "hud.balance",
+      "es": "SALDO: {0} ₩",
+      "en": "BALANCE: {0} ₩"
+    },
+    {
+      "key": "hud.round_earnings",
+      "es": "RONDA: +{0} ₩",
+      "en": "ROUND: +{0} ₩"
+    },
+    {
+      "key": "hud.crit",
+      "es": "¡CRÍTICO! x2",
+      "en": "CRIT! x2"
+    },
+    {
+      "key": "hud.debug_hint",
+      "es": "WASD / Flechas: Mover  |  F1/F2: Saltar Ronda",
+      "en": "WASD / Arrows: Move  |  F1/F2: Skip Round"
+    },
+    {
+      "key": "trivia.title",
+      "es": "DESAFÍO DE TRIVIA WONKA",
+      "en": "WONKA TRIVIA CHALLENGE"
+    },
+    {
+      "key": "trivia.round_subtitle",
+      "es": "RONDA {0} COMPLETADA",
+      "en": "ROUND {0} COMPLETE"
+    },
+    {
+      "key": "trivia.earnings_at_stake",
+      "es": "GANANCIAS EN JUEGO: {0} ₩",
+      "en": "EARNINGS AT STAKE: {0} ₩"
+    },
+    {
+      "key": "trivia.stakes_normal",
+      "es": "Acierto: +{0} ₩ (x2)  |  Fallo: +{1} ₩ (÷2)  |  Abstenerse: +{2} ₩",
+      "en": "Correct: +{0} ₩ (x2)  |  Wrong: +{1} ₩ (÷2)  |  Abstain: +{2} ₩"
+    },
+    {
+      "key": "trivia.stakes_zero",
+      "es": "Sin ganancias esta ronda — Acierto: +25 ₩  |  Fallo: -30 ₩ (deuda)  |  Abstenerse: 0 ₩",
+      "en": "No earnings this round — Correct: +25 ₩  |  Wrong: -30 ₩ (debt)  |  Abstain: 0 ₩"
+    },
+    {
+      "key": "trivia.participate",
+      "es": "PARTICIPAR",
+      "en": "PARTICIPATE"
+    },
+    {
+      "key": "trivia.abstain",
+      "es": "ABSTENERSE",
+      "en": "ABSTAIN"
+    },
+    {
+      "key": "trivia.loading",
+      "es": "Cargando pregunta...",
+      "en": "Loading question..."
+    },
+    {
+      "key": "trivia.difficulty",
+      "es": "DIFICULTAD {0}",
+      "en": "DIFFICULTY {0}"
+    },
+    {
+      "key": "trivia.result_correct",
+      "es": "¡RESPUESTA CORRECTA!",
+      "en": "CORRECT ANSWER!"
+    },
+    {
+      "key": "trivia.result_wrong",
+      "es": "RESPUESTA INCORRECTA",
+      "en": "WRONG ANSWER"
+    },
+    {
+      "key": "trivia.result_delta_gain",
+      "es": "RESULTADO: +{0} ₩",
+      "en": "RESULT: +{0} ₩"
+    },
+    {
+      "key": "trivia.result_delta_loss",
+      "es": "PENALIZACIÓN: -{0} ₩",
+      "en": "PENALTY: -{0} ₩"
+    },
+    {
+      "key": "trivia.result_new_balance",
+      "es": "NUEVO SALDO: {0} ₩",
+      "en": "NEW BALANCE: {0} ₩"
+    },
+    {
+      "key": "trivia.source_local",
+      "es": "Banco local de preguntas",
+      "en": "Local question bank"
+    },
+    {
+      "key": "trivia.source_ai",
+      "es": "Fuente: IA Gemini",
+      "en": "Source: Gemini AI"
+    },
+    {
+      "key": "trivia.continue_to_store",
+      "es": "IR A LA TIENDA",
+      "en": "CONTINUE TO STORE"
+    },
+    {
+      "key": "store.title",
+      "es": "EMPORIO DE MEJORAS WONKA",
+      "en": "WONKA UPGRADE EMPORIUM"
+    },
+    {
+      "key": "store.round_complete",
+      "es": "RONDA {0} COMPLETADA",
+      "en": "ROUND {0} COMPLETE"
+    },
+    {
+      "key": "store.balance",
+      "es": "SALDO: {0} ₩",
+      "en": "BALANCE: {0} ₩"
+    },
+    {
+      "key": "store.tax_due_now",
+      "es": "AUDITORÍA FISCAL: {0} ₩ (¡PENDIENTE AHORA!)",
+      "en": "TAX AUDIT: {0} ₩ (DUE NOW!)"
+    },
+    {
+      "key": "store.tax_next_singular",
+      "es": "PRÓXIMO IMPUESTO: {0} ₩ (en {1} ronda)",
+      "en": "NEXT TAX: {0} ₩ (in {1} round)"
+    },
+    {
+      "key": "store.tax_next_plural",
+      "es": "PRÓXIMO IMPUESTO: {0} ₩ (en {1} rondas)",
+      "en": "NEXT TAX: {0} ₩ (in {1} rounds)"
+    },
+    {
+      "key": "store.buy",
+      "es": "COMPRAR ({0} ₩)",
+      "en": "BUY ({0} ₩)"
+    },
+    {
+      "key": "store.level_short",
+      "es": "Nv.{0}",
+      "en": "Lv.{0}"
+    },
+    {
+      "key": "store.next_round",
+      "es": "SIGUIENTE RONDA",
+      "en": "NEXT ROUND"
+    },
+    {
+      "key": "upgrade.radius.name",
+      "es": "Radio de Explosión",
+      "en": "Explosion Radius"
+    },
+    {
+      "key": "upgrade.radius.desc",
+      "es": "+1 celda de alcance por brazo de la cruz",
+      "en": "+1 cell reach per cross arm"
+    },
+    {
+      "key": "upgrade.time.name",
+      "es": "Tiempo de Ronda",
+      "en": "Round Time"
+    },
+    {
+      "key": "upgrade.time.desc",
+      "es": "+3s de duración por ronda",
+      "en": "+3s duration per round"
+    },
+    {
+      "key": "upgrade.speed.name",
+      "es": "Velocidad de Explosión",
+      "en": "Explosion Speed"
+    },
+    {
+      "key": "upgrade.speed.desc",
+      "es": "-12% de enfriamiento entre explosiones",
+      "en": "-12% cooldown between explosions"
+    },
+    {
+      "key": "upgrade.damage.name",
+      "es": "Daño de Explosión",
+      "en": "Explosion Damage"
+    },
+    {
+      "key": "upgrade.damage.desc",
+      "es": "+12 de daño por rayo explosivo",
+      "en": "+12 damage per blast beam"
+    },
+    {
+      "key": "upgrade.luck.name",
+      "es": "Suerte de Fábrica",
+      "en": "Factory Luck"
+    },
+    {
+      "key": "upgrade.luck.desc",
+      "es": "+4% prob. de crítico (x2) y mejores chocolates",
+      "en": "+4% crit chance (x2) and rarer chocolates"
+    },
+    {
+      "key": "tax.title",
+      "es": "AUDITORÍA DE FÁBRICA WONKA",
+      "en": "WONKA FACTORY AUDIT"
+    },
+    {
+      "key": "tax.round_subtitle",
+      "es": "INSPECCIÓN FISCAL — RONDA {0}",
+      "en": "ROUND {0} TAX INSPECTION"
+    },
+    {
+      "key": "tax.required",
+      "es": "IMPUESTO REQUERIDO: {0} ₩",
+      "en": "REQUIRED TAX: {0} ₩"
+    },
+    {
+      "key": "tax.balance",
+      "es": "SALDO ACTUAL: {0} ₩",
+      "en": "CURRENT BALANCE: {0} ₩"
+    },
+    {
+      "key": "tax.status_ready",
+      "es": "FONDOS SUFICIENTES PARA PAGAR",
+      "en": "READY TO PAY"
+    },
+    {
+      "key": "tax.status_bankrupt",
+      "es": "FONDOS INSUFICIENTES — BANCARROTA",
+      "en": "INSUFFICIENT FUNDS — BANKRUPTCY"
+    },
+    {
+      "key": "tax.pay_button",
+      "es": "PAGAR IMPUESTO",
+      "en": "PAY TAX"
+    },
+    {
+      "key": "tax.bankrupt_button",
+      "es": "DECLARAR BANCARROTA",
+      "en": "DECLARE BANKRUPTCY"
+    },
+    {
+      "key": "gameover.victory_title",
+      "es": "¡MAESTRO DORADO DE LA FÁBRICA WONKA!",
+      "en": "GOLDEN WONKA FACTORY MASTER!"
+    },
+    {
+      "key": "gameover.victory_subtitle",
+      "es": "¡Superaste las 50 rondas y pagaste todas las auditorías!",
+      "en": "All 50 rounds cleared and every factory audit paid!"
+    },
+    {
+      "key": "gameover.bankrupt_title",
+      "es": "FÁBRICA CLAUSURADA — BANCARROTA",
+      "en": "FACTORY CLOSED — BANKRUPTCY"
+    },
+    {
+      "key": "gameover.bankrupt_subtitle",
+      "es": "No alcanzaron los wonkas para superar la auditoría fiscal.",
+      "en": "Insufficient wonkas to pass the factory audit."
+    },
+    {
+      "key": "gameover.final_round",
+      "es": "RONDA FINAL: {0}",
+      "en": "FINAL ROUND: {0}"
+    },
+    {
+      "key": "gameover.final_balance",
+      "es": "SALDO FINAL: {0} ₩",
+      "en": "FINAL BALANCE: {0} ₩"
+    },
+    {
+      "key": "gameover.play_again",
+      "es": "JUGAR DE NUEVO",
+      "en": "PLAY AGAIN"
+    },
+    {
+      "key": "gameover.main_menu",
+      "es": "MENÚ PRINCIPAL",
+      "en": "MAIN MENU"
+    },
+    {
+      "key": "pause.button",
+      "es": "PAUSA",
+      "en": "PAUSE"
+    },
+    {
+      "key": "pause.title",
+      "es": "PAUSA",
+      "en": "PAUSED"
+    },
+    {
+      "key": "pause.subtitle",
+      "es": "Fábrica en pausa",
+      "en": "Factory on hold"
+    },
+    {
+      "key": "pause.resume",
+      "es": "CONTINUAR",
+      "en": "RESUME"
+    },
+    {
+      "key": "pause.restart",
+      "es": "REINICIAR (RONDA 1)",
+      "en": "RESTART (ROUND 1)"
+    },
+    {
+      "key": "pause.main_menu",
+      "es": "MENÚ PRINCIPAL",
+      "en": "MAIN MENU"
+    }
+  ]
+}

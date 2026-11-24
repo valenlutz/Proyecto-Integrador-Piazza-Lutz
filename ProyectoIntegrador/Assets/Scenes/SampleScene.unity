@@ -418,12 +418,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   startRound: 1
-  roundDuration: 99
-  radiusLevel: 3
-  timeLevel: 10
-  speedLevel: 100
-  damageLevel: 10
-  luckLevel: 22
+  roundDuration: 20
+  startingBalance: 0
+  radiusLevel: 0
+  timeLevel: 0
+  speedLevel: 0
+  damageLevel: 0
+  luckLevel: 0
+  gameConfig: {fileID: 11400000, guid: debf0208461a42398ba80bcd6cbe5203, type: 2}
+  useInspectorApiOverrides: 1
+  geminiProxyUrlOverride: 
+  triviaTimeoutSecondsOverride: 5
+  translationTimeoutSecondsOverride: 3
+  simulateOffline: 0
 --- !u!114 &1850000004
 MonoBehaviour:
   m_ObjectHideFlags: 0

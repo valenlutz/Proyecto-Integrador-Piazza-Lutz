@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using IncrementalExplosions.Model;
 using IncrementalExplosions.Presenters;
@@ -27,6 +28,7 @@ namespace IncrementalExplosions.Tests
 
         private class MockGameView : IGameView
         {
+            public bool IsVisible { get; private set; } = true;
             public int RenderBoardCalls { get; private set; }
             public int UpdateHudCalls { get; private set; }
             public int ExplosionEffectCalls { get; private set; }
@@ -39,10 +41,16 @@ namespace IncrementalExplosions.Tests
             public float LastTimeRemaining { get; private set; }
             public int LastBalance { get; private set; }
             public int LastRoundEarnings { get; private set; }
+            public int LastTotalDamageDealt { get; private set; }
             public IReadOnlyList<Vector2Int> LastExplosionCells { get; private set; }
+            public bool LastExplosionIsCritical { get; private set; }
             public IReadOnlyList<Vector2Int> LastImmolatorDetonationCells { get; private set; }
             public Vector2Int LastCollectedPosition { get; private set; }
             public int LastCollectedValue { get; private set; }
+
+            public void Show() => IsVisible = true;
+
+            public void Hide() => IsVisible = false;
 
             public void RenderBoard(Board board, Player player)
             {
@@ -51,19 +59,21 @@ namespace IncrementalExplosions.Tests
                 LastPlayer = player;
             }
 
-            public void UpdateHud(int round, float timeRemaining, int balance, int roundEarnings)
+            public void UpdateHud(int round, float timeRemaining, int balance, int roundEarnings, int totalDamageDealt)
             {
                 UpdateHudCalls++;
                 LastRound = round;
                 LastTimeRemaining = timeRemaining;
                 LastBalance = balance;
                 LastRoundEarnings = roundEarnings;
+                LastTotalDamageDealt = totalDamageDealt;
             }
 
-            public void ShowExplosionEffect(IReadOnlyList<Vector2Int> cells)
+            public void ShowExplosionEffect(IReadOnlyList<Vector2Int> cells, bool isCritical)
             {
                 ExplosionEffectCalls++;
                 LastExplosionCells = cells;
+                LastExplosionIsCritical = isCritical;
             }
 
             public void ShowImmolatorDetonationEffect(IReadOnlyList<Vector2Int> cells)
@@ -78,6 +88,10 @@ namespace IncrementalExplosions.Tests
                 LastCollectedPosition = position;
                 LastCollectedValue = value;
             }
+
+            public void ShowDamagePopup(Vector2Int position, int damage) { }
+            public void UpdateTexts(Func<string, string> translate) { }
+            public event Action OnPauseClicked { add { } remove { } }
         }
 
         [Test]

@@ -32,6 +32,7 @@ namespace IncrementalExplosions.Views
         private GameObject _dpadRoot;
         private Font _uiFont;
 
+        private bool _controlsVisible = true;
         private bool _trackingSwipe;
         private int _trackedFingerId = -1;
         private Vector2 _swipeStartPosition;
@@ -46,15 +47,44 @@ namespace IncrementalExplosions.Views
 
             if (_dpadRoot == null)
             {
-                Transform targetCanvas = canvasTransform != null ? canvasTransform : FindOrCreateCanvas();
+                Transform targetCanvas = canvasTransform != null
+                    ? canvasTransform
+                    : WonkaUiFactory.FindOrCreateOverlayCanvas(transform, "InputCanvas");
                 BuildOnScreenDPad(targetCanvas);
+            }
+
+            SetControlsVisible(_controlsVisible);
+        }
+
+        /// <summary>
+        /// Shows or hides the on-screen D-Pad and pauses gameplay input while modals are open.
+        /// </summary>
+        public void SetControlsVisible(bool visible)
+        {
+            _controlsVisible = visible;
+            if (!visible)
+            {
+                _heldDpadDirection = Vector2Int.zero;
+                _trackingSwipe = false;
+                _trackedFingerId = -1;
+            }
+
+            if (_dpadRoot != null)
+            {
+                _dpadRoot.SetActive(visible);
             }
         }
 
         private void Update()
         {
-            if (_inputPresenter == null)
+            if (_inputPresenter == null || !_controlsVisible)
             {
+                return;
+            }
+
+            if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P))
+            {
+                _inputPresenter.OnPauseInput();
                 return;
             }
 
@@ -87,7 +117,8 @@ namespace IncrementalExplosions.Views
                 }
             }
 
-            if (Input.GetKeyDown(KeyCode.Equals) ||
+            if (Input.GetKeyDown(KeyCode.F2) ||
+                Input.GetKeyDown(KeyCode.Equals) ||
                 Input.GetKeyDown(KeyCode.Plus) ||
                 Input.GetKeyDown(KeyCode.KeypadPlus) ||
                 Input.GetKeyDown(KeyCode.PageUp))
@@ -96,7 +127,8 @@ namespace IncrementalExplosions.Views
                 return;
             }
 
-            if (Input.GetKeyDown(KeyCode.Minus) ||
+            if (Input.GetKeyDown(KeyCode.F1) ||
+                Input.GetKeyDown(KeyCode.Minus) ||
                 Input.GetKeyDown(KeyCode.KeypadMinus) ||
                 Input.GetKeyDown(KeyCode.PageDown))
             {
@@ -175,6 +207,11 @@ namespace IncrementalExplosions.Views
 
         private void OnDPadPressed(Vector2Int direction)
         {
+            if (!_controlsVisible)
+            {
+                return;
+            }
+
             _heldDpadDirection = direction;
             _inputPresenter?.OnMoveInput(direction);
         }
@@ -187,41 +224,13 @@ namespace IncrementalExplosions.Views
             }
         }
 
-        private Transform FindOrCreateCanvas()
-        {
-            Canvas existing = FindObjectOfType<Canvas>();
-            if (existing != null)
-            {
-                return existing.transform;
-            }
-
-            var canvasGo = new GameObject("InputCanvas");
-            canvasGo.transform.SetParent(transform, false);
-            var canvas = canvasGo.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            var scaler = canvasGo.AddComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920f, 1080f);
-            canvasGo.AddComponent<GraphicRaycaster>();
-            return canvasGo.transform;
-        }
-
         private void BuildOnScreenDPad(Transform canvasTransform)
         {
-            _uiFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            if (_uiFont == null)
-            {
-                _uiFont = Resources.GetBuiltinResource<Font>("Arial.ttf");
-            }
-            if (_uiFont == null)
-            {
-                _uiFont = Font.CreateDynamicFontFromOSFont("Arial", 24);
-            }
+            _uiFont = WonkaUiFactory.LoadBuiltinFont();
 
-            _dpadRoot = new GameObject("OnScreenDPad");
-            _dpadRoot.transform.SetParent(canvasTransform, false);
-
-            var rootRect = _dpadRoot.AddComponent<RectTransform>();
+            _dpadRoot = new GameObject("OnScreenDPad", typeof(RectTransform));
+            var rootRect = _dpadRoot.GetComponent<RectTransform>();
+            rootRect.SetParent(canvasTransform, false);
             rootRect.anchorMin = new Vector2(1f, 0f);
             rootRect.anchorMax = new Vector2(1f, 0f);
             rootRect.pivot = new Vector2(1f, 0f);
@@ -237,10 +246,9 @@ namespace IncrementalExplosions.Views
 
         private void CreateDPadButton(string name, string label, Vector2 anchoredOffset, float size, Vector2Int direction)
         {
-            var btnGo = new GameObject(name);
-            btnGo.transform.SetParent(_dpadRoot.transform, false);
-
-            var rect = btnGo.AddComponent<RectTransform>();
+            var btnGo = new GameObject(name, typeof(RectTransform));
+            var rect = btnGo.GetComponent<RectTransform>();
+            rect.SetParent(_dpadRoot.transform, false);
             rect.anchorMin = new Vector2(0.5f, 0.5f);
             rect.anchorMax = new Vector2(0.5f, 0.5f);
             rect.pivot = new Vector2(0.5f, 0.5f);
@@ -261,22 +269,18 @@ namespace IncrementalExplosions.Views
             var holdHandler = btnGo.AddComponent<DPadHoldButton>();
             holdHandler.Setup(direction, OnDPadPressed, OnDPadReleased);
 
-            var labelGo = new GameObject("Label");
-            labelGo.transform.SetParent(btnGo.transform, false);
-            var labelRect = labelGo.AddComponent<RectTransform>();
-            labelRect.anchorMin = Vector2.zero;
-            labelRect.anchorMax = Vector2.one;
-            labelRect.offsetMin = Vector2.zero;
-            labelRect.offsetMax = Vector2.zero;
-
-            var text = labelGo.AddComponent<Text>();
-            text.font = _uiFont;
-            text.text = label;
-            text.fontSize = 32;
-            text.fontStyle = FontStyle.Bold;
-            text.alignment = TextAnchor.MiddleCenter;
-            text.color = new Color(1f, 0.88f, 0.38f, 1f);
-            text.raycastTarget = false;
+            WonkaUiFactory.CreateText(
+                "Label",
+                rect,
+                _uiFont,
+                label,
+                32,
+                TextAnchor.MiddleCenter,
+                new Color(1f, 0.88f, 0.38f, 1f),
+                Vector2.zero,
+                Vector2.one,
+                bestFit: false,
+                withOutline: false);
         }
 
         private sealed class DPadHoldButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler

@@ -37,7 +37,7 @@ namespace IncrementalExplosions.Model
             int clampedRound = Mathf.Max(1, round);
             int unlockRound = roundEnemiesData.GetUnlockRound(type);
             int baseHealth = GetBaseHealth(type);
-            float scale = 1f + Mathf.Max(0, clampedRound - unlockRound) * 0.06f;
+            float scale = 1f + Mathf.Max(0, clampedRound - unlockRound) * 0.04f;
             return Mathf.RoundToInt(baseHealth * scale);
         }
 

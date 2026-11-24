@@ -9,13 +9,15 @@ namespace IncrementalExplosions.Model
 
         public int Damage { get; }
         public float RemainingTime { get; private set; }
+        public bool IsCritical { get; }
         public bool IsExpired => RemainingTime <= ExpirationEpsilon;
         public override int Precedence => 1;
 
-        public Explosion(int damage, float duration = GameBalanceConfig.ExplosionDuration)
+        public Explosion(int damage, float duration = GameBalanceConfig.ExplosionDuration, bool isCritical = false)
         {
             Damage = damage;
             RemainingTime = duration;
+            IsCritical = isCritical;
             collisionManager = new ExplosionCollision();
         }
 

@@ -1,0 +1,441 @@
+using System;
+using System.Collections.Generic;
+using IncrementalExplosions.Presenters;
+using IncrementalExplosions.Services;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace IncrementalExplosions.Views
+{
+    /// <summary>
+    /// Wonka-styled Main Menu modal implementing <see cref="IMenuView"/>.
+    /// Supports New Game, Continue (disabled when no save exists), and a collapsible 10-language dropdown menu.
+    /// </summary>
+    public class UnityMenuView : MonoBehaviour, IMenuView
+    {
+        private readonly List<Button> _dropdownOptionButtons = new List<Button>();
+        private readonly List<Image> _dropdownOptionImages = new List<Image>();
+        private readonly List<Text> _dropdownOptionLabels = new List<Text>();
+        private readonly List<string> _languageCodes = new List<string>();
+
+        private Font _uiFont;
+        private GameObject _modalRoot;
+        private Text _titleText;
+        private Text _subtitleText;
+        private Button _newGameButton;
+        private Text _newGameLabel;
+        private Button _continueButton;
+        private Image _continueButtonImage;
+        private Text _continueLabel;
+        private Text _languageHeadingText;
+        private Button _dropdownTriggerButton;
+        private Text _dropdownTriggerLabel;
+        private GameObject _dropdownOverlay;
+        private Text _languageStatusText;
+
+        private Func<string, string> _translate;
+        private string _currentLanguage = SupportedLanguages.Spanish;
+        private bool _continueEnabled;
+        private bool _isLanguageLoading;
+        private bool _isDropdownOpen;
+
+        public event Action OnNewGameClicked;
+        public event Action OnContinueClicked;
+        public event Action<string> OnLanguageChanged;
+
+        /// <summary>
+        /// Builds the Main Menu UI inside the shared UI Canvas and starts hidden. Idempotent.
+        /// </summary>
+        public void Initialize(Transform canvasTransform)
+        {
+            if (_modalRoot != null)
+            {
+                return;
+            }
+
+            _uiFont = WonkaUiFactory.LoadBuiltinFont();
+            Transform parentCanvas = canvasTransform != null
+                ? canvasTransform
+                : WonkaUiFactory.FindOrCreateOverlayCanvas(transform, "MenuCanvas");
+
+            RectTransform card = WonkaUiFactory.CreateModalBackdropAndCard(
+                parentCanvas,
+                "WonkaMainMenuModal",
+                new Vector2(0.14f, 0.10f),
+                new Vector2(0.86f, 0.90f),
+                out _modalRoot);
+
+            GameObject header = WonkaUiFactory.CreatePanel(
+                "Header",
+                card,
+                WonkaUiFactory.WonkaHeaderColor,
+                new Vector2(0f, 0.74f),
+                new Vector2(1f, 1f),
+                Vector2.zero,
+                Vector2.zero);
+
+            _titleText = WonkaUiFactory.CreateText(
+                "MenuTitle",
+                header.transform,
+                _uiFont,
+                "INCREMENTAL EXPLOSIONS",
+                44,
+                TextAnchor.MiddleCenter,
+                WonkaUiFactory.GoldAccentColor,
+                new Vector2(0.05f, 0.36f),
+                new Vector2(0.95f, 0.94f));
+
+            _subtitleText = WonkaUiFactory.CreateText(
+                "MenuSubtitle",
+                header.transform,
+                _uiFont,
+                "Fábrica de Chocolate Wonka — Edición Explosiva",
+                24,
+                TextAnchor.MiddleCenter,
+                WonkaUiFactory.CreamTextColor,
+                new Vector2(0.06f, 0.06f),
+                new Vector2(0.94f, 0.38f));
+
+            _newGameButton = WonkaUiFactory.CreateButton(
+                "NewGameButton",
+                card,
+                _uiFont,
+                "NUEVA PARTIDA",
+                32,
+                WonkaUiFactory.ActionGoldColor,
+                new Color(0.14f, 0.05f, 0.08f, 1f),
+                new Vector2(0.20f, 0.55f),
+                new Vector2(0.80f, 0.68f),
+                out _newGameLabel);
+            _newGameButton.onClick.AddListener(HandleNewGameClicked);
+
+            _continueButton = WonkaUiFactory.CreateButton(
+                "ContinueButton",
+                card,
+                _uiFont,
+                "SIN PARTIDA GUARDADA",
+                26,
+                WonkaUiFactory.ActionPurpleColor,
+                WonkaUiFactory.CreamTextColor,
+                new Vector2(0.20f, 0.40f),
+                new Vector2(0.80f, 0.52f),
+                out _continueLabel);
+            _continueButtonImage = _continueButton.GetComponent<Image>();
+            _continueButton.onClick.AddListener(HandleContinueClicked);
+
+            _languageHeadingText = WonkaUiFactory.CreateText(
+                "LanguageHeading",
+                card,
+                _uiFont,
+                "IDIOMA",
+                22,
+                TextAnchor.MiddleCenter,
+                WonkaUiFactory.MutedCreamColor,
+                new Vector2(0.22f, 0.27f),
+                new Vector2(0.78f, 0.35f));
+
+            _dropdownTriggerButton = WonkaUiFactory.CreateButton(
+                "LanguageDropdownButton",
+                card,
+                _uiFont,
+                "Español (ES)  ▼",
+                26,
+                WonkaUiFactory.ActionPurpleColor,
+                WonkaUiFactory.GoldAccentColor,
+                new Vector2(0.22f, 0.14f),
+                new Vector2(0.78f, 0.25f),
+                out _dropdownTriggerLabel);
+            _dropdownTriggerButton.onClick.AddListener(ToggleDropdown);
+
+            _languageStatusText = WonkaUiFactory.CreateText(
+                "LanguageStatus",
+                card,
+                _uiFont,
+                string.Empty,
+                20,
+                TextAnchor.MiddleCenter,
+                new Color(0.42f, 0.96f, 1f, 1f),
+                new Vector2(0.15f, 0.04f),
+                new Vector2(0.85f, 0.11f));
+            _languageStatusText.gameObject.SetActive(false);
+
+            // Created last so the dropdown overlay always renders on top of all card elements.
+            BuildLanguageDropdownOverlay(card);
+
+            SetContinueEnabled(_continueEnabled);
+            SetLanguageLoading(_isLanguageLoading);
+            RefreshLanguageVisuals();
+            _modalRoot.SetActive(false);
+        }
+
+        public void Show()
+        {
+            if (_modalRoot == null)
+            {
+                Initialize(null);
+            }
+
+            SetDropdownOpen(false);
+            _modalRoot.SetActive(true);
+        }
+
+        public void Hide()
+        {
+            SetDropdownOpen(false);
+            if (_modalRoot != null)
+            {
+                _modalRoot.SetActive(false);
+            }
+        }
+
+        public void SetContinueEnabled(bool enabled)
+        {
+            _continueEnabled = enabled;
+            if (_modalRoot == null)
+            {
+                return;
+            }
+
+            _continueButton.interactable = enabled;
+            _continueButtonImage.color = enabled
+                ? WonkaUiFactory.ActionPurpleColor
+                : new Color(0.22f, 0.16f, 0.24f, 0.72f);
+
+            RefreshContinueLabel();
+        }
+
+        public void SetLanguageLoading(bool isLoading)
+        {
+            _isLanguageLoading = isLoading;
+            if (_modalRoot == null)
+            {
+                return;
+            }
+
+            if (isLoading)
+            {
+                SetDropdownOpen(false);
+            }
+
+            if (_dropdownTriggerButton != null)
+            {
+                _dropdownTriggerButton.interactable = !isLoading;
+            }
+
+            for (int i = 0; i < _dropdownOptionButtons.Count; i++)
+            {
+                _dropdownOptionButtons[i].interactable = !isLoading;
+            }
+
+            if (_languageStatusText != null)
+            {
+                _languageStatusText.text = WonkaUiFactory.TranslateOrFallback(_translate, "menu.translating", "Traduciendo...");
+                _languageStatusText.gameObject.SetActive(isLoading);
+            }
+        }
+
+        public void UpdateTexts(Func<string, string> translate, string currentLanguage)
+        {
+            _translate = translate;
+            if (!string.IsNullOrEmpty(currentLanguage))
+            {
+                _currentLanguage = SupportedLanguages.NormalizeLanguageCode(currentLanguage);
+            }
+
+            if (_modalRoot == null)
+            {
+                return;
+            }
+
+            _titleText.text = WonkaUiFactory.TranslateOrFallback(_translate, "menu.title", "INCREMENTAL EXPLOSIONS");
+            _subtitleText.text = WonkaUiFactory.TranslateOrFallback(_translate, "menu.subtitle", "Fábrica de Chocolate Wonka — Edición Explosiva");
+            _newGameLabel.text = WonkaUiFactory.TranslateOrFallback(_translate, "menu.new_game", "NUEVA PARTIDA");
+            _languageHeadingText.text = WonkaUiFactory.TranslateOrFallback(_translate, "menu.language", "IDIOMA");
+
+            if (_languageStatusText != null)
+            {
+                _languageStatusText.text = WonkaUiFactory.TranslateOrFallback(_translate, "menu.translating", "Traduciendo...");
+            }
+
+            RefreshContinueLabel();
+            RefreshLanguageVisuals();
+        }
+
+        private void BuildLanguageDropdownOverlay(RectTransform card)
+        {
+            _dropdownOptionButtons.Clear();
+            _dropdownOptionImages.Clear();
+            _dropdownOptionLabels.Clear();
+            _languageCodes.Clear();
+
+            var overlayGo = new GameObject("LanguageDropdownOverlay", typeof(RectTransform));
+            var overlayRect = overlayGo.GetComponent<RectTransform>();
+            overlayRect.SetParent(card, false);
+            overlayRect.anchorMin = Vector2.zero;
+            overlayRect.anchorMax = Vector2.one;
+            overlayRect.offsetMin = Vector2.zero;
+            overlayRect.offsetMax = Vector2.zero;
+            _dropdownOverlay = overlayGo;
+
+            // Transparent click-outside backdrop to dismiss dropdown.
+            var dismissGo = new GameObject("DropdownDismissBackdrop", typeof(RectTransform));
+            var dismissRect = dismissGo.GetComponent<RectTransform>();
+            dismissRect.SetParent(overlayRect, false);
+            dismissRect.anchorMin = Vector2.zero;
+            dismissRect.anchorMax = Vector2.one;
+            dismissRect.offsetMin = Vector2.zero;
+            dismissRect.offsetMax = Vector2.zero;
+            var dismissImg = dismissGo.AddComponent<Image>();
+            dismissImg.color = new Color(0f, 0f, 0f, 0.28f);
+            var dismissBtn = dismissGo.AddComponent<Button>();
+            dismissBtn.transition = Selectable.Transition.None;
+            dismissBtn.onClick.AddListener(() => SetDropdownOpen(false));
+
+            // Gold-bordered chocolate dropdown list positioned over the lower/center area.
+            var borderGo = new GameObject("LanguageDropdownBorder", typeof(RectTransform));
+            var borderRect = borderGo.GetComponent<RectTransform>();
+            borderRect.SetParent(overlayRect, false);
+            borderRect.anchorMin = new Vector2(0.22f, 0.04f);
+            borderRect.anchorMax = new Vector2(0.78f, 0.72f);
+            borderRect.offsetMin = new Vector2(-3f, -3f);
+            borderRect.offsetMax = new Vector2(3f, 3f);
+            var borderImg = borderGo.AddComponent<Image>();
+            borderImg.color = WonkaUiFactory.GoldAccentColor;
+
+            var listGo = new GameObject("LanguageDropdownList", typeof(RectTransform));
+            var listRect = listGo.GetComponent<RectTransform>();
+            listRect.SetParent(borderRect, false);
+            listRect.anchorMin = Vector2.zero;
+            listRect.anchorMax = Vector2.one;
+            listRect.offsetMin = new Vector2(3f, 3f);
+            listRect.offsetMax = new Vector2(-3f, -3f);
+            var listImg = listGo.AddComponent<Image>();
+            listImg.color = new Color(0.14f, 0.05f, 0.11f, 0.99f);
+
+            IReadOnlyList<LanguageOption> languages = SupportedLanguages.All;
+            float rowHeight = 1f / Mathf.Max(1, languages.Count);
+
+            for (int i = 0; i < languages.Count; i++)
+            {
+                LanguageOption option = languages[i];
+                float yMax = 1f - i * rowHeight - 0.004f;
+                float yMin = 1f - (i + 1) * rowHeight + 0.004f;
+
+                Button optionBtn = WonkaUiFactory.CreateButton(
+                    $"DropdownOption_{option.ShortLabel}",
+                    listRect,
+                    _uiFont,
+                    $"{option.NativeName} ({option.ShortLabel})",
+                    22,
+                    WonkaUiFactory.WonkaRowColor,
+                    WonkaUiFactory.CreamTextColor,
+                    new Vector2(0.02f, yMin),
+                    new Vector2(0.98f, yMax),
+                    out Text optionLabel);
+
+                string code = option.Code;
+                optionBtn.onClick.AddListener(() => HandleLanguageOptionSelected(code));
+
+                _dropdownOptionButtons.Add(optionBtn);
+                _dropdownOptionImages.Add(optionBtn.GetComponent<Image>());
+                _dropdownOptionLabels.Add(optionLabel);
+                _languageCodes.Add(code);
+            }
+
+            _dropdownOverlay.SetActive(false);
+        }
+
+        private void ToggleDropdown()
+        {
+            if (_isLanguageLoading)
+            {
+                return;
+            }
+
+            SetDropdownOpen(!_isDropdownOpen);
+        }
+
+        private void SetDropdownOpen(bool open)
+        {
+            _isDropdownOpen = open;
+            if (_dropdownOverlay != null)
+            {
+                _dropdownOverlay.SetActive(open);
+            }
+
+            RefreshTriggerLabel();
+        }
+
+        private void HandleLanguageOptionSelected(string code)
+        {
+            SetDropdownOpen(false);
+            OnLanguageChanged?.Invoke(code);
+        }
+
+        private void RefreshContinueLabel()
+        {
+            if (_continueLabel == null)
+            {
+                return;
+            }
+
+            _continueLabel.text = _continueEnabled
+                ? WonkaUiFactory.TranslateOrFallback(_translate, "menu.continue", "CONTINUAR")
+                : WonkaUiFactory.TranslateOrFallback(_translate, "menu.continue_unavailable", "SIN PARTIDA GUARDADA");
+            _continueLabel.color = _continueEnabled
+                ? WonkaUiFactory.CreamTextColor
+                : new Color(0.75f, 0.70f, 0.78f, 0.75f);
+        }
+
+        private void RefreshTriggerLabel()
+        {
+            if (_dropdownTriggerLabel == null)
+            {
+                return;
+            }
+
+            string activeCode = SupportedLanguages.NormalizeLanguageCode(_currentLanguage);
+            string display = "Español (ES)";
+
+            IReadOnlyList<LanguageOption> languages = SupportedLanguages.All;
+            for (int i = 0; i < languages.Count; i++)
+            {
+                if (string.Equals(activeCode, languages[i].Code, StringComparison.OrdinalIgnoreCase))
+                {
+                    display = $"{languages[i].NativeName} ({languages[i].ShortLabel})";
+                    break;
+                }
+            }
+
+            string arrow = _isDropdownOpen ? "▲" : "▼";
+            _dropdownTriggerLabel.text = $"{display}  {arrow}";
+        }
+
+        private void RefreshLanguageVisuals()
+        {
+            string activeCode = SupportedLanguages.NormalizeLanguageCode(_currentLanguage);
+            for (int i = 0; i < _languageCodes.Count; i++)
+            {
+                bool isSelected = string.Equals(activeCode, _languageCodes[i], StringComparison.OrdinalIgnoreCase);
+                _dropdownOptionImages[i].color = isSelected
+                    ? WonkaUiFactory.ActionGoldColor
+                    : WonkaUiFactory.WonkaRowColor;
+                _dropdownOptionLabels[i].color = isSelected
+                    ? new Color(0.14f, 0.05f, 0.08f, 1f)
+                    : WonkaUiFactory.CreamTextColor;
+            }
+
+            RefreshTriggerLabel();
+        }
+
+        private void HandleNewGameClicked()
+        {
+            OnNewGameClicked?.Invoke();
+        }
+
+        private void HandleContinueClicked()
+        {
+            OnContinueClicked?.Invoke();
+        }
+    }
+}

@@ -19,6 +19,11 @@ namespace IncrementalExplosions.Presenters
 
         public void Tick(float deltaTime)
         {
+            if (!_gameManager.IsRoundActive)
+            {
+                return;
+            }
+
             _gameManager.Tick(deltaTime);
             _gamePresenter.RefreshView();
         }

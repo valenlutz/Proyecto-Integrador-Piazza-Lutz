@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using IncrementalExplosions.Model;
 using IncrementalExplosions.Presenters;
@@ -11,24 +12,29 @@ namespace IncrementalExplosions.Tests
     {
         private class Stage3MockGameView : IGameView
         {
+            public bool IsVisible { get; private set; } = true;
             public int RenderBoardCalls { get; private set; }
             public int UpdateHudCalls { get; private set; }
             public int ImmolatorDetonationCalls { get; private set; }
             public int LastRound { get; private set; }
             public IReadOnlyList<Vector2Int> LastDetonationCells { get; private set; }
 
+            public void Show() => IsVisible = true;
+
+            public void Hide() => IsVisible = false;
+
             public void RenderBoard(Board board, Player player)
             {
                 RenderBoardCalls++;
             }
 
-            public void UpdateHud(int round, float timeRemaining, int balance, int roundEarnings)
+            public void UpdateHud(int round, float timeRemaining, int balance, int roundEarnings, int totalDamageDealt)
             {
                 UpdateHudCalls++;
                 LastRound = round;
             }
 
-            public void ShowExplosionEffect(IReadOnlyList<Vector2Int> cells) { }
+            public void ShowExplosionEffect(IReadOnlyList<Vector2Int> cells, bool isCritical) { }
 
             public void ShowImmolatorDetonationEffect(IReadOnlyList<Vector2Int> cells)
             {
@@ -37,6 +43,10 @@ namespace IncrementalExplosions.Tests
             }
 
             public void ShowCoinCollectedEffect(Vector2Int position, int value) { }
+
+            public void ShowDamagePopup(Vector2Int position, int damage) { }
+            public void UpdateTexts(Func<string, string> translate) { }
+            public event Action OnPauseClicked { add { } remove { } }
         }
 
         [Test]
@@ -69,7 +79,7 @@ namespace IncrementalExplosions.Tests
                 Assert.AreEqual(entry.speed, atUnlock.Speed, 0.001f);
 
                 int laterRound = Mathf.Min(50, entry.unlockRound + 10);
-                int expectedScaled = Mathf.RoundToInt(entry.baseHp * (1f + (laterRound - entry.unlockRound) * 0.06f));
+                int expectedScaled = Mathf.RoundToInt(entry.baseHp * (1f + (laterRound - entry.unlockRound) * 0.04f));
                 Enemy scaled = factory.Create(entry.type, new Vector2Int(2, 2), laterRound);
                 Assert.AreEqual(expectedScaled, scaled.Health);
             }

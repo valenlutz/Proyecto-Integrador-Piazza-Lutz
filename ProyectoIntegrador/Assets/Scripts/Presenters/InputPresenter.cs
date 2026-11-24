@@ -5,17 +5,22 @@ using UnityEngine;
 namespace IncrementalExplosions.Presenters
 {
     /// <summary>
-    /// Routes player movement input to <see cref="GameManager"/> and refreshes the view on movement.
+    /// Routes player movement and pause input to <see cref="GameManager"/> and refreshes the view on movement.
     /// </summary>
     public class InputPresenter
     {
         private readonly GameManager _gameManager;
         private readonly GamePresenter _gamePresenter;
+        private readonly Action _onPauseRequested;
 
-        public InputPresenter(GameManager gameManager, GamePresenter gamePresenter)
+        public InputPresenter(
+            GameManager gameManager,
+            GamePresenter gamePresenter,
+            Action onPauseRequested = null)
         {
             _gameManager = gameManager ?? throw new ArgumentNullException(nameof(gameManager));
             _gamePresenter = gamePresenter ?? throw new ArgumentNullException(nameof(gamePresenter));
+            _onPauseRequested = onPauseRequested;
         }
 
         public void OnMoveInput(Vector2Int direction)
@@ -24,6 +29,11 @@ namespace IncrementalExplosions.Presenters
             {
                 _gamePresenter.RefreshView();
             }
+        }
+
+        public void OnPauseInput()
+        {
+            _onPauseRequested?.Invoke();
         }
 
         public void OnDebugJumpRound(int round)

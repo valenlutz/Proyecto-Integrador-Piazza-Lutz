@@ -1,0 +1,171 @@
+using System;
+using IncrementalExplosions.Model;
+using IncrementalExplosions.Services;
+
+namespace IncrementalExplosions.Presenters
+{
+    /// <summary>
+    /// Controls the in-round pause modal lifecycle and coordinates Resume, Restart, and Main Menu actions.
+    /// </summary>
+    public class PausePresenter : IDisposable
+    {
+        private readonly GameManager _gameManager;
+        private readonly IPauseView _view;
+        private readonly Action _onRestartRequested;
+        private readonly Action _onMainMenuRequested;
+        private readonly ITranslationService _translationService;
+        private bool _disposed;
+
+        public bool IsPaused => _gameManager.IsPaused;
+
+        public PausePresenter(
+            GameManager gameManager,
+            IPauseView view,
+            Action onRestartRequested,
+            Action onMainMenuRequested,
+            ITranslationService translationService = null)
+        {
+            _gameManager = gameManager ?? throw new ArgumentNullException(nameof(gameManager));
+            _view = view ?? throw new ArgumentNullException(nameof(view));
+            _onRestartRequested = onRestartRequested ?? throw new ArgumentNullException(nameof(onRestartRequested));
+            _onMainMenuRequested = onMainMenuRequested ?? throw new ArgumentNullException(nameof(onMainMenuRequested));
+            _translationService = translationService;
+
+            _view.OnResumeClicked += HandleResumeClicked;
+            _view.OnRestartClicked += HandleRestartClicked;
+            _view.OnMainMenuClicked += HandleMainMenuClicked;
+            _gameManager.OnRoundEnded += HandleRoundLifecycleChanged;
+            _gameManager.OnRoundStarted += HandleRoundLifecycleChanged;
+
+            if (_translationService != null)
+            {
+                _translationService.OnLanguageChanged += HandleLanguageChanged;
+                ApplyTranslations();
+            }
+        }
+
+        public void TogglePause()
+        {
+            if (_disposed || !_gameManager.IsRoundActive)
+            {
+                return;
+            }
+
+            if (_gameManager.IsPaused)
+            {
+                Resume();
+            }
+            else
+            {
+                Pause();
+            }
+        }
+
+        public void Pause()
+        {
+            if (_disposed || !_gameManager.IsRoundActive)
+            {
+                return;
+            }
+
+            _gameManager.SetPaused(true);
+            ApplyTranslations();
+            _view.Show();
+        }
+
+        public void Resume()
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            _gameManager.SetPaused(false);
+            _view.Hide();
+        }
+
+        public void Hide()
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            _view.Hide();
+        }
+
+        public void Dispose()
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            _disposed = true;
+            _view.OnResumeClicked -= HandleResumeClicked;
+            _view.OnRestartClicked -= HandleRestartClicked;
+            _view.OnMainMenuClicked -= HandleMainMenuClicked;
+            _gameManager.OnRoundEnded -= HandleRoundLifecycleChanged;
+            _gameManager.OnRoundStarted -= HandleRoundLifecycleChanged;
+
+            if (_translationService != null)
+            {
+                _translationService.OnLanguageChanged -= HandleLanguageChanged;
+            }
+        }
+
+        private void ApplyTranslations()
+        {
+            if (_disposed || _translationService == null)
+            {
+                return;
+            }
+
+            _view.UpdateTexts(_translationService.GetText);
+        }
+
+        private void HandleLanguageChanged()
+        {
+            ApplyTranslations();
+        }
+
+        private void HandleRoundLifecycleChanged(int round)
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            _view.Hide();
+        }
+
+        private void HandleResumeClicked()
+        {
+            Resume();
+        }
+
+        private void HandleRestartClicked()
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            _view.Hide();
+            _gameManager.SetPaused(false);
+            _onRestartRequested();
+        }
+
+        private void HandleMainMenuClicked()
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            _view.Hide();
+            _gameManager.StopRound();
+            _onMainMenuRequested();
+        }
+    }
+}

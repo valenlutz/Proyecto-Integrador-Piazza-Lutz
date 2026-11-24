@@ -1,0 +1,784 @@
+{
+  "questions": [
+    {
+      "id": "q001",
+      "difficulty": 1,
+      "correctIndex": 1,
+      "es": {
+        "question": "¿Cuál es el nombre del niño protagonista que gana el último Billete Dorado?",
+        "options": ["Augustus Gloop", "Charlie Bucket", "Mike Teavee", "Willy Wonka"]
+      },
+      "en": {
+        "question": "What is the name of the young protagonist who wins the last Golden Ticket?",
+        "options": ["Augustus Gloop", "Charlie Bucket", "Mike Teavee", "Willy Wonka"]
+      }
+    },
+    {
+      "id": "q002",
+      "difficulty": 2,
+      "correctIndex": 0,
+      "es": {
+        "question": "¿De qué semilla tropical se elabora principalmente el chocolate?",
+        "options": ["Cacao", "Café", "Vainilla", "Canela"]
+      },
+      "en": {
+        "question": "From which tropical bean is chocolate primarily made?",
+        "options": ["Cacao", "Coffee", "Vanilla", "Cinnamon"]
+      }
+    },
+    {
+      "id": "q003",
+      "difficulty": 3,
+      "correctIndex": 2,
+      "es": {
+        "question": "¿Cuántos Billetes Dorados esconde Willy Wonka dentro de sus barras de chocolate?",
+        "options": ["Tres", "Cuatro", "Cinco", "Diez"]
+      },
+      "en": {
+        "question": "How many Golden Tickets does Willy Wonka hide inside his chocolate bars?",
+        "options": ["Three", "Four", "Five", "Ten"]
+      }
+    },
+    {
+      "id": "q004",
+      "difficulty": 4,
+      "correctIndex": 3,
+      "es": {
+        "question": "¿Cuál es el planeta más cercano al Sol en el Sistema Solar?",
+        "options": ["Venus", "Marte", "Tierra", "Mercurio"]
+      },
+      "en": {
+        "question": "Which planet is closest to the Sun in the Solar System?",
+        "options": ["Venus", "Mars", "Earth", "Mercury"]
+      }
+    },
+    {
+      "id": "q005",
+      "difficulty": 5,
+      "correctIndex": 1,
+      "es": {
+        "question": "¿Quiénes trabajan cantando dentro de la fábrica de Willy Wonka?",
+        "options": ["Duendes del Azúcar", "Oompa-Loompas", "Gnomos del Cacao", "Elfos de Caramelo"]
+      },
+      "en": {
+        "question": "Who are the singing workers inside Willy Wonka's factory?",
+        "options": ["Sugar Sprites", "Oompa-Loompas", "Cocoa Gnomes", "Candy Elves"]
+      }
+    },
+    {
+      "id": "q006",
+      "difficulty": 5,
+      "correctIndex": 0,
+      "es": {
+        "question": "¿Qué gas producen principalmente las plantas durante la fotosíntesis?",
+        "options": ["Oxígeno", "Nitrógeno", "Helio", "Argón"]
+      },
+      "en": {
+        "question": "Which gas do plants primarily release during photosynthesis?",
+        "options": ["Oxygen", "Nitrogen", "Helium", "Argon"]
+      }
+    },
+    {
+      "id": "q007",
+      "difficulty": 6,
+      "correctIndex": 2,
+      "es": {
+        "question": "¿Qué familiar acompaña a Charlie Bucket en su recorrido por la fábrica?",
+        "options": ["Su tío George", "Su hermana menor", "Su abuelo Joe", "Su primo Sam"]
+      },
+      "en": {
+        "question": "Which family member accompanies Charlie Bucket on his tour of the factory?",
+        "options": ["Uncle George", "His younger sister", "Grandpa Joe", "Cousin Sam"]
+      }
+    },
+    {
+      "id": "q008",
+      "difficulty": 7,
+      "correctIndex": 3,
+      "es": {
+        "question": "¿Cuál es el océano más grande del planeta Tierra?",
+        "options": ["Océano Atlántico", "Océano Índico", "Océano Ártico", "Océano Pacífico"]
+      },
+      "en": {
+        "question": "Which is the largest ocean on planet Earth?",
+        "options": ["Atlantic Ocean", "Indian Ocean", "Arctic Ocean", "Pacific Ocean"]
+      }
+    },
+    {
+      "id": "q009",
+      "difficulty": 8,
+      "correctIndex": 1,
+      "es": {
+        "question": "¿Qué caramelo de Willy Wonka promete no perder nunca su sabor ni tamaño?",
+        "options": ["Chicle de tres platos", "Gobstopper eterno", "Caramelo de menta solar", "Bastón de cristal"]
+      },
+      "en": {
+        "question": "Which Willy Wonka sweet promises never to lose its flavor or get smaller?",
+        "options": ["Three-course gum", "Everlasting Gobstopper", "Solar Mint Drop", "Crystal Cane"]
+      }
+    },
+    {
+      "id": "q010",
+      "difficulty": 9,
+      "correctIndex": 0,
+      "es": {
+        "question": "¿A cuántos grados Celsius hierve el agua pura al nivel del mar?",
+        "options": ["100 °C", "90 °C", "80 °C", "120 °C"]
+      },
+      "en": {
+        "question": "At how many degrees Celsius does pure water boil at sea level?",
+        "options": ["100 °C", "90 °C", "80 °C", "120 °C"]
+      }
+    },
+    {
+      "id": "q011",
+      "difficulty": 10,
+      "correctIndex": 2,
+      "es": {
+        "question": "¿Cuál de estos elementos químicos corresponde al símbolo Au?",
+        "options": ["Plata", "Cobre", "Oro", "Aluminio"]
+      },
+      "en": {
+        "question": "Which chemical element corresponds to the symbol Au?",
+        "options": ["Silver", "Copper", "Gold", "Aluminum"]
+      }
+    },
+    {
+      "id": "q012",
+      "difficulty": 10,
+      "correctIndex": 3,
+      "es": {
+        "question": "¿Qué tipo de chocolate contiene manteca de cacao pero no sólidos oscuros de cacao?",
+        "options": ["Chocolate amargo", "Chocolate con leche", "Chocolate semiamargo", "Chocolate blanco"]
+      },
+      "en": {
+        "question": "Which type of chocolate contains cocoa butter but no dark cocoa solids?",
+        "options": ["Dark chocolate", "Milk chocolate", "Bittersweet chocolate", "White chocolate"]
+      }
+    },
+    {
+      "id": "q013",
+      "difficulty": 11,
+      "correctIndex": 1,
+      "es": {
+        "question": "¿Quién escribió la novela clásica 'Charlie y la fábrica de chocolate'?",
+        "options": ["C. S. Lewis", "Roald Dahl", "Lewis Carroll", "J. M. Barrie"]
+      },
+      "en": {
+        "question": "Who wrote the classic novel 'Charlie and the Chocolate Factory'?",
+        "options": ["C. S. Lewis", "Roald Dahl", "Lewis Carroll", "J. M. Barrie"]
+      }
+    },
+    {
+      "id": "q014",
+      "difficulty": 12,
+      "correctIndex": 0,
+      "es": {
+        "question": "¿Qué niña se hincha como un arándano gigante al mascar el chicle experimental de Wonka?",
+        "options": ["Violet Beauregarde", "Veruca Salt", "Matilda Wormwood", "Sophie Bucket"]
+      },
+      "en": {
+        "question": "Which girl swells up like a giant blueberry after chewing Wonka's experimental gum?",
+        "options": ["Violet Beauregarde", "Veruca Salt", "Matilda Wormwood", "Sophie Bucket"]
+      }
+    },
+    {
+      "id": "q015",
+      "difficulty": 13,
+      "correctIndex": 2,
+      "es": {
+        "question": "¿Cuál es la capital de Japón?",
+        "options": ["Kioto", "Osaka", "Tokio", "Nagoya"]
+      },
+      "en": {
+        "question": "What is the capital city of Japan?",
+        "options": ["Kyoto", "Osaka", "Tokyo", "Nagoya"]
+      }
+    },
+    {
+      "id": "q016",
+      "difficulty": 14,
+      "correctIndex": 3,
+      "es": {
+        "question": "¿Qué niño glotón cae al río de chocolate caliente de la fábrica?",
+        "options": ["Mike Teavee", "Charlie Bucket", "Billy Warp", "Augustus Gloop"]
+      },
+      "en": {
+        "question": "Which greedy boy falls into the factory's warm chocolate river?",
+        "options": ["Mike Teavee", "Charlie Bucket", "Billy Warp", "Augustus Gloop"]
+      }
+    },
+    {
+      "id": "q017",
+      "difficulty": 15,
+      "correctIndex": 1,
+      "es": {
+        "question": "¿Qué órgano del cuerpo humano bombea la sangre a través del sistema circulatorio?",
+        "options": ["Hígado", "Corazón", "Riñón", "Páncreas"]
+      },
+      "en": {
+        "question": "Which organ in the human body pumps blood through the circulatory system?",
+        "options": ["Liver", "Heart", "Kidney", "Pancreas"]
+      }
+    },
+    {
+      "id": "q018",
+      "difficulty": 15,
+      "correctIndex": 0,
+      "es": {
+        "question": "¿Qué sabor corresponde al postre final del chicle de tres platos de Willy Wonka?",
+        "options": ["Tarta de arándanos y helado", "Pastel de limón", "Tarta de manzana", "Flan de vainilla"]
+      },
+      "en": {
+        "question": "What is the dessert course of Willy Wonka's three-course dinner chewing gum?",
+        "options": ["Blueberry pie and ice cream", "Lemon meringue pie", "Apple crumble", "Vanilla custard"]
+      }
+    },
+    {
+      "id": "q019",
+      "difficulty": 16,
+      "correctIndex": 2,
+      "es": {
+        "question": "¿Qué país europeo es mundialmente famoso por inventar el chocolate con leche en el siglo XIX?",
+        "options": ["Italia", "España", "Suiza", "Portugal"]
+      },
+      "en": {
+        "question": "Which European country is world-famous for inventing milk chocolate in the 19th century?",
+        "options": ["Italy", "Spain", "Switzerland", "Portugal"]
+      }
+    },
+    {
+      "id": "q020",
+      "difficulty": 17,
+      "correctIndex": 3,
+      "es": {
+        "question": "¿Cuántos huesos tiene aproximadamente un ser humano adulto?",
+        "options": ["156", "184", "240", "206"]
+      },
+      "en": {
+        "question": "Approximately how many bones are in an adult human body?",
+        "options": ["156", "184", "240", "206"]
+      }
+    },
+    {
+      "id": "q021",
+      "difficulty": 18,
+      "correctIndex": 1,
+      "es": {
+        "question": "¿Qué animales clasifican nueces en la sala donde cae Veruca Salt en la novela original?",
+        "options": ["Gansos", "Ardillas", "Castores", "Cuervos"]
+      },
+      "en": {
+        "question": "Which animals sort nuts in the room where Veruca Salt gets into trouble in the original novel?",
+        "options": ["Geese", "Squirrels", "Beavers", "Crows"]
+      }
+    },
+    {
+      "id": "q022",
+      "difficulty": 19,
+      "correctIndex": 0,
+      "es": {
+        "question": "¿Qué planeta del Sistema Solar es conocido por su Gran Mancha Roja?",
+        "options": ["Júpiter", "Saturno", "Neptuno", "Urano"]
+      },
+      "en": {
+        "question": "Which Solar System planet is famous for its Great Red Spot?",
+        "options": ["Jupiter", "Saturn", "Neptune", "Uranus"]
+      }
+    },
+    {
+      "id": "q023",
+      "difficulty": 20,
+      "correctIndex": 2,
+      "es": {
+        "question": "¿Qué ciencia estudia la composición, estructura y propiedades de la materia?",
+        "options": ["Geología", "Botánica", "Química", "Astronomía"]
+      },
+      "en": {
+        "question": "Which branch of science studies the composition, structure, and properties of matter?",
+        "options": ["Geology", "Botany", "Chemistry", "Astronomy"]
+      }
+    },
+    {
+      "id": "q024",
+      "difficulty": 20,
+      "correctIndex": 3,
+      "es": {
+        "question": "¿Qué gas disuelto hace burbujear a las bebidas gaseosas como la Bebida Gaseosa Elevadora?",
+        "options": ["Oxígeno", "Hidrógeno", "Metano", "Dióxido de carbono"]
+      },
+      "en": {
+        "question": "Which dissolved gas creates the bubbles in carbonated drinks like Fizzy Lifting Drinks?",
+        "options": ["Oxygen", "Hydrogen", "Methane", "Carbon dioxide"]
+      }
+    },
+    {
+      "id": "q025",
+      "difficulty": 21,
+      "correctIndex": 1,
+      "es": {
+        "question": "¿Cómo se llama la tierra ficticia de origen de los Oompa-Loompas?",
+        "options": ["Cacaolandia", "Loompalandia", "Wonkalandia", "Azucaralia"]
+      },
+      "en": {
+        "question": "What is the fictional homeland of the Oompa-Loompas called?",
+        "options": ["Cocoaland", "Loompaland", "Wonkaland", "Sugarland"]
+      }
+    },
+    {
+      "id": "q026",
+      "difficulty": 22,
+      "correctIndex": 0,
+      "es": {
+        "question": "¿En qué año se publicó por primera vez 'Charlie y la fábrica de chocolate'?",
+        "options": ["1964", "1952", "1971", "1980"]
+      },
+      "en": {
+        "question": "In what year was 'Charlie and the Chocolate Factory' first published?",
+        "options": ["1964", "1952", "1971", "1980"]
+      }
+    },
+    {
+      "id": "q027",
+      "difficulty": 23,
+      "correctIndex": 2,
+      "es": {
+        "question": "¿Qué civilización mesoamericana utilizaba semillas de cacao como moneda de intercambio?",
+        "options": ["Incas", "Fenicios", "Aztecas", "Sumerios"]
+      },
+      "en": {
+        "question": "Which Mesoamerican civilization famously used cacao beans as currency?",
+        "options": ["Incas", "Phoenicians", "Aztecs", "Sumerians"]
+      }
+    },
+    {
+      "id": "q028",
+      "difficulty": 24,
+      "correctIndex": 3,
+      "es": {
+        "question": "¿Cuál es la velocidad aproximada de la luz en el vacío?",
+        "options": ["30.000 km/s", "150.000 km/s", "1.000.000 km/s", "300.000 km/s"]
+      },
+      "en": {
+        "question": "What is the approximate speed of light in a vacuum?",
+        "options": ["30,000 km/s", "150,000 km/s", "1,000,000 km/s", "300,000 km/s"]
+      }
+    },
+    {
+      "id": "q029",
+      "difficulty": 25,
+      "correctIndex": 1,
+      "es": {
+        "question": "¿Cómo se llama el proceso térmico que da brillo y textura crujiente al chocolate?",
+        "options": ["Fermentación", "Templado", "Liofilización", "Destilación"]
+      },
+      "en": {
+        "question": "What is the controlled heating and cooling process that gives chocolate a glossy snap?",
+        "options": ["Fermentation", "Tempering", "Freeze-drying", "Distillation"]
+      }
+    },
+    {
+      "id": "q030",
+      "difficulty": 25,
+      "correctIndex": 0,
+      "es": {
+        "question": "¿Quién fue el competidor chocolatero rival mencionado en la historia de Willy Wonka?",
+        "options": ["Arthur Slugworth", "Victor Frankenstein", "Phileas Fogg", "Ebenezer Scrooge"]
+      },
+      "en": {
+        "question": "Who is the rival chocolatier mentioned in Willy Wonka's story?",
+        "options": ["Arthur Slugworth", "Victor Frankenstein", "Phileas Fogg", "Ebenezer Scrooge"]
+      }
+    },
+    {
+      "id": "q031",
+      "difficulty": 26,
+      "correctIndex": 2,
+      "es": {
+        "question": "¿Qué compuesto químico estimulante del cacao es pariente cercano de la cafeína?",
+        "options": ["Sacarosa", "Lactosa", "Teobromina", "Celulosa"]
+      },
+      "en": {
+        "question": "Which stimulant alkaloid in cacao is closely related to caffeine?",
+        "options": ["Sucrose", "Lactose", "Theobromine", "Cellulose"]
+      }
+    },
+    {
+      "id": "q032",
+      "difficulty": 27,
+      "correctIndex": 3,
+      "es": {
+        "question": "¿Qué científico formuló las tres leyes clásicas del movimiento?",
+        "options": ["Galileo Galilei", "Nikola Tesla", "Niels Bohr", "Isaac Newton"]
+      },
+      "en": {
+        "question": "Which scientist formulated the three classical laws of motion?",
+        "options": ["Galileo Galilei", "Nikola Tesla", "Niels Bohr", "Isaac Newton"]
+      }
+    },
+    {
+      "id": "q033",
+      "difficulty": 28,
+      "correctIndex": 1,
+      "es": {
+        "question": "¿Qué tipo de vehículo fantástico atraviesa el techo de la fábrica al final de la novela?",
+        "options": ["Un dirigible de caramelo", "Un gran ascensor de cristal", "Un tren subterráneo", "Un globo de azúcar"]
+      },
+      "en": {
+        "question": "What fantastical vehicle crashes through the factory roof at the end of the novel?",
+        "options": ["A caramel airship", "A Great Glass Elevator", "An underground train", "A spun-sugar balloon"]
+      }
+    },
+    {
+      "id": "q034",
+      "difficulty": 29,
+      "correctIndex": 0,
+      "es": {
+        "question": "¿Qué país lidera actualmente la producción mundial de granos de cacao?",
+        "options": ["Costa de Marfil", "Suiza", "Bélgica", "Argentina"]
+      },
+      "en": {
+        "question": "Which country currently leads the world in cacao bean production?",
+        "options": ["Ivory Coast", "Switzerland", "Belgium", "Argentina"]
+      }
+    },
+    {
+      "id": "q035",
+      "difficulty": 30,
+      "correctIndex": 2,
+      "es": {
+        "question": "¿Qué parte de la célula eucariota genera la mayor parte del ATP energético?",
+        "options": ["Ribosoma", "Lisosoma", "Mitocondria", "Aparato de Golgi"]
+      },
+      "en": {
+        "question": "Which eukaryotic organelle generates most of the cell's ATP energy?",
+        "options": ["Ribosome", "Lysosome", "Mitochondrion", "Golgi apparatus"]
+      }
+    },
+    {
+      "id": "q036",
+      "difficulty": 30,
+      "correctIndex": 3,
+      "es": {
+        "question": "¿Cuál es la fórmula química del azúcar común de mesa (sacarosa)?",
+        "options": ["C6H12O6", "NaCl", "H2SO4", "C12H22O11"]
+      },
+      "en": {
+        "question": "What is the chemical formula of common table sugar (sucrose)?",
+        "options": ["C6H12O6", "NaCl", "H2SO4", "C12H22O11"]
+      }
+    },
+    {
+      "id": "q037",
+      "difficulty": 31,
+      "correctIndex": 1,
+      "es": {
+        "question": "¿Qué inventor suizo ideó la máquina de conchado en 1879 para lograr chocolate ultrasuave?",
+        "options": ["Henri Nestlé", "Rodolphe Lindt", "Jean Tobler", "Milton Hershey"]
+      },
+      "en": {
+        "question": "Which Swiss inventor created the conching machine in 1879 to produce ultra-smooth chocolate?",
+        "options": ["Henri Nestlé", "Rodolphe Lindt", "Jean Tobler", "Milton Hershey"]
+      }
+    },
+    {
+      "id": "q038",
+      "difficulty": 32,
+      "correctIndex": 0,
+      "es": {
+        "question": "¿Cuál es el nombre científico del árbol del cacao?",
+        "options": ["Theobroma cacao", "Coffea arabica", "Vanilla planifolia", "Saccharum officinarum"]
+      },
+      "en": {
+        "question": "What is the scientific species name of the cacao tree?",
+        "options": ["Theobroma cacao", "Coffea arabica", "Vanilla planifolia", "Saccharum officinarum"]
+      }
+    },
+    {
+      "id": "q039",
+      "difficulty": 33,
+      "correctIndex": 2,
+      "es": {
+        "question": "¿Qué actor interpretó a Willy Wonka en la adaptación cinematográfica de 1971?",
+        "options": ["Johnny Depp", "Timothée Chalamet", "Gene Wilder", "Peter Sellers"]
+      },
+      "en": {
+        "question": "Which actor portrayed Willy Wonka in the 1971 film adaptation?",
+        "options": ["Johnny Depp", "Timothée Chalamet", "Gene Wilder", "Peter Sellers"]
+      }
+    },
+    {
+      "id": "q040",
+      "difficulty": 34,
+      "correctIndex": 3,
+      "es": {
+        "question": "¿En qué unidad del Sistema Internacional se mide la resistencia eléctrica?",
+        "options": ["Voltio", "Amperio", "Vatio", "Ohmio"]
+      },
+      "en": {
+        "question": "In which SI unit is electrical resistance measured?",
+        "options": ["Volt", "Ampere", "Watt", "Ohm"]
+      }
+    },
+    {
+      "id": "q041",
+      "difficulty": 35,
+      "correctIndex": 1,
+      "es": {
+        "question": "¿Qué reacción química no enzimática genera el aroma tostado al caramelizar azúcares con proteínas?",
+        "options": ["Saponificación", "Reacción de Maillard", "Electrólisis", "Sublimación"]
+      },
+      "en": {
+        "question": "Which non-enzymatic chemical reaction creates toasted aromas between amino acids and reducing sugars?",
+        "options": ["Saponification", "Maillard reaction", "Electrolysis", "Sublimation"]
+      }
+    },
+    {
+      "id": "q042",
+      "difficulty": 35,
+      "correctIndex": 0,
+      "es": {
+        "question": "¿Cuál es el título de la secuela oficial escrita por Roald Dahl en 1972?",
+        "options": ["Charlie y el gran ascensor de cristal", "Charlie y el río dorado", "Willy Wonka en Loompalandia", "El regreso de Charlie Bucket"]
+      },
+      "en": {
+        "question": "What is the title of the official 1972 sequel written by Roald Dahl?",
+        "options": ["Charlie and the Great Glass Elevator", "Charlie and the Golden River", "Willy Wonka in Loompaland", "The Return of Charlie Bucket"]
+      }
+    },
+    {
+      "id": "q043",
+      "difficulty": 36,
+      "correctIndex": 2,
+      "es": {
+        "question": "¿Qué algoritmo clásico encuentra el camino más corto en un grafo con pesos no negativos?",
+        "options": ["Quicksort", "Búsqueda binaria", "Algoritmo de Dijkstra", "Criba de Eratóstenes"]
+      },
+      "en": {
+        "question": "Which classic algorithm finds the shortest path in a graph with non-negative edge weights?",
+        "options": ["Quicksort", "Binary search", "Dijkstra's algorithm", "Sieve of Eratosthenes"]
+      }
+    },
+    {
+      "id": "q044",
+      "difficulty": 37,
+      "correctIndex": 3,
+      "es": {
+        "question": "¿Qué químico neerlandés patentó en 1828 la prensa hidráulica para separar la manteca de cacao?",
+        "options": ["Antonie van Leeuwenhoek", "Christiaan Huygens", "Daniel Peter", "Coenraad Johannes van Houten"]
+      },
+      "en": {
+        "question": "Which Dutch chemist patented the hydraulic cocoa press in 1828 to separate cocoa butter?",
+        "options": ["Antonie van Leeuwenhoek", "Christiaan Huygens", "Daniel Peter", "Coenraad Johannes van Houten"]
+      }
+    },
+    {
+      "id": "q045",
+      "difficulty": 38,
+      "correctIndex": 1,
+      "es": {
+        "question": "¿Cuál es el único número primo que además es par?",
+        "options": ["0", "2", "4", "6"]
+      },
+      "en": {
+        "question": "What is the only prime number that is also even?",
+        "options": ["0", "2", "4", "6"]
+      }
+    },
+    {
+      "id": "q046",
+      "difficulty": 39,
+      "correctIndex": 0,
+      "es": {
+        "question": "¿A qué temperatura aproximada comienza a fundirse la forma cristalina V de la manteca de cacao?",
+        "options": ["33,8 °C", "18,0 °C", "52,5 °C", "70,0 °C"]
+      },
+      "en": {
+        "question": "At approximately what temperature does crystal Form V of cocoa butter begin to melt?",
+        "options": ["33.8 °C", "18.0 °C", "52.5 °C", "70.0 °C"]
+      }
+    },
+    {
+      "id": "q047",
+      "difficulty": 40,
+      "correctIndex": 2,
+      "es": {
+        "question": "¿En qué capa atmosférica se encuentra la mayor concentración de la capa de ozono?",
+        "options": ["Troposfera", "Termosfera", "Estratosfera", "Exosfera"]
+      },
+      "en": {
+        "question": "In which atmospheric layer is the ozone layer primarily concentrated?",
+        "options": ["Troposphere", "Thermosphere", "Stratosphere", "Exosphere"]
+      }
+    },
+    {
+      "id": "q048",
+      "difficulty": 40,
+      "correctIndex": 3,
+      "es": {
+        "question": "¿Qué palabra griega origina el nombre 'Theobroma' del cacao y cuál es su significado?",
+        "options": ["Semilla del sol", "Fruto amargo", "Néctar oscuro", "Alimento de los dioses"]
+      },
+      "en": {
+        "question": "What does the Greek-derived genus name 'Theobroma' for cacao literally mean?",
+        "options": ["Seed of the sun", "Bitter fruit", "Dark nectar", "Food of the gods"]
+      }
+    },
+    {
+      "id": "q049",
+      "difficulty": 41,
+      "correctIndex": 1,
+      "es": {
+        "question": "¿Qué ilustre artista británico creó las ilustraciones clásicas más famosas de los libros de Roald Dahl?",
+        "options": ["John Tenniel", "Quentin Blake", "Arthur Rackham", "Beatrix Potter"]
+      },
+      "en": {
+        "question": "Which celebrated British illustrator created the iconic artwork for Roald Dahl's books?",
+        "options": ["John Tenniel", "Quentin Blake", "Arthur Rackham", "Beatrix Potter"]
+      }
+    },
+    {
+      "id": "q050",
+      "difficulty": 42,
+      "correctIndex": 0,
+      "es": {
+        "question": "¿Cuál de las seis formas polimórficas cristalinas de la manteca de cacao es la deseada en el templado?",
+        "options": ["Forma V (beta)", "Forma I (gamma)", "Forma II (alfa)", "Forma III"]
+      },
+      "en": {
+        "question": "Which of the six crystal polymorphs of cocoa butter is targeted during chocolate tempering?",
+        "options": ["Form V (beta)", "Form I (gamma)", "Form II (alpha)", "Form III"]
+      }
+    },
+    {
+      "id": "q051",
+      "difficulty": 43,
+      "correctIndex": 2,
+      "es": {
+        "question": "¿Qué complejidad temporal promedio tiene el ordenamiento Merge Sort sobre n elementos?",
+        "options": ["O(n)", "O(n²)", "O(n log n)", "O(log n)"]
+      },
+      "en": {
+        "question": "What is the average time complexity of Merge Sort on n elements?",
+        "options": ["O(n)", "O(n²)", "O(n log n)", "O(log n)"]
+      }
+    },
+    {
+      "id": "q052",
+      "difficulty": 44,
+      "correctIndex": 3,
+      "es": {
+        "question": "¿Qué variedad genética de cacao es considerada la más rara y aromática de las tres principales?",
+        "options": ["Forastero", "Trinitario", "Nacional", "Criollo"]
+      },
+      "en": {
+        "question": "Which of the three main cacao cultivar groups is renowned as the rarest and most aromatic?",
+        "options": ["Forastero", "Trinitario", "Nacional", "Criollo"]
+      }
+    },
+    {
+      "id": "q053",
+      "difficulty": 45,
+      "correctIndex": 1,
+      "es": {
+        "question": "¿Qué fenómeno físico explica que el azúcar fundido se enfríe formando caramelo vítreo sin cristalizar?",
+        "options": ["Sublimación inversa", "Transición vítrea amorfa", "Fusión nuclear", "Efecto Doppler"]
+      },
+      "en": {
+        "question": "Which physical phenomenon allows melted sugar to cool into clear hard candy without crystallizing?",
+        "options": ["Reverse sublimation", "Amorphous glass transition", "Nuclear fusion", "Doppler effect"]
+      }
+    },
+    {
+      "id": "q054",
+      "difficulty": 45,
+      "correctIndex": 0,
+      "es": {
+        "question": "¿Qué principio SOLID indica que los módulos de alto nivel no deben depender de los de bajo nivel sino de abstracciones?",
+        "options": ["Inversión de Dependencias (DIP)", "Responsabilidad Única (SRP)", "Sustitución de Liskov (LSP)", "Segregación de Interfaces (ISP)"]
+      },
+      "en": {
+        "question": "Which SOLID principle states that high-level modules should depend on abstractions rather than low-level modules?",
+        "options": ["Dependency Inversion Principle (DIP)", "Single Responsibility Principle (SRP)", "Liskov Substitution Principle (LSP)", "Interface Segregation Principle (ISP)"]
+      }
+    },
+    {
+      "id": "q055",
+      "difficulty": 46,
+      "correctIndex": 2,
+      "es": {
+        "question": "¿Cuál es la constante física de Planck aproximada en julios por segundo (J·s)?",
+        "options": ["9,81 × 10⁰", "6,022 × 10²³", "6,626 × 10⁻³⁴", "1,602 × 10⁻¹⁹"]
+      },
+      "en": {
+        "question": "What is the approximate value of Planck's constant in joule-seconds (J·s)?",
+        "options": ["9.81 × 10⁰", "6.022 × 10²³", "6.626 × 10⁻³⁴", "1.602 × 10⁻¹⁹"]
+      }
+    },
+    {
+      "id": "q056",
+      "difficulty": 47,
+      "correctIndex": 3,
+      "es": {
+        "question": "¿Qué proceso alcalino (inventado por Van Houten) oscurece el cacao en polvo y reduce su acidez?",
+        "options": ["Pasteurización", "Caramelización", "Hidrogenación", "Proceso holandés (alcalinización)"]
+      },
+      "en": {
+        "question": "Which alkaline treatment (developed by Van Houten) darkens cocoa powder and reduces its acidity?",
+        "options": ["Pasteurization", "Caramelization", "Hydrogenation", "Dutch processing (alkalization)"]
+      }
+    },
+    {
+      "id": "q057",
+      "difficulty": 48,
+      "correctIndex": 1,
+      "es": {
+        "question": "¿Qué teorema establece que en cualquier sistema formal consistente y suficientemente expresivo existen verdades indemostrables?",
+        "options": ["Teorema de Pitágoras", "Primer teorema de incompletitud de Gödel", "Teorema del límite central", "Teorema de Bayes"]
+      },
+      "en": {
+        "question": "Which theorem proves that any consistent formal system expressive enough for arithmetic contains unprovable truths?",
+        "options": ["Pythagorean theorem", "Gödel's first incompleteness theorem", "Central limit theorem", "Bayes' theorem"]
+      }
+    },
+    {
+      "id": "q058",
+      "difficulty": 49,
+      "correctIndex": 0,
+      "es": {
+        "question": "¿Qué defecto visual del chocolate se produce cuando la manteca de cacao migra y recristaliza en la superficie?",
+        "options": ["Fat bloom (eflorescencia grasa)", "Fermentación láctica", "Desnaturalización proteica", "Gelatinización"]
+      },
+      "en": {
+        "question": "What visual chocolate defect occurs when cocoa butter migrates and recrystallizes on the surface?",
+        "options": ["Fat bloom", "Lactic fermentation", "Protein denaturation", "Gelatinization"]
+      }
+    },
+    {
+      "id": "q059",
+      "difficulty": 50,
+      "correctIndex": 2,
+      "es": {
+        "question": "¿Qué número irracional satisface la identidad de Euler e^(iπ) + 1 = 0 junto con π, i, 1 y 0?",
+        "options": ["La razón áurea φ", "La raíz cuadrada de 2", "El número de Euler e", "La constante de Euler-Mascheroni γ"]
+      },
+      "en": {
+        "question": "Which irrational constant appears in Euler's identity e^(iπ) + 1 = 0 alongside π, i, 1, and 0?",
+        "options": ["The golden ratio φ", "The square root of 2", "Euler's number e", "The Euler–Mascheroni constant γ"]
+      }
+    },
+    {
+      "id": "q060",
+      "difficulty": 50,
+      "correctIndex": 3,
+      "es": {
+        "question": "¿En qué nombre náhuatl antiguo tiene su origen etimológico más aceptado la palabra 'chocolate'?",
+        "options": ["Quetzalcóatl", "Tenochtitlán", "Teocalli", "Xocolātl"]
+      },
+      "en": {
+        "question": "From which classical Nahuatl word does the English and Spanish word 'chocolate' most widely derive?",
+        "options": ["Quetzalcoatl", "Tenochtitlan", "Teocalli", "Xocolātl"]
+      }
+    }
+  ]
+}

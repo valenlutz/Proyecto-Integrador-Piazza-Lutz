@@ -12,5 +12,13 @@ namespace IncrementalExplosions.Model
         public const int BaseExplosionDamage = 20;
         public const float WaveSpawnInterval = 0.2f;
         public const float EnemySpeedJitter = 0.07f;
+        public const float BaseCritChance = 0.05f;
+        public const float CritChancePerLuckLevel = 0.04f;
+        public const float MaxCritChance = 0.60f;
+        public const int RadiusPerLevel = 1;
+        public const float TimePerLevel = 3f;
+        public const float SpeedCooldownMultiplier = 0.88f;
+        public const float MinExplosionCooldown = 0.30f;
+        public const int DamagePerLevel = 12;
     }
 }

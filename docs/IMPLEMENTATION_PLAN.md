@@ -14,7 +14,9 @@
 3. **MVP Estricto + SOLID:**
    - `Views` (`MonoBehaviour`) implementan interfaces `IMenuView`, `IGameView`, `ITriviaView`, `IStoreView`, `ITaxView`, `IGameOverView` más `InputView` y `GameLoopExecute`. No contienen reglas de negocio ni cálculos económicos.
    - `Presenters` en C# puro (sin heredar de `MonoBehaviour`).
-   - `Model` y `Services` en C# puro (solo `UnityEngine.Vector2Int` y `UnityEngine.JsonUtility` / `UnityWebRequest` donde corresponda en la capa Unity/WebGL; el núcleo del modelo debe poder testearse en Unity Test Framework EditMode sin escena activa).
+   - `Model` en C# puro (solo `UnityEngine.Vector2Int` y `UnityEngine.JsonUtility`; el núcleo del modelo debe poder testearse en Unity Test Framework EditMode sin escena activa).
+   - `Services` en C# puro apoyados en `IHttpClient` / `UnityHttpClient` (`UnityWebRequest` no bloqueante) e `ITranslationCache` / `PlayerPrefsTranslationCache` (WebGL-safe).
+   - `GameConfig` (`ScriptableObject` en `Resources/Config/GameConfig.asset`): almacena URL del proxy Gemini (`""` por defecto), timeouts (`5s`/`3s`), tema de trivia, URL base de MyMemory y `SimulateOffline` (cero API keys en el cliente).
 4. **Grilla (`Board`) de 20×20 con celdas (`Cell`):**
    - `Board` almacena una matriz `Cell[,]` de tamaño `20 × 20` (`BoardWidth = 20`, `BoardHeight = 20`).
    - Cada `Cell` administra una `List<Entity>` que se mantiene ordenada automáticamente de forma ascendente por `Precedence` (`1 = Explosion`, `2 = Enemy / Player`, `3 = Coin`). Cuando una celda no tiene entidades activas, simplemente tiene `Entities.Count == 0` (`IsEmpty == true`, **sin clase `Air`**).
@@ -37,14 +39,14 @@
 8. **10 Enemigos (1 nuevo cada 5 rondas: R1, R6, R11, R16, R21, R26, R31, R36, R41, R46):**
    - `Basic`, `Evasive`, `Greedy`, `Tank`, `Ghost`, `Fast`, `Mimic`, `Immolator`, `ToothDecay` (reemplaza a `Slime`), `Teleporter` (reemplaza el placeholder `PlayerEntity`).
 9. **Economía y Monedas:**
-   - Ronda base `20s` (`GameBalanceConfig.BaseRoundDuration = 20f`; `+3s` por nivel de `Time`). **Alcance Etapa 2 (`spawnEnemies == false`):** al llegar a `0`, reinicia automáticamente la Ronda 1; **Alcance Etapa 3 (`spawnEnemies == true`, antes de Etapas 4–5):** suma `Player.Balance += Player.RoundEarnings`, dispara `OnRoundEnded` y avanza automáticamente a `CurrentRound + 1` (volviendo a `1` tras completar la Ronda 50).
-   - Monedas normales: `Bronze` (`$5`), `Silver` (`$15`), `Gold` (`$50`) según tier del enemigo y `Luck`; `GoldenTicket` (`$100`) con **1% fijo** de probabilidad por enemigo eliminado.
+   - Ronda base `20s` (`GameBalanceConfig.BaseRoundDuration = 20f`; `+3s` por nivel de `Time`). **Alcance Etapa 2 (`spawnEnemies == false`):** al llegar a `0`, reinicia automáticamente la Ronda 1; **Alcance Etapa 3 (`spawnEnemies == true`, antes de Etapas 4–5):** suma `Player.Balance += Player.RoundEarnings`, dispara `OnRoundEnded` y avanza automáticamente a `CurrentRound + 1` (volviendo a `1` tras completar la Ronda 50). En **Etapa 5+**, al terminar la ronda con `DeferEarningsSettlement = true`, la Trivia define el delta final (`+25 ₩` / `-30 ₩` deuda si `G == 0`, o `2G` / `G/2` / `G` si `G > 0`).
+   - Moneda del juego (`WonkaUiFactory.CurrencySymbol = "₩"`): `Bronze` (`5 ₩`), `Silver` (`15 ₩`), `Gold` (`50 ₩`) según tier del enemigo y `Luck`; `GoldenTicket` (`100 ₩`) con **1% fijo** de probabilidad por enemigo eliminado.
    - Costo exponencial de mejoras: `Mathf.RoundToInt(baseCost * Mathf.Pow(1.5f, level))`, bases `[Radius: 25, Time: 30, Speed: 40, Damage: 35, Luck: 30]`.
    - Impuestos cada 5 rondas (R5, R10, ..., R50): `Mathf.RoundToInt(100f * Mathf.Pow(1.6f, taxBlockIndex - 1))`.
    - Victoria al pagar el impuesto de la **Ronda 50**; Bancarrota (Game Over) si en cualquier cobro `Player.Balance < TaxManager.CurrentTax`.
 10. **Servicios Externos con Fallback:**
-    - `ITriviaService`: `GeminiTriviaService` (llama a un proxy configurable Cloudflare Worker / Vercel, **sin API Key en el build WebGL**, timeout `5s`, dificultad `1..50`, idioma activo) + fallback automático a `LocalJsonTriviaService` (JSON local en `Resources/Data/trivia_bank.json` con ≥50 preguntas cubriendo 1–50 en ES y EN). El jugador decide **Participar** o **Abstenerse** *antes* de ver la pregunta.
-    - `ITranslationService`: `ApiTranslationService` (MyMemory gratuita sin key, timeout `3s`, caché en memoria + `PlayerPrefs`) + fallback automático a `LocalTranslationService` (`Resources/Data/i18n_fallback.json` con claves ES/EN).
+    - `ITriviaService`: `FallbackTriviaService` intenta primero `GeminiTriviaService` (`POST` JSON al endpoint proxy serverless de `proxy-example/` con mapa `LANGUAGE_NAMES` explícito e instrucción estricta para pregunta y 4 opciones, timeout `5s`, tema `"Charlie and the Chocolate Factory and general knowledge"`, cero API keys en cliente) y ante offline/error/timeout/JSON inválido recurre transparentemente a `LocalJsonTriviaService` (`Resources/Data/trivia_bank.json` con `60` preguntas cubriendo `1–50` en ES y EN). Cuando el idioma activo no es `"es"` ni `"en"`, `LocalJsonTriviaService` (y/o `FallbackTriviaService` sin doble traducción) traducen pregunta y las 4 opciones desde `"en"` vía `ITranslationService.TranslateTextsAsync`. El jugador decide **Participar** o **Abstenerse** *antes* de ver la pregunta.
+    - `ITranslationService`: `SupportedLanguages` define **10 idiomas** (`es`, `en`, `de`, `fr`, `it`, `pt`, `ru`, `zh-CN`, `ja`, `ko`) y expone `TranslateTextsAsync(...)` para textos dinámicos. `FallbackTranslationService` intenta `ApiTranslationService` (MyMemory `GET` en lotes `<= 420` chars con fallback individual por ítem si MyMemory colapsa `\n`, validación `{0}`/`{1}`/`{2}`, caché en memoria + `_dynamicTextCache` + `ITranslationCache`/`PlayerPrefsTranslationCache`) y ante fallo/offline/claves faltantes respalda limpiamente con `LocalTranslationService` (`Resources/Data/i18n_fallback.json` con `73` claves ES/EN incluyendo `pause.*`, idioma inicial `"es"`).
 11. **Persistencia (`ISaveStorage` / `LocalStorage` vía `PlayerPrefs`):**
     - Guardado automático al **inicio de cada ronda** (post-tienda/impuestos).
     - Guarda `CurrentRound`, `Balance`, `NextTaxAmount`, `UpgradeLevels` (5 enteros) y `LanguageCode`.
@@ -55,13 +57,18 @@
 ## 2. Estructura de Carpetas y Namespaces (`ProyectoIntegrador/Assets/`)
 
 ```text
+proxy-example/                        # Ejemplos serverless sin secretos embebidos (fuera de Assets/)
+├── cloudflare-worker.js              # Worker CORS con env.GEMINI_API_KEY
+├── vercel-api-trivia.js              # Función Vercel con process.env.GEMINI_API_KEY
+└── README.md                         # Guía rápida de deploy
+
 Assets/
 ├── Resources/
 │   ├── Data/
-│   │   ├── trivia_bank.json          # Banco local 50+ preguntas (ES/EN, dificultad 1..50)
-│   │   └── i18n_fallback.json        # Diccionario local ES/EN de toda la UI
+│   │   ├── trivia_bank.json          # Banco local 60 preguntas (ES/EN, dificultad 1..50)
+│   │   └── i18n_fallback.json        # Diccionario local ES/EN de 73 claves UI (incluye pause.*)
 │   └── Config/
-│       └── GameConfig.asset          # URL del proxy Gemini y parámetros de balance (sin API keys)
+│       └── GameConfig.asset          # URL del proxy Gemini, timeouts (5s/3s), SimulateOffline (sin API keys)
 ├── Scenes/
 │   └── SampleScene.unity             # Escena principal (GameBootstrapper + UnityGameView; objetivo final MainScene.unity)
 ├── Sprites/                          # Carpeta para PNGs personalizados de entidades (fallback procedural si está vacía)
@@ -70,7 +77,7 @@ Assets/
     ├── Model/
     │   ├── Config/
     │   │   ├── GameBalanceConfig.cs
-    │   │   └── UpgradeType.cs
+    │   │   └── GameConfig.cs                  # ScriptableObject de endpoints/timeouts/modo offline
     │   ├── Grid/
     │   │   ├── Board.cs
     │   │   ├── Cell.cs
@@ -94,6 +101,7 @@ Assets/
     │   │               GhostEnemy.cs, FastEnemy.cs, MimicEnemy.cs, ImmolatorEnemy.cs,
     │   │               ToothDecayEnemy.cs, TeleporterEnemy.cs)
     │   ├── Economy/
+    │   │   ├── UpgradeType.cs
     │   │   ├── StoreManager.cs
     │   │   ├── TaxManager.cs
     │   │   └── TriviaRewardCalculator.cs
@@ -103,44 +111,63 @@ Assets/
     │   │   └── LocalStorage.cs
     │   └── GameManager.cs
     ├── Services/
+    │   ├── JsonFallbackUtility.cs            # Parser/serializador JSON puro para EditMode headless
+    │   ├── Http/
+    │   │   ├── HttpResponse.cs
+    │   │   ├── IHttpClient.cs
+    │   │   ├── UnityHttpClient.cs            # UnityWebRequest asíncrono no bloqueante (WebGL-safe)
+    │   │   ├── ITranslationCache.cs
+    │   │   └── PlayerPrefsTranslationCache.cs
     │   ├── Trivia/
     │   │   ├── TriviaQuestion.cs
     │   │   ├── ITriviaService.cs
-    │   │   ├── GeminiTriviaService.cs
-    │   │   ├── LocalJsonTriviaService.cs
-    │   │   └── FallbackTriviaService.cs
+    │   │   ├── LocalJsonTriviaService.cs     # Etapa 5 (DTOs + banco local 60 preguntas)
+    │   │   ├── GeminiTriviaService.cs        # Etapa 6 (POST proxy sin API key, timeout 5s)
+    │   │   └── FallbackTriviaService.cs      # Etapa 6 (GeminiTriviaService -> LocalJsonTriviaService)
     │   └── Translation/
     │       ├── ITranslationService.cs
-    │       ├── ApiTranslationService.cs
-    │       ├── LocalTranslationService.cs
-    │       └── FallbackTranslationService.cs
+    │       ├── SupportedLanguages.cs         # Etapa 6 (10 idiomas + NormalizeLanguageCode)
+    │       ├── LocalTranslationService.cs    # Etapa 5+6 (DTOs + diccionario ES/EN 73 claves)
+    │       ├── ApiTranslationService.cs      # Etapa 6+6.1 (MyMemory <= 420 chars + fallback por ítem + memoria + ITranslationCache)
+    │       └── FallbackTranslationService.cs # Etapa 6+6.1 (ApiTranslationService -> LocalTranslationService)
     ├── Presenters/
-    │   ├── IAppNavigator.cs
+    │   ├── IMenuView.cs
+    │   ├── ITriviaView.cs
+    │   ├── IGameView.cs
+    │   ├── IPauseView.cs
+    │   ├── IStoreView.cs
+    │   ├── ITaxView.cs
+    │   ├── IGameOverView.cs
     │   ├── MenuPresenter.cs
+    │   ├── StoreItemDto.cs
     │   ├── GamePresenter.cs
     │   ├── ExecutePresenter.cs
     │   ├── InputPresenter.cs
+    │   ├── PausePresenter.cs
     │   ├── RoundHubPresenter.cs
     │   └── GameOverPresenter.cs
     └── Views/
         ├── IncrementalExplosions.Views.asmdef     # Views + GameBootstrapper (depende de Core y UnityEngine.UI)
+        ├── WonkaUiFactory.cs                     # Helpers internos compartidos de UI Wonka y CurrencySymbol = "₩"
         ├── GameBootstrapper.cs
         ├── GameLoopExecute.cs
         ├── InputView.cs
-        ├── IMenuView.cs / UnityMenuView.cs
-        ├── IGameView.cs / UnityGameView.cs
-        ├── ITriviaView.cs / UnityTriviaView.cs
-        ├── IStoreView.cs / UnityStoreView.cs
-        ├── ITaxView.cs / UnityTaxView.cs
-        └── IGameOverView.cs / UnityGameOverView.cs
+        ├── UnityMenuView.cs
+        ├── UnityGameView.cs
+        ├── UnityPauseView.cs
+        ├── UnityTriviaView.cs
+        ├── UnityStoreView.cs
+        ├── UnityTaxView.cs
+        └── UnityGameOverView.cs
 Tests/
 └── EditMode/
     ├── IncrementalExplosions.Tests.asmdef
-    ├── Stage2CoreTests.cs            # Núcleo de grilla, colisiones por precedencia, explosiones y presentadores
-    ├── Stage3EnemyTests.cs           # Los 10 subtipos de Enemy, hordas, drops y progresión de rondas
-    ├── EconomyAndTaxTests.cs         # (Etapa 4)
-    ├── PersistenceTests.cs           # (Etapa 7)
-    └── ServiceFallbackTests.cs       # (Etapas 5–6)
+    ├── Stage2CoreTests.cs                    # Núcleo de grilla, colisiones por precedencia, explosiones y presentadores
+    ├── Stage3EnemyTests.cs                   # Los 10 subtipos de Enemy, hordas, drops y progresión de rondas
+    ├── Stage4EconomyTests.cs                 # StoreManager, TaxManager, críticos por Luck, RoundHubPresenter y GameOverPresenter
+    ├── Stage5LocalServicesAndFlowTests.cs    # TriviaRewardCalculator, LocalJsonTriviaService, LocalTranslationService, MenuPresenter y flujo completo offline
+    ├── Stage6ApiServicesTests.cs             # Etapa 6+6.1 (10 tests: GameConfig, Gemini/Api/Fallback, TranslateTextsAsync, Pausa, 10 idiomas y MenuPresenter)
+    └── PersistenceTests.cs                   # (Etapa 7)
 ```
 
 ---
@@ -160,6 +187,20 @@ Tests/
 - `public const int BaseExplosionDamage = 20;`
 - `public const float WaveSpawnInterval = 0.2f;`
 - `public const float EnemySpeedJitter = 0.07f;`
+- `public const float BaseCritChance = 0.05f;`
+- `public const float CritChancePerLuckLevel = 0.04f;`
+- `public const float MaxCritChance = 0.60f;`
+- `public const int RadiusPerLevel = 1;`
+- `public const float TimePerLevel = 3f;`
+- `public const float SpeedCooldownMultiplier = 0.88f;`
+- `public const float MinExplosionCooldown = 0.30f;`
+- `public const int DamagePerLevel = 12;`
+
+#### `GameConfig : ScriptableObject` (`Assets/Resources/Config/GameConfig.asset`)
+- `[CreateAssetMenu(fileName = "GameConfig", menuName = "Incremental Explosions/Game Config")]`
+- **Constantes:** `DefaultResourcePath = "Config/GameConfig"`, `DefaultMyMemoryBaseUrl = "https://api.mymemory.translated.net/get"`, `DefaultTriviaTimeoutSeconds = 5f`, `DefaultTranslationTimeoutSeconds = 3f`, `DefaultTriviaTheme = "Charlie and the Chocolate Factory and general knowledge"`.
+- **Propiedades:** `GeminiProxyUrl`, `TriviaTimeoutSeconds`, `TriviaTheme`, `TranslationApiBaseUrl`, `TranslationTimeoutSeconds`, `SimulateOffline` (valores por defecto: `geminiProxyUrl: ""`, `triviaTimeoutSeconds: 5`, `translationTimeoutSeconds: 3`, `simulateOffline: false`, sin API keys).
+- **Métodos:** `ConfigureForRuntime(...)`, `static LoadFromResourcesOrNull()` (retorna `null` de forma segura en Mono *headless*), `static CreateRuntimeDefault()`.
 
 #### `Cell`
 - **Propiedades:**
@@ -238,9 +279,9 @@ Tests/
   - `public override int Precedence => 1;`
   - `public int Damage { get; }`
   - `public float RemainingTime { get; private set; }` (inicia en `GameBalanceConfig.ExplosionDuration = 0.10f`).
-  - `public bool IsExpired => RemainingTime <= 0f;`
-  - `public bool IsCritical { get; }` *(Etapa 4, con mejora `Luck`)*
-- **Constructor:** `public Explosion(int damage, float duration = GameBalanceConfig.ExplosionDuration)` — Asigna `collisionManager = new ExplosionCollision();`.
+  - `public bool IsCritical { get; }`
+  - `public bool IsExpired => RemainingTime <= ExpirationEpsilon;`
+- **Constructor:** `public Explosion(int damage, float duration = GameBalanceConfig.ExplosionDuration, bool isCritical = false)` — Asigna `collisionManager = new ExplosionCollision();`.
 - **Métodos:**
   - `public void Tick(float deltaTime) => RemainingTime -= deltaTime;`
   - `public bool HasAlreadyHit(Enemy enemy)` / `public void MarkAsHit(Enemy enemy)` (respaldados por `HashSet<Enemy>` para dañar máximo 1 vez por rayo).
@@ -255,9 +296,9 @@ Tests/
 
 #### `ExplosionCollision : CollisionManager` *(Precedencia 1)*
 - En `ManageCollision(Entity self, Cell currentCell, GameManager gameManager)`:
-  - Castea `var explosion = (Explosion)self;`.
-  - Busca `Enemy enemy = currentCell.GetEntity<Enemy>();`: si `enemy != null && enemy.IsAlive && !explosion.HasAlreadyHit(enemy)`, ejecuta `explosion.MarkAsHit(enemy)` y `enemy.TakeDamage(explosion.Damage, currentCell, gameManager)`.
-  - Busca `Coin coin = currentCell.GetEntity<Coin>();`: si `coin != null && coin.IsDestructibleByExplosion`, ejecuta `currentCell.RemoveEntity(coin)` y `gameManager.OnCoinDestroyed(coin)`.
+  - Castea `var explosion = self as Explosion;`.
+  - Busca `Enemy enemy = currentCell.GetEntity<Enemy>();`: si `enemy != null && enemy.IsAlive && !explosion.HasAlreadyHit(enemy)`, ejecuta `explosion.MarkAsHit(enemy)`, captura `healthBefore = enemy.Health`, invoca `enemy.TakeDamage(explosion.Damage, currentCell, gameManager)`, calcula `dealt = Mathf.Max(0, healthBefore - Mathf.Max(0, enemy.Health))`, llama `gameManager?.RecordDamageDealt(dealt)` y si `dealt > 0` dispara `gameManager?.NotifyEnemyDamaged(currentCell.Coordinates, explosion.Damage)`.
+  - Busca `Coin coin = currentCell.GetEntity<Coin>();`: si `coin != null && coin.IsDestructibleByExplosion`, ejecuta `currentCell.RemoveEntity(coin)` y `gameManager?.OnCoinDestroyed(coin)`.
 
 #### `EnemyCollision : CollisionManager` *(Precedencia 2)*
 - En `CanEnter(Entity incoming, Cell targetCell)`:
@@ -322,7 +363,7 @@ Tests/
 | **46** | `TeleporterEnemy` | 55 | 1.7 | 3 | Se mueve aleatoriamente o evadiendo si distancia al `Player` $\le 4$ (`EvasiveDistanceThreshold`). Al recibir daño (`TakeDamage`) y **sobrevivir** (`IsAlive`), se teletransporta inmediatamente vía `Board.TryMoveEntity` a `Board.GetRandomCellWithoutBlockingEntity(Position, RandomSource)`. |
 
 > **Escalado leve de vida por ronda (para que las mejoras de `Damage` sigan importando hasta R50):**
-> `scaledHealth = Mathf.RoundToInt(baseHealth * (1f + Mathf.Max(0, round - unlockRound) * 0.06f))`
+> `scaledHealth = Mathf.RoundToInt(baseHealth * (1f + Mathf.Max(0, round - unlockRound) * 0.04f))`
 
 #### `RoundEnemiesData`, `IEnemyFactory` y `EnemyFactory`
 - `RoundEnemiesData`:
@@ -354,31 +395,41 @@ Tests/
   - **`GoldenTicket` ($100):** probabilidad fija del **1%** (`0.01f`) al morir cualquier enemigo con `dropCoins == true`.
 
 #### `StoreManager`
-- **Enum `UpgradeType`:** `Radius`, `Time`, `Speed`, `Damage`, `Luck`.
+- **Constante:** `public const float CostGrowthMultiplier = 1.5f;`
+- **Enum `UpgradeType`:** `Radius`, `Time`, `Speed`, `Damage`, `Luck` (`Assets/Scripts/Model/Economy/UpgradeType.cs`).
 - **Costos base:** `{ Radius: 25, Time: 30, Speed: 40, Damage: 35, Luck: 30 }`.
-- **Fórmula de precio:** `GetCost(UpgradeType type) = Mathf.RoundToInt(baseCost * Mathf.Pow(1.5f, levels[type]))`.
+- **Fórmula de precio:** `GetCost(UpgradeType type) = Mathf.RoundToInt(GetBaseCost(type) * Mathf.Pow(CostGrowthMultiplier, GetLevel(type)))`.
 - **Métodos:**
   - `public int GetLevel(UpgradeType type)`
+  - `public int GetBaseCost(UpgradeType type)`
   - `public int GetCost(UpgradeType type)`
   - `public bool CanAfford(UpgradeType type, Player player)`
-  - `public bool BuyUpgrade(UpgradeType type, Player player)` — Si alcanza `player.Balance >= cost`, descuenta, incrementa `levels[type]` y retorna `true`.
-  - `public Dictionary<UpgradeType, int> ExportLevels()` / `public void LoadLevels(Dictionary<UpgradeType, int> saved)`
+  - `public bool BuyUpgrade(UpgradeType type, Player player)` — Si `player != null && player.Balance >= cost`, descuenta `cost`, incrementa `levels[type]` y retorna `true`.
+  - `public Dictionary<UpgradeType, int> ExportLevels()` / `public void LoadLevels(Dictionary<UpgradeType, int> saved)` / `public void Reset()`
 
 #### `TaxManager`
-- **Propiedades:**
-  - `public int CurrentTax { get; private set; }`
-  - `public int RoundsPerTax => 5;`
+- **Constantes y Propiedades:**
+  - `public const int RoundsPerTax = 5;`
+  - `public const int BaseTaxAmount = 100;`
+  - `public const float TaxGrowthMultiplier = 1.6f;`
+  - `public int CurrentTax { get; private set; }` (inicia en `100` para Bloque 1 / Ronda 5).
 - **Métodos:**
-  - `public int CalculateTaxForRound(int round)` — Bloque `k = Mathf.CeilToInt(round / 5f)`; `Mathf.RoundToInt(100f * Mathf.Pow(1.6f, k - 1))` (R5: `$100`, R10: `$160`, R15: `$256`, R20: `$410`, R25: `$655`, R30: `$1049`, R35: `$1678`, R40: `$2684`, R45: `$4295`, R50: `$6872`).
-  - `public bool IsTaxRound(int round) => round % 5 == 0 && round > 0;`
-  - `public int GetRoundsUntilNextTax(int currentRound)` — Retorna `5 - (currentRound % 5)` (o `0` si ya es ronda de impuesto).
-  - `public bool TryPayTax(Player player)` — Si `player.Balance >= CurrentTax`, descuenta `CurrentTax`, actualiza el próximo impuesto y retorna `true`; si no, retorna `false` (dispara Bancarrota).
+  - `public int CalculateTaxForRound(int round)` — Bloque `k = Mathf.Max(1, Mathf.CeilToInt(round / (float)RoundsPerTax))`; `Mathf.RoundToInt(BaseTaxAmount * Mathf.Pow(TaxGrowthMultiplier, k - 1))` (R5: `$100`, R10: `$160`, R15: `$256`, R20: `$410`, R25: `$655`, R30: `$1049`, R35: `$1678`, R40: `$2684`, R45: `$4295`, R50: `$6872`).
+  - `public bool IsTaxRound(int round) => round > 0 && round % RoundsPerTax == 0;`
+  - `public int GetRoundsUntilNextTax(int currentRound)` — Retorna `0` si `IsTaxRound(currentRound)`, o `RoundsPerTax - (currentRound % RoundsPerTax)`.
+  - `public bool CanAffordTax(Player player) => player != null && player.Balance >= CurrentTax;`
+  - `public void SyncForRound(int round)` — Sincroniza `currentBlockIndex` y `CurrentTax` al saltar/cargar ronda.
+  - `public bool TryPayTax(Player player)` — Si `CanAffordTax(player)`, descuenta `CurrentTax`, avanza al siguiente bloque (`CurrentTax = CalculateTaxForRound(currentBlockIndex * RoundsPerTax)`) y retorna `true`; si no, retorna `false` (dispara Bancarrota).
+  - `public void Reset()` — Restaura bloque `1` y `CurrentTax = BaseTaxAmount` (`100`).
 
 #### `TriviaRewardCalculator`
-- `public int ApplyChoice(int roundEarnings, bool participated, bool isCorrect)`:
-  - Si `!participated`: retorna `roundEarnings` ($G$).
-  - Si `isCorrect`: retorna `roundEarnings * 2` ($2G$).
-  - Si `!isCorrect`: retorna `roundEarnings / 2` ($G/2$, división entera).
+- **Constantes:**
+  - `public const int ZeroEarningsCorrectBonus = 25;`
+  - `public const int ZeroEarningsWrongPenalty = -30;`
+- **Método:** `public int ApplyChoice(int roundEarnings, bool participated, bool isCorrect)`:
+  - Si `!participated`: retorna `Mathf.Max(0, roundEarnings)` ($G$, o `0` si $G \le 0$).
+  - Si `roundEarnings <= 0`: retorna `isCorrect ? ZeroEarningsCorrectBonus : ZeroEarningsWrongPenalty` (`+25` o `-30` permitiendo saldo negativo/deuda en `Player.Balance`).
+  - Si `roundEarnings > 0`: retorna `isCorrect ? roundEarnings * 2 : roundEarnings / 2` ($2G$ o $G/2$ división entera).
 
 ---
 
@@ -390,37 +441,52 @@ Tests/
   - `public Player Player { get; }`
   - `public IEnemyFactory EnemyFactory { get; }`
   - `public RoundEnemiesData RoundEnemiesData { get; }`
-  - `public StoreManager Store { get; }` *(Etapa 4)*
-  - `public TaxManager Tax { get; }` *(Etapa 4)*
+  - `public StoreManager Store { get; }`
+  - `public TaxManager Tax { get; }`
   - `public int CurrentRound { get; private set; }` (inicia en `1`)
   - `public int CurrentWaveIndex { get; private set; }`
   - `public int PendingWaveSpawnCount { get; }` (cantidad restante en la cola `pendingWaveSpawns` de la horda actual)
-  - `public float RoundDuration { get; set; }` (`GameBalanceConfig.BaseRoundDuration = 20f` en Etapas 2–3; escalado por mejora `Time` en Etapa 4)
+  - `public float RoundDuration { get; set; }` (`GameBalanceConfig.BaseRoundDuration = 20f`; escalado por mejora `Time`)
   - `public float RoundTimeRemaining { get; private set; }`
   - `public bool IsRoundActive { get; private set; }`
-  - `public int TotalDamageDealtThisRound { get; private set; }` *(indicador opcional Etapa 4+)*
+  - `public bool IsPaused { get; private set; }` (`false` fuera de ronda; cuando `true`, congela `Tick` y `TryMovePlayer`)
+  - `public int TotalDamageDealtThisRound { get; private set; }`
+  - `public bool AutoAdvanceOnRoundEnd { get; set; } = true;` (`RoundHubPresenter` lo fija en `false` para ceder el control entre rondas)
+  - `public bool DeferEarningsSettlement { get; set; } = false;` (`RoundHubPresenter` lo fija en `true` cuando `ITriviaView` y `ITriviaService` están activos para liquidar ganancias tras la Trivia)
   - `public IReadOnlyList<Explosion> ActiveExplosions { get; }`
   - `public IReadOnlyList<Enemy> Enemies { get; }`
-  - **Eventos C#:** `OnStateChanged`, `OnExplosionTriggered` (`Action<IReadOnlyList<Vector2Int>>`), `OnImmolatorDetonated` (`Action<IReadOnlyList<Vector2Int>>`), `OnCoinCollectedEvent` (`Action<Coin>`), `OnCoinDestroyedEvent` (`Action<Coin>`), `OnEnemyKilledEvent` (`Action<Enemy, bool>`), `OnRoundEnded` (`Action<int>`).
+  - **Eventos C#:** `OnStateChanged`, `OnRoundStarted` (`Action<int>`), `OnExplosionTriggered` (`Action<IReadOnlyList<Vector2Int>>`), `OnExplosionTriggeredWithCrit` (`Action<IReadOnlyList<Vector2Int>, bool>`), `OnImmolatorDetonated` (`Action<IReadOnlyList<Vector2Int>>`), `OnCoinCollectedEvent` (`Action<Coin>`), `OnCoinDestroyedEvent` (`Action<Coin>`), `OnEnemyDamaged` (`Action<Vector2Int, int>`), `OnEnemyKilledEvent` (`Action<Enemy, bool>`), `OnRoundEnded` (`Action<int>`).
 - **Métodos clave:**
   - `public GameManager(int width = Board.DefaultWidth, int height = Board.DefaultHeight, System.Random rng = null)`
-  - `public void StartNewGame()` *(Etapas 4–5)* — Resetea `CurrentRound = 1`, `Player.Balance = 0`, `Store` a niveles `0`, `Tax` a ronda 5 (`$100`), inicia ronda 1.
+  - `public void StartNewGame(bool spawnEnemies = true, float baseRoundDuration = GameBalanceConfig.BaseRoundDuration)` — Resetea `Store`, `Tax`, `Player.Balance = 0`, llama `ApplyUpgradesFromStore(baseRoundDuration)` e inicia Ronda 1 (`StartRound(1, false, spawnEnemies)`).
   - `public void LoadGame(SaveData data)` *(Etapa 7)* — Restaura `CurrentRound`, `Player.Balance`, `Store` levels, `Tax.CurrentTax`, e inicia `CurrentRound`.
-  - `public void StartRound(int roundNumber = 1, bool spawnTestCoins = false, bool spawnEnemies = false)` — Limpia `Board`, `ActiveExplosions`, `Enemies` y `pendingWaveSpawns`, fija `CurrentRound` (`1..MaxRound`), `CurrentWaveIndex = 0`, `RoundTimeRemaining = RoundDuration`, `IsRoundActive = true`, reinicia `Player` en `(width / 2, height / 2)` y lo spawnea vía `Board.SpawnEntity`. Si `spawnTestCoins == true` spawnea monedas de prueba; si `spawnEnemies == true` construye y mezcla la horda con Fisher-Yates en `pendingWaveSpawns`, spawnea **1 enemigo inmediato** (`applyVariation: true`) y programa el resto cada `WaveSpawnInterval` (`0.2s`) en celdas libres a distancia Manhattan $\ge 3$ del `Player`. Dispara `OnStateChanged`.
-  - `public void JumpToRound(int roundNumber)` — Hace *clamp* `1..MaxRound` y llama `StartRound(clamped, spawnTestCoins: false, spawnEnemies: true)` (usado por atajos de depuración).
+  - `public void StartRound(int roundNumber = 1, bool spawnTestCoins = false, bool spawnEnemies = false)` — Resetea `IsPaused = false`, limpia `Board`, `ActiveExplosions`, `Enemies` y `pendingWaveSpawns`, resetea `TotalDamageDealtThisRound = 0`, fija `CurrentRound` (`1..MaxRound`), `CurrentWaveIndex = 0`, `RoundTimeRemaining = RoundDuration`, `IsRoundActive = true`, reinicia `Player` en `(width / 2, height / 2)` y lo spawnea vía `Board.SpawnEntity`. Si `spawnTestCoins == true` spawnea monedas de prueba; si `spawnEnemies == true` construye y mezcla la horda con Fisher-Yates en `pendingWaveSpawns`, spawnea **1 enemigo inmediato** (`applyVariation: true`) y programa el resto cada `WaveSpawnInterval` (`0.2s`) en celdas libres a distancia Manhattan $\ge 3$ del `Player`. Dispara `OnRoundStarted` y `OnStateChanged`.
+  - `public void SetPaused(bool paused)` — Si `!IsRoundActive`, fija `IsPaused = false` y retorna; en caso contrario actualiza `IsPaused = paused` e invoca `OnStateChanged`.
+  - `public void StopRound()` — Fija `IsRoundActive = false` y `IsPaused = false`, limpia `activeExplosions`, `enemies`, `pendingWaveSpawns`, ejecuta `Board.Clear()` (dejando el tablero limpio al volver al Menú Principal) e invoca `OnStateChanged`.
+  - `public void JumpToRound(int roundNumber)` — Hace *clamp* `1..MaxRound`, llama `Tax.SyncForRound(clamped)` y ejecuta `StartRound(clamped, spawnTestCoins: false, spawnEnemies: true)` (usado por atajos de depuración).
+  - `public void ApplyUpgradesFromStore(float baseRoundDuration = GameBalanceConfig.BaseRoundDuration)` — Recalcula `RoundDuration`, `Player.ExplosionRadius`, `Player.ExplosionDamage`, `Player.ExplosionCooldown` (clamp `ExplosionCooldownRemaining`) y `Player.LuckLevel` a partir de `Store.GetLevel(...)`.
+  - `public float GetCritChance()` — `Mathf.Min(MaxCritChance, BaseCritChance + Player.LuckLevel * CritChancePerLuckLevel)`.
+  - `public void RecordDamageDealt(int amount)` — Suma `Mathf.Max(0, amount)` a `TotalDamageDealtThisRound`.
+  - `public void SettleRoundEarnings(int settledDelta)` — Suma `settledDelta` a `Player.Balance` (permite saldo negativo / deuda), resetea `Player.RoundEarnings = 0` e invoca `OnStateChanged`.
+  - `public void NotifyEnemyDamaged(Vector2Int position, int damage)` — Si `damage > 0`, invoca `OnEnemyDamaged?.Invoke(position, damage)` (usado para el *Damage Pop* en `UnityGameView`).
   - `public void SetDebugRoundDuration(float duration, bool resetRemainingIfLargerOrChanged = false)` — Actualiza `RoundDuration` (mínimo `1f`) y ajusta/reinicia `RoundTimeRemaining` para pruebas en vivo desde `GameBootstrapper`.
   - `public void ApplyDebugPlayerStats(int explosionRadius, int explosionDamage, float explosionCooldown, int luckLevel)` — Actualiza las estadísticas activas de `Player` y ajusta `ExplosionCooldownRemaining` desde `GameBootstrapper`.
   - `public Enemy SpawnEnemy(EnemyType type, Vector2Int pos, bool applyVariation = false)` / `public bool SpawnEnemy(Enemy enemy, Vector2Int pos)` — Valida límites y ausencia de entidad bloqueante, agrega a `Enemies`, spawnea en `Board` e invoca `enemy.OnSpawned(this)`.
-  - `public void Tick(float deltaTime)` — Si `!IsRoundActive`, retorna. Decrementa `Player.MoveCooldownRemaining` y `Player.ExplosionCooldownRemaining` (clamp $\ge 0$). Actualiza `RemainingTime` de cada `Explosion` activa y remueve las expiradas (`IsExpired`) de `Board` y `ActiveExplosions`. Si `ExplosionCooldownRemaining <= 0f`, ejecuta `TriggerCrossExplosion()` y reinicia el cooldown a `Player.ExplosionCooldown`. Si `spawnEnemiesEnabled && PendingWaveSpawnCount > 0`, drena la cola `pendingWaveSpawns` cada `WaveSpawnInterval` (`0.2s`) spawneando enemigos con `applyVariation: true`. Actualiza `Tick(deltaTime, this)` sobre un snapshot de `Enemies` vivos; **solo cuando `spawnEnemiesEnabled && Enemies.Count == 0 && PendingWaveSpawnCount == 0`**, incrementa `CurrentWaveIndex` y prepara la siguiente horda. Decrementa `RoundTimeRemaining`: cuando llega a `<= 0f`, en **Etapa 2 (`spawnEnemies == false`)** dispara `OnRoundEnded` y reinicia Ronda 1 (`StartRound(1, false, false)`); en **Etapa 3 (`spawnEnemies == true`)** suma `Player.Balance += Player.RoundEarnings`, dispara `OnRoundEnded` y avanza a `endedRound >= MaxRound ? 1 : endedRound + 1` con `StartRound(nextRound, false, true)` *(en Etapas 4–5+ transiciona a Trivia $\rightarrow$ Tienda $\rightarrow$ Impuestos)*. Dispara `OnStateChanged`.
-  - `public List<Vector2Int> TriggerCrossExplosion()` — Genera entidades `Explosion` en `Player.Position` y en los 4 brazos cardinales hasta `Player.ExplosionRadius` (solo dentro de `Board.IsInside`), las registra en `ActiveExplosions`, las spawnea con `Board.SpawnEntity` (disparando `ExplosionCollision` por precedencia) e invoca `OnExplosionTriggered`.
-  - `public bool TryMovePlayer(Vector2Int direction)` — Verifica `IsRoundActive`, `ActiveExplosions.Count == 0` (congela al jugador mientras duren los rayos), `direction != Vector2Int.zero`, `Player.MoveCooldownRemaining <= 0f`, `Board.IsInside(targetPos)` y `Board.TryMoveEntity(Player, targetPos, this)`. Si tiene éxito, fija `Player.MoveCooldownRemaining = GameBalanceConfig.PlayerMoveCooldown`, notifica `enemy.OnPlayerMoved(direction, this)` a todos los enemigos vivos (desplaza inmediatamente en `-direction` a `MimicEnemy`), invoca `OnStateChanged` y retorna `true`.
+  - `public void Tick(float deltaTime)` — Si `!IsRoundActive || IsPaused`, retorna sin avanzar temporizador, explosiones, hordas ni enemigos. Decrementa `Player.MoveCooldownRemaining` y `Player.ExplosionCooldownRemaining` (clamp $\ge 0$). Actualiza `RemainingTime` de cada `Explosion` activa y remueve las expiradas (`IsExpired`) de `Board` y `ActiveExplosions`. Si `ExplosionCooldownRemaining <= 0f`, ejecuta `TriggerCrossExplosion()` y reinicia el cooldown a `Player.ExplosionCooldown`. Si `spawnEnemiesEnabled && PendingWaveSpawnCount > 0`, drena la cola `pendingWaveSpawns` cada `WaveSpawnInterval` (`0.2s`) spawneando enemigos con `applyVariation: true`. Actualiza `Tick(deltaTime, this)` sobre un snapshot de `Enemies` vivos; **solo cuando `spawnEnemiesEnabled && Enemies.Count == 0 && PendingWaveSpawnCount == 0`**, incrementa `CurrentWaveIndex` y prepara la siguiente horda. Decrementa `RoundTimeRemaining`: cuando llega a `<= 0f`, fija `IsRoundActive = false`; si `!AutoAdvanceOnRoundEnd`, suma `Player.Balance += Player.RoundEarnings` únicamente si `spawnEnemiesEnabled && !DeferEarningsSettlement` (cuando `DeferEarningsSettlement == true`, deja `RoundEarnings` intacto para Trivia y se liquida luego vía `SettleRoundEarnings`), dispara `OnRoundEnded(endedRound)` y retorna. Si `AutoAdvanceOnRoundEnd == true`, mantiene el auto-avance de Etapas 2–3. Dispara `OnStateChanged`.
+  - `public List<Vector2Int> TriggerCrossExplosion()` — Sortea `bool isCritical = rng.NextDouble() < GetCritChance();` una vez por cruz (`damage = isCritical ? Player.ExplosionDamage * 2 : Player.ExplosionDamage`), genera `Explosion(damage, ExplosionDuration, isCritical)` en `Player.Position` y en los 4 brazos cardinales hasta `Player.ExplosionRadius` (solo dentro de `Board.IsInside`), las registra en `ActiveExplosions`, las spawnea con `Board.SpawnEntity` (disparando `ExplosionCollision` por precedencia) e invoca `OnExplosionTriggeredWithCrit(affectedCells, isCritical)` y `OnExplosionTriggered(affectedCells)`.
+  - `public bool TryMovePlayer(Vector2Int direction)` — Verifica `!IsPaused`, `IsRoundActive`, `ActiveExplosions.Count == 0` (congela al jugador mientras duren los rayos), `direction != Vector2Int.zero`, `Player.MoveCooldownRemaining <= 0f`, `Board.IsInside(targetPos)` y `Board.TryMoveEntity(Player, targetPos, this)`. Si tiene éxito, fija `Player.MoveCooldownRemaining = GameBalanceConfig.PlayerMoveCooldown`, notifica `enemy.OnPlayerMoved(direction, this)` a todos los enemigos vivos (desplaza inmediatamente en `-direction` a `MimicEnemy`), invoca `OnStateChanged` y retorna `true`.
   - **Callbacks:** `NotifyImmolatorDetonated(IReadOnlyList<Vector2Int> cells)`, `OnCoinCollected(Coin)`, `OnCoinDestroyed(Coin)`, `OnEnemyKilled(Enemy, bool)` (remueve de `Enemies`; si `dropCoins == true`, genera monedas en `Board.GetRandomCoinDropCell(enemy.Position, rng)` usando `enemy.GetCoinDropCount(rng)` y `enemy.RollCoinType(Player.LuckLevel, rng)`, e invoca `OnEnemyKilledEvent`).
 
 ---
 
-### 3.6. `Services` (Trivia IA + Traducción + Persistencia)
+### 3.6. `Services` (HTTP, Caché, Trivia IA + Traducción + Persistencia)
 
-#### `ITriviaService` y Cadena de Fallback
+#### Abstracciones HTTP y Caché (`Services/Http/`)
+- **`HttpResponse`:** `{ bool IsSuccess; long StatusCode; string Body; string Error; bool IsTimeout; }`.
+- **`IHttpClient` y `UnityHttpClient`:** `Task<HttpResponse> GetAsync(string url, float timeoutSeconds, CancellationToken ct = default)` y `Task<HttpResponse> PostJsonAsync(string url, string jsonBody, float timeoutSeconds, CancellationToken ct = default)`. `UnityHttpClient` envuelve `UnityWebRequest` (`Get` / `Post` con `UploadHandlerRaw` UTF-8 y `Content-Type: application/json`) usando `TaskCompletionSource` + `AsyncOperation.completed` (asíncrono no bloqueante compatible con WebGL).
+- **`ITranslationCache` y `PlayerPrefsTranslationCache`:** `bool TryGet(string key, out string value)` y `void Set(string key, string value)` respaldados por `PlayerPrefs` (con try/catch seguro en Mono *headless*).
+
+#### `ITriviaService` y Cadena de Fallback (`Services/Trivia/` + `proxy-example/`)
 ```csharp
 public class TriviaQuestion
 {
@@ -436,23 +502,25 @@ public interface ITriviaService
     Task<TriviaQuestion> GetQuestionAsync(int difficulty, string languageCode, CancellationToken ct = default);
 }
 ```
-- **`GeminiTriviaService`:** Envía `POST` vía `UnityWebRequest` al endpoint proxy configurado en `GameConfig.asset` (`{ "difficulty": 1..50, "language": "es"|"en", "theme": "Charlie and the Chocolate Factory / general knowledge" }`) con timeout `5s`. Parsea JSON validando que haya 4 opciones y `0 <= CorrectIndex < 4`.
-- **`LocalJsonTriviaService`:** Carga `Resources/Data/trivia_bank.json`. Filtra por rango cercano a `difficulty` ($\pm 5$, ampliando si hace falta) e idioma activo, evitando repetir la última pregunta usada.
-- **`FallbackTriviaService`:** Intenta `GeminiTriviaService`; ante excepción, HTTP error, JSON inválido o timeout, devuelve sin lanzar error una pregunta de `LocalJsonTriviaService`.
+- **`LocalJsonTriviaService`:** Implementa `ITriviaService`. Constructor `LocalJsonTriviaService(string rawJson = null, System.Random rng = null, ITranslationService translationService = null)` (lee `Resources.Load<TextAsset>("Data/trivia_bank")` cuando `rawJson == null`; parsea `TriviaBankDto` / `TriviaEntryDto` / `TriviaLocalizedTextDto` mediante `UnityEngine.JsonUtility` con respaldo `JsonFallbackUtility` en C# puro para tests EditMode *headless*). Carga `60` preguntas curadas (12 por banda `1–10`, `11–20`, `21–30`, `31–40`, `41–50`) en ES y EN, filtra por rango cercano a `difficulty` ($\pm 5$, ampliando si hace falta), evita repetir la última pregunta usada, marca `IsFromFallback = true` y expone `QuestionCount` y `HasTranslator`. Normaliza `languageCode` con `SupportedLanguages.NormalizeLanguageCode`: usa `entry.es` o `entry.en` nativos para `"es"`/`"en"`, y para los otros 8 idiomas (`de, fr, it, pt, ru, zh-CN, ja, ko`) traduce pregunta y 4 opciones desde `"en"` vía `ITranslationService.TranslateTextsAsync`.
+- **`GeminiTriviaService`:** Implementa `ITriviaService`. Constructor `(string proxyUrl, IHttpClient httpClient = null, float timeoutSeconds = 5f, string theme = DefaultTheme, Func<bool> isOfflineProvider = null)`. Envía `POST` JSON `{ "difficulty", "language", "theme" }` mediante `IHttpClient` al endpoint serverless de `proxy-example/` (`cloudflare-worker.js` o `vercel-api-trivia.js`, que leen `GEMINI_API_KEY` en servidor con CORS, mapa `LANGUAGE_NAMES` para los 10 idiomas e instrucción estricta para generar pregunta y 4 opciones en el idioma solicitado). Parsea `GeminiTriviaResponseDto` (vía `JsonUtility` + `JsonFallbackUtility`), valida `4` opciones no vacías y `correctIndex` en `0..3`, devuelve `TriviaQuestion` con `IsFromFallback = false` y lanza excepción ante offline, URL vacía, timeout, error HTTP o JSON inválido.
+- **`FallbackTriviaService`:** Implementa `ITriviaService`. Constructor `(ITriviaService primary, ITriviaService fallback, ITranslationService translationService = null)`. Intenta `primary.GetQuestionAsync(...)` y ante cualquier fallo, excepción o payload inválido (respetando cancelación explícita de `ct`) delega transparentemente a `fallback` asegurando `IsFromFallback = true`; si `_translationService != null` y `_fallback` no cuenta ya con traductor propio (`!(_fallback is LocalJsonTriviaService local && local.HasTranslator)`), traduce pregunta y 4 opciones al idioma activo sin doble traducción.
 
-#### `ITranslationService` y Cadena de Fallback
+#### `ITranslationService` y Cadena de Fallback (`Services/Translation/`)
 ```csharp
 public interface ITranslationService
 {
     string CurrentLanguage { get; }
     Task SetLanguageAsync(string languageCode, CancellationToken ct = default);
     string GetText(string key);
+    Task<string[]> TranslateTextsAsync(IReadOnlyList<string> texts, string sourceLanguage, string targetLanguage, CancellationToken ct = default);
     event Action OnLanguageChanged;
 }
 ```
-- **`LocalTranslationService`:** Lee `Resources/Data/i18n_fallback.json` con todas las claves de UI en `es` y `en` (mínimo ~55 claves: menú, HUD, trivia, tienda, impuestos, fin de partida, nombres/descripciones de mejoras).
-- **`ApiTranslationService`:** Usa las claves base en inglés/español y consulta MyMemory (`https://api.mymemory.translated.net/get?q=...&langpair=en|es`, timeout `3s`), cacheando resultados en diccionario en memoria y `PlayerPrefs` para no bloquear ni repetir llamadas.
-- **`FallbackTranslationService`:** Si la API falla o expira el timeout, utiliza inmediatamente el diccionario local de `LocalTranslationService` sin dejar jamás textos vacíos o claves crudas en pantalla.
+- **`SupportedLanguages`:** Define `readonly struct LanguageOption(Code, ShortLabel, NativeName)` y `All` con los **10 idiomas soportados**: `es` (`ES`), `en` (`EN`), `de` (`DE`), `fr` (`FR`), `it` (`IT`), `pt` (`PT`), `ru` (`RU`), `zh-CN` (`ZH`), `ja` (`JA`), `ko` (`KO`), además de `NormalizeLanguageCode(string)`, `IsSupported(string)` y `GetShortLabel(string)`.
+- **`LocalTranslationService`:** Implementa `ITranslationService`. Constructor `LocalTranslationService(string rawJson = null, string initialLanguage = "es")` (lee `Resources/Data/i18n_fallback.json` con `73` claves ES/EN —incluyendo `menu.translating`, `trivia.source_ai` y 6 claves `pause.*`— usando `TranslationCatalogDto` / `TranslationEntryDto` y moneda `"₩"`). Normaliza código, invoca `OnLanguageChanged`, hace fallback `idioma activo -> "es" -> "en" -> key`, expone `EntryCount`, `HasKey(string)`, `GetAllKeys()`, `GetSourceTextsForApi()`, `GetSpanishTextsForApi()`, `GetTextForLanguage(string, string)` y `TranslateTextsAsync` (retorna copia superficial sin llamadas de red).
+- **`ApiTranslationService`:** Implementa `ITranslationService`. Constantes `DefaultApiBaseUrl`, `DefaultTimeoutSeconds = 3f`, `MaxChunkChars = 420`, `CacheKeyPrefix = "IE_WONKA_I18N_V1_"`. Constructor `(LocalTranslationService localCatalog, IHttpClient httpClient = null, ITranslationCache persistentCache = null, string apiBaseUrl = DefaultApiBaseUrl, float timeoutSeconds = 3f, Func<bool> isOfflineProvider = null)`. Para `"es"` usa catálogo local inmediatamente; para los otros 9 idiomas consulta caché en memoria $\rightarrow$ `persistentCache` (`IE_WONKA_I18N_V1_{lang}`, `CachedLanguageCatalogDto`) $\rightarrow$ MyMemory `GET` en lotes por salto de línea ($\le 420$ chars por query, `es|en` para `"en"` y `en|{lang}` para el resto, `MyMemoryResponseDto`), validando integridad de placeholders `{0}`/`{1}`/`{2}` (`ArePlaceholdersValid`) y respaldando por clave si se corrompen. Tanto `SetLanguageAsync` como `TranslateTextsAsync` (con caché en memoria `_dynamicTextCache` por `"{source}|{target}|{text}"`) aplican **fallback individual por ítem** (`TranslateSingleItemAsync`) si MyMemory colapsa `\n` (`lines.Length != chunk.Count`); `SetLanguageAsync` lanza si está offline o traduce 0 claves, y dispara `OnLanguageChanged`.
+- **`FallbackTranslationService`:** Implementa `ITranslationService`. Constructor `(ITranslationService primary, LocalTranslationService fallback)`. Expone `IsUsingFallback`, delega `SetLanguageAsync` y `TranslateTextsAsync` a `_primary` (rethrowing solo si `ct.IsCancellationRequested`), resuelve claves faltantes por clave desde `fallback`, y ante cualquier error/timeout/offline cambia limpio al catálogo local ES/EN (o copia original en `TranslateTextsAsync`) sin lanzar ni mostrar claves crudas, disparando siempre `OnLanguageChanged`.
 
 #### `ISaveStorage` / `LocalStorage`
 ```csharp
@@ -500,18 +568,26 @@ public interface ISaveStorage
       +------------(Back to Menu / Restart)----------+
 ```
 
-#### Contratos de Vistas e Interfaces
-- **`IMenuView`:** `Show()`, `Hide()`, `SetContinueEnabled(bool)`, `UpdateTexts(Func<string, string> t)`, eventos `OnNewGameClicked`, `OnContinueClicked`, `OnLanguageChanged(string lang)`.
+#### Contratos de Presentadores, DTOs y Vistas
+- **`StoreItemDto`:** DTO inmutable con `UpgradeType Type`, `string DisplayName`, `string Description`, `int Level`, `int Cost`, `bool CanAfford`.
+- **`IMenuView` / `UnityMenuView`:** `Show()`, `Hide()`, `SetContinueEnabled(bool enabled)`, `SetLanguageLoading(bool isLoading)`, `UpdateTexts(Func<string, string> translate, string currentLanguage)`, eventos `OnNewGameClicked`, `OnContinueClicked`, `OnLanguageChanged(string lang)`. `UnityMenuView` renderiza la pantalla inicial Wonka con *Nueva Partida / New Game*, *Continuar / Continue*, un **menú desplegable colapsable (*Dropdown*)** con los **10 idiomas** de `SupportedLanguages.All` (`LanguageDropdownButton` mostrando `"{NativeName} ({ShortLabel})  ▼/▲"` + `LanguageDropdownOverlay` con cierre fuera/al elegir, resaltando el activo en oro `ActionGoldColor`, colapsando en `Hide()` y bloqueándose durante `SetLanguageLoading(true)` mostrando `menu.translating`). La carga de fuente en `WonkaUiFactory.LoadBuiltinFont()` intenta `Font.CreateDynamicFontFromOSFont(new[] { "Segoe UI", "Microsoft YaHei", "Meiryo", "Malgun Gothic", "Arial Unicode MS", "Arial" }, 24)` antes de `LegacyRuntime.ttf`/`Arial.ttf` para cubrir cirílico y CJK.
+- **`MenuPresenter` (`IDisposable`):** Constructor `(IMenuView view, ITranslationService translationService, Action onNewGameRequested, Action onContinueRequested = null, Func<bool> hasSaveProvider = null)`. Expone `Show()`, `Hide()`, `SwitchLanguageAsync(string lang)` (con guarda de concurrencia `_isSwitchingLanguage`, `_view.SetLanguageLoading(true)` -> `await _translationService.SetLanguageAsync(lang)` -> `finally { SetLanguageLoading(false); UpdateTexts(...); }`) y `Dispose()`.
 - **`IGameView` / `UnityGameView`:**
-  - Interfaz `IGameView`: `RenderBoard(Board board, Player player)`, `UpdateHud(int round, float timeRemaining, int balance, int roundEarnings)`, `ShowExplosionEffect(IReadOnlyList<Vector2Int> cells)`, `ShowImmolatorDetonationEffect(IReadOnlyList<Vector2Int> cells)`, `ShowCoinCollectedEffect(Vector2Int position, int value)` *(en Etapas 4–5 se amplía con `Show()`, `Hide()` y total de daño si aplica)*.
-  - `UnityGameView` (adjunto a `GameBootstrapper` en `SampleScene.unity`): expone en el Inspector slots `[SerializeField]` opcionales para sprites de `Assets/Sprites/` (`playerSprite`, `explosionSprite`, `coinBronzeSprite`, `coinSilverSprite`, `coinGoldSprite`, `goldenTicketSprite`, `basicEnemySprite`, `evasiveEnemySprite`, `greedyEnemySprite`, `tankEnemySprite`, `ghostEnemySprite`, `fastEnemySprite`, `mimicEnemySprite`, `immolatorEnemySprite`, `toothDecayEnemySprite`, `teleporterEnemySprite`) con fallback procedural temático Wonka si alguno queda en `null`. Renderiza `GhostEnemy.IsInvisible` con alpha `0.25f`, pulso de advertencia en `ImmolatorEnemy` (`DetonationTimeRemaining <= 1.5f`) + overlay en `ShowImmolatorDetonationEffect`, y tinte grisáceo en `Coin.IsBrittle`.
-- **`InputView` / `InputPresenter`:** `InputView` captura teclado (`WASD`/Flechas), botones táctiles (D-Pad UI), swipe táctil $\rightarrow$ invoca `InputPresenter.OnMoveInput(Vector2Int)`, además de teclas debug (`1–0` $\rightarrow$ `OnDebugJumpRound`, `+`/`-` o `PageUp`/`PageDown` $\rightarrow$ `OnDebugStepRound`).
-- **`GameBootstrapper` (Composition Root):** Expone campos `[SerializeField]` de depuración en el Inspector bajo `[Header("Debug Round & Timer")]` (`startRound`, `roundDuration`) y `[Header("Debug Player Upgrades (Store Levels)")]` (`radiusLevel`, `timeLevel`, `speedLevel`, `damageLevel`, `luckLevel`). En `Awake()` aplica las fórmulas de balance de la Sección 3.4 antes de `StartRound(Mathf.Clamp(startRound, 1, 50), spawnTestCoins: false, spawnEnemies: true)` y mediante `OnValidate()` actualiza en vivo en Play Mode con `SetDebugRoundDuration`, `ApplyDebugPlayerStats` y `_gamePresenter?.RefreshView()`.
+  - Interfaz `IGameView`: `Show()`, `Hide()`, `RenderBoard(Board board, Player player)`, `UpdateHud(int round, float timeRemaining, int balance, int roundEarnings, int totalDamageDealt)`, `ShowExplosionEffect(IReadOnlyList<Vector2Int> cells, bool isCritical)`, `ShowImmolatorDetonationEffect(IReadOnlyList<Vector2Int> cells)`, `ShowCoinCollectedEffect(Vector2Int position, int value)`, `ShowDamagePopup(Vector2Int position, int damage)`, `UpdateTexts(Func<string, string> translate)`, evento `OnPauseClicked`.
+  - `UnityGameView` (adjunto a `GameBootstrapper` en `SampleScene.unity`): expone en el Inspector slots `[SerializeField]` opcionales para sprites de `Assets/Sprites/` (`playerSprite`, `explosionSprite`, `coinBronzeSprite`, `coinSilverSprite`, `coinGoldSprite`, `goldenTicketSprite`, `basicEnemySprite`, `evasiveEnemySprite`, `greedyEnemySprite`, `tankEnemySprite`, `ghostEnemySprite`, `fastEnemySprite`, `mimicEnemySprite`, `immolatorEnemySprite`, `toothDecayEnemySprite`, `teleporterEnemySprite`) con fallback procedural temático Wonka si alguno queda en `null`. Renderiza `GhostEnemy.IsInvisible` con alpha `0.25f`, pulso de advertencia en `ImmolatorEnemy` (`DetonationTimeRemaining <= 1.5f`) + overlay en `ShowImmolatorDetonationEffect`, tinte grisáceo en `Coin.IsBrittle`, explosiones críticas (`isCritical == true`) con tinte dorado, pulso `1.22f` y feedback `"CRIT!"`, **Damage Pop** animado (`0.4s` entrada / `0.7s` hold / `0.3s` salida, rojo con borde blanco), HUD izquierdo (`ROUND` + `TIME`), botón compacto de Pausa (`PauseButton` en `anchorMin (0.015f, 0.76f)`, `anchorMax (0.145f, 0.825f)`, localizado vía `pause.button`, disparando `OnPauseClicked`) y HUD derecho (`Balance` rojo si negativo + `RoundEarnings` verde, moneda `₩`, sin `DMG` visible).
+- **`GamePresenter` / `ExecutePresenter`:** `GamePresenter` (`IDisposable`, ctor `(GameManager, IGameView, ITranslationService = null, Action onPauseRequested = null)`) expone `Show()`, `Hide()`, `RefreshView()`, suscribe a `OnExplosionTriggeredWithCrit`, `OnEnemyDamaged` (`ShowDamagePopup`), `OnLanguageChanged` (`UpdateTexts`) y `_view.OnPauseClicked` (`onPauseRequested`). `ExecutePresenter.Tick(float)` retorna sin efecto cuando `!_gameManager.IsRoundActive || _gameManager.IsPaused`.
+- **`IPauseView` / `UnityPauseView` & `PausePresenter` (`IDisposable`):**
+  - Interfaz `IPauseView`: `Show()`, `Hide()`, `UpdateTexts(Func<string, string> translate)`, eventos `OnResumeClicked`, `OnRestartClicked`, `OnMainMenuClicked`. `UnityPauseView` renderiza el modal centrado de pausa dentro de `UnityGameView.UiCanvasTransform` (`pause.title`, `pause.subtitle`, `pause.resume`, `pause.restart`, `pause.main_menu`).
+  - `PausePresenter`: constructor `(GameManager gameManager, IPauseView view, Action onRestartRequested, Action onMainMenuRequested, ITranslationService translationService = null)`. Expone `IsPaused`, `TogglePause()`, `Pause()`, `Resume()`, `Hide()` y `Dispose()`. Al pulsar **Continuar** llama `Resume()` (`SetPaused(false)`); al pulsar **Reiniciar** oculta y reinicia Ronda 1; al pulsar **Menú Principal** oculta, llama `GameManager.StopRound()` y regresa al Menú Principal; oculta automáticamente ante `OnRoundStarted`/`OnRoundEnded`.
+- **`RoundHubPresenter` (`IDisposable`):** Constructor `(GameManager, GamePresenter, IStoreView, ITaxView, GameOverPresenter, Func<float> getBaseRoundDuration = null, ITriviaView triviaView = null, ITriviaService triviaService = null, ITranslationService translationService = null)`. Fija `AutoAdvanceOnRoundEnd = false` y (cuando Trivia está cableada) `DeferEarningsSettlement = true`. Ante `OnRoundEnded(completedRound)` oculta `GamePresenter` y muestra `ITriviaView.ShowParticipationPrompt` **sin obtener pregunta todavía**; al abstenerse liquida `G` y abre Tienda; al participar llama `LoadCurrentTriviaQuestionAsync()`, muestra `ShowLoading` -> `ShowQuestion` -> `ShowResult` aplicando `TriviaRewardCalculator` (`+25 ₩` / `-30 ₩` deuda si `G == 0`) y `GameManager.SettleRoundEarnings`; luego Tienda localizada -> Impuestos cada 5 rondas -> `GameOverPresenter` (Bancarrota o Victoria R50) o siguiente ronda.
+- **`GameOverPresenter` (`IDisposable`):** Constructor `(IGameOverView, Action onRestartRequested, Action onMainMenuRequested = null, ITranslationService translationService = null)`. Expone `ShowOutcome(bool isVictory, int finalRound, int finalBalance)` y `Hide()`; `OnRestartClicked` inicia nueva partida y `OnMainMenuClicked` regresa al Menú Principal (`MenuPresenter.Show()`).
+- **`InputView` / `InputPresenter`:** `InputPresenter` acepta parámetro opcional `Action onPauseRequested = null` y expone `OnPauseInput()`. `InputView` captura teclado (`WASD`/Flechas), `Esc` o `P` ($\rightarrow$ `InputPresenter.OnPauseInput()`), botones táctiles (D-Pad UI con `SetControlsVisible(bool)` para ocultarse cuando hay modales abiertos), swipe táctil $\rightarrow$ invoca `InputPresenter.OnMoveInput(Vector2Int)`, además de teclas debug (`1–0` $\rightarrow$ `OnDebugJumpRound`, `+`/`-`, `PageUp`/`PageDown` o `F1`/`F2` $\rightarrow$ `OnDebugStepRound`).
+- **`GameBootstrapper` (Composition Root):** Arranca siempre en el **Menú Principal** (`_menuPresenter.Show()`). Resuelve configuración efectiva desde `GameConfig` (`Resources/Config/GameConfig.asset` vía `LoadFromResourcesOrNull()`) más los campos `[Header("API & Fallback Overrides (Stage 6)")]` (`gameConfig`, `useInspectorApiOverrides`, `geminiProxyUrlOverride`, `triviaTimeoutSecondsOverride`, `translationTimeoutSecondsOverride`, `simulateOffline`), e instancia `UnityHttpClient`, `PlayerPrefsTranslationCache`, `LocalTranslationService` (`"es"`) -> `ApiTranslationService` -> `FallbackTranslationService`, `LocalJsonTriviaService(..., _translationService)` -> `GeminiTriviaService` -> `FallbackTriviaService(..., _translationService)` (con `IsOfflineSimulated()` en vivo y traducción dinámica de trivia para los 10 idiomas), `UnityMenuView`, `UnityPauseView`, `UnityTriviaView`, `UnityStoreView`, `UnityTaxView`, `UnityGameOverView` y `PausePresenter` (conectado a `GamePresenter`, `InputPresenter`, reinicio y menú principal, limpiado en `OnDestroy()`) sobre el `Canvas` compartido (`WonkaUiFactory.CurrencySymbol = "₩"`). Expone campos `[SerializeField]` de depuración en el Inspector (`startRound`, `roundDuration`, `startingBalance` y niveles `radiusLevel`, `timeLevel`, `speedLevel`, `damageLevel`, `luckLevel`) que se aplican al pulsar *Nueva Partida* y en vivo mediante `OnValidate()`.
 - **`GameLoopExecute`:** `Update()` invoca `ExecutePresenter.Tick(Time.deltaTime)` solo cuando la fase de combate está activa.
-- **`ITriviaView`:** `Show()`, `Hide()`, `ShowParticipationPrompt(int roundEarnings)` (muestra $G$ y botones *Participar* / *Abstenerse* **sin mostrar la pregunta**), `ShowLoading()`, `ShowQuestion(TriviaQuestion q)`, `ShowResult(bool isCorrect, int newEarnings, bool usedFallback)`, eventos `OnParticipateClicked`, `OnAbstainClicked`, `OnAnswerSelected(int index)`, `OnContinueClicked`.
-- **`IStoreView`:** `Show()`, `Hide()`, `RenderStore(int balance, IReadOnlyList<StoreItemDto> items, int nextTaxAmount, int roundsUntilTax)`, eventos `OnBuyUpgradeClicked(UpgradeType)`, `OnNextRoundClicked`.
-- **`ITaxView`:** `Show()`, `Hide()`, `ShowTaxPayment(int requiredAmount, int playerBalance, bool canAfford, int round)`, evento `OnConfirmTaxClicked`.
-- **`IGameOverView`:** `Show()`, `Hide()`, `RenderOutcome(bool isVictory, int finalRound, int finalBalance)`, eventos `OnRestartClicked`, `OnMainMenuClicked`.
+- **`ITriviaView` / `UnityTriviaView`:** `Show()`, `Hide()`, `ShowParticipationPrompt(int round, int roundEarnings, int zeroCorrectBonus, int zeroWrongPenalty)`, `ShowLoading()`, `ShowQuestion(TriviaQuestion question, int roundEarnings)`, `ShowResult(bool participated, bool isCorrect, int settledDelta, int newBalance, bool usedFallback)` (`UnityTriviaView` destaca `trivia.source_ai` en cian cuando `!usedFallback` y `trivia.source_local` cuando `usedFallback`), `UpdateTexts(Func<string, string> translate)`, eventos `OnParticipateClicked`, `OnAbstainClicked`, `OnAnswerSelected(int index)`, `OnContinueClicked`.
+- **`IStoreView` / `UnityStoreView`:** `Show()`, `Hide()`, `RenderStore(int balance, IReadOnlyList<StoreItemDto> items, int nextTaxAmount, int roundsUntilTax, int currentRound)`, `UpdateTexts(Func<string, string> translate)`, eventos `OnBuyUpgradeClicked(UpgradeType)`, `OnNextRoundClicked`.
+- **`ITaxView` / `UnityTaxView`:** `Show()`, `Hide()`, `ShowTaxPayment(int requiredAmount, int playerBalance, bool canAfford, int round)`, `UpdateTexts(Func<string, string> translate)`, evento `OnConfirmTaxClicked`.
+- **`IGameOverView` / `UnityGameOverView`:** `Show()`, `Hide()`, `RenderOutcome(bool isVictory, int finalRound, int finalBalance)`, `UpdateTexts(Func<string, string> translate)`, eventos `OnRestartClicked`, `OnMainMenuClicked`.
 
 ---
 
@@ -519,22 +595,21 @@ public interface ISaveStorage
 
 Una vez aprobado este plan, un coordinador puede lanzar un swarm con workers paralelos usando `workspace:"share"` (o secuenciales por dependencia) respetando estas fronteras de archivos:
 
-1. **Worker 1 — `core-model` (Etapas 2, 3, 4 y 7.5 Modelo):**
-   - **Archivos:** `Assets/Scripts/IncrementalExplosions.Core.asmdef`, `Assets/Scripts/Model/**`.
-   - **Entregable:** `Board` (20×20 `Cell[,]`), `Cell` (`List<Entity>` ordenada por `Precedence`), `Entity` (propiedades polimórficas `Precedence`, `BlocksMovement`, `CanConsumeCoins`, `IsDestructibleByExplosion`), `Player`, `Coin`, `Explosion`, `CollisionManager` + 3 subclases (`ExplosionCollision`, `EnemyCollision`, `CoinCollision`), `Enemy` + 10 subclases (`Basic`, `Evasive`, `Greedy`, `Tank`, `Ghost`, `Fast`, `Mimic`, `Immolator`, `ToothDecay`, `Teleporter`), `RoundEnemiesData`, `EnemyFactory`, `StoreManager`, `TaxManager`, `TriviaRewardCalculator`, `SaveData`/`ISaveStorage`/`LocalStorage`, `GameManager`.
+1. **Worker 1 — `core-model` (Etapas 2, 3, 4, 6 Config/Pausa y 7.5 Modelo):**
+   - **Archivos:** `Assets/Scripts/IncrementalExplosions.Core.asmdef`, `Assets/Scripts/Model/**`, `Assets/Resources/Config/GameConfig.asset`.
+   - **Entregable:** `Board` (20×20 `Cell[,]`), `Cell` (`List<Entity>` ordenada por `Precedence`), `Entity` (propiedades polimórficas `Precedence`, `BlocksMovement`, `CanConsumeCoins`, `IsDestructibleByExplosion`), `Player`, `Coin`, `Explosion`, `CollisionManager` + 3 subclases (`ExplosionCollision`, `EnemyCollision`, `CoinCollision`), `Enemy` + 10 subclases (`Basic`, `Evasive`, `Greedy`, `Tank`, `Ghost`, `Fast`, `Mimic`, `Immolator`, `ToothDecay`, `Teleporter`), `RoundEnemiesData`, `EnemyFactory`, `StoreManager`, `TaxManager`, `TriviaRewardCalculator`, `GameConfig`, `SaveData`/`ISaveStorage`/`LocalStorage`, `GameManager` (con `IsPaused`, `SetPaused`, `StopRound`).
 
 2. **Worker 2 — `external-services` (Etapas 5 y 6 Servicios + JSONs):**
-   - **Archivos:** `Assets/Scripts/Services/**`, `Assets/Resources/Data/trivia_bank.json`, `Assets/Resources/Data/i18n_fallback.json`, `Assets/Scripts/Model/Config/GameConfig.cs`.
-   - **Entregable:** `ITriviaService` (`GeminiTriviaService` + `LocalJsonTriviaService` + `FallbackTriviaService`), `ITranslationService` (`ApiTranslationService` + `LocalTranslationService` + `FallbackTranslationService`), banco JSON de ≥50 preguntas (dificultad 1–50, ES/EN) y diccionario ES/EN completo.
-   - **Extra:** Carpeta `proxy-example/` (o doc breve) con un Cloudflare Worker mínimo de ejemplo para el proxy de Gemini.
+   - **Archivos:** `Assets/Scripts/Services/**`, `Assets/Resources/Data/trivia_bank.json`, `Assets/Resources/Data/i18n_fallback.json`, `proxy-example/**`.
+   - **Entregable:** `HttpResponse`, `IHttpClient`, `UnityHttpClient`, `ITranslationCache`, `PlayerPrefsTranslationCache`, `ITriviaService` (`LocalJsonTriviaService` en Etapa 5+6.1; `GeminiTriviaService` + `FallbackTriviaService` en Etapa 6+6.1 con traducción a los 10 idiomas), `SupportedLanguages` (10 idiomas), `ITranslationService` (`LocalTranslationService` en Etapa 5; `ApiTranslationService` con `_dynamicTextCache` + fallback individual de `\n` + `FallbackTranslationService` en Etapa 6+6.1), banco JSON de 60 preguntas (dificultad 1–50, ES/EN), diccionario ES/EN completo (`73` claves con `pause.*`) y `proxy-example/` (`cloudflare-worker.js`, `vercel-api-trivia.js`, `README.md`) con `LANGUAGE_NAMES` y cero claves embebidas.
 
 3. **Worker 3 — `presenters-and-tests` (MVP Presentadores + EditMode Tests):**
    - **Archivos:** `Assets/Scripts/Presenters/**`, `Tests/EditMode/**`.
-   - **Entregable:** `MenuPresenter`, `GamePresenter`, `ExecutePresenter`, `InputPresenter`, `RoundHubPresenter`, `GameOverPresenter`, `IAppNavigator` + interfaces `I*View` + suite completa de tests EditMode cubriendo `Board`, colisiones (`Explosion`, `Coin`, `Enemy`), comportamientos de los 10 enemigos (incluyendo `ToothDecay` + moneda quebradiza, `Immolator`, `Ghost`, `Teleporter`, `Mimic`), `StoreManager`, `TaxManager`, `LocalStorage` y fallbacks de Trivia/Traducción.
+   - **Entregable:** `MenuPresenter`, `GamePresenter`, `ExecutePresenter`, `InputPresenter`, `PausePresenter`, `RoundHubPresenter`, `GameOverPresenter`, `StoreItemDto` + interfaces `I*View` (`IMenuView`, `IGameView`, `IPauseView`, `ITriviaView`, `IStoreView`, `ITaxView`, `IGameOverView`) + suite completa de tests EditMode (`Stage2CoreTests`, `Stage3EnemyTests`, `Stage4EconomyTests`, `Stage5LocalServicesAndFlowTests`, `Stage6ApiServicesTests` con 10 tests, etc.).
 
 4. **Worker 4 — `unity-views-and-scene` (Vistas Unity, Temática Wonka, UI Responsiva y WebGL):**
-   - **Archivos:** `Assets/Scripts/Views/**`, `Assets/Scripts/Views/IncrementalExplosions.Views.asmdef`, `Assets/Scenes/MainScene.unity` (y prefabs/sprites simples generados o configurados para la grilla 20×20 y temática Charlie & the Chocolate Factory).
-   - **Entregable:** `GameBootstrapper`, `GameLoopExecute`, `InputView` (teclado + D-pad táctil + swipe), `UnityMenuView`, `UnityGameView`, `UnityTriviaView`, `UnityStoreView`, `UnityTaxView`, `UnityGameOverView` con `CanvasScaler` (*Scale With Screen Size*) responsivo para desktop y móvil, Build Settings con `MainScene.unity` y verificación de compilación WebGL.
+   - **Archivos:** `Assets/Scripts/Views/**`, `Assets/Scripts/Views/IncrementalExplosions.Views.asmdef`, `Assets/Scenes/SampleScene.unity` (y `Assets/Sprites/` para sprites personalizados con fallback procedural).
+   - **Entregable:** `WonkaUiFactory` (incluyendo fuente multi-escritura), `GameBootstrapper` (con `GameConfig`, overrides API, `PausePresenter` y traductor para Trivia), `GameLoopExecute`, `InputView` (teclado + `Esc`/`P` + D-pad táctil + swipe + debug), `UnityMenuView` (dropdown colapsable de 10 idiomas + estado de carga), `UnityGameView` (con `PauseButton`), `UnityPauseView`, `UnityTriviaView`, `UnityStoreView`, `UnityTaxView`, `UnityGameOverView` con `CanvasScaler` (*Scale With Screen Size*) responsivo para desktop y móvil y verificación de compilación WebGL.
 
 ---
 
