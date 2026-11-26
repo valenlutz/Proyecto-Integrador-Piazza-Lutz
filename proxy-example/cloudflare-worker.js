@@ -18,7 +18,7 @@ const CORS_HEADERS = {
   "Access-Control-Allow-Headers": "Content-Type, Accept",
 };
 
-const MODEL_NAME = "gemini-2.5-flash";
+const MODEL_NAME = "gemini-3.1-flash-lite";
 
 const LANGUAGE_NAMES = {
   es: "Spanish",
@@ -79,6 +79,8 @@ export default {
       contents: [{ role: "user", parts: [{ text: prompt }] }],
       generationConfig: {
         temperature: 0.9,
+        maxOutputTokens: 256,
+        thinkingConfig: { thinkingLevel: "minimal" },
         responseMimeType: "application/json",
         responseSchema: {
           type: "OBJECT",

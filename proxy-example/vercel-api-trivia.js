@@ -11,7 +11,7 @@
  *   { "question": "...", "options": ["A","B","C","D"], "correctIndex": 0..3, "difficulty": 1..50 }
  */
 
-const MODEL_NAME = "gemini-2.5-flash";
+const MODEL_NAME = "gemini-3.1-flash-lite";
 
 const LANGUAGE_NAMES = {
   es: "Spanish",
@@ -73,6 +73,8 @@ export default async function handler(req, res) {
     contents: [{ role: "user", parts: [{ text: prompt }] }],
     generationConfig: {
       temperature: 0.9,
+      maxOutputTokens: 256,
+      thinkingConfig: { thinkingLevel: "minimal" },
       responseMimeType: "application/json",
       responseSchema: {
         type: "OBJECT",
