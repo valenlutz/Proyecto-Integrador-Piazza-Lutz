@@ -7,23 +7,13 @@ namespace IncrementalExplosions.Model
     public class GameManager
     {
         public const int MaxRound = 50;
-        public const int MinEnemySpawnDistanceFromPlayer = 3;
-        private const float TimerEpsilon = 1e-5f;
+        public const int MinEnemySpawnDistanceFromPlayer = WaveSpawner.MinEnemySpawnDistanceFromPlayer;
 
-        private static readonly Vector2Int[] CardinalDirections =
-        {
-            Vector2Int.up,
-            Vector2Int.down,
-            Vector2Int.left,
-            Vector2Int.right
-        };
-
-        private readonly List<Explosion> activeExplosions = new List<Explosion>();
         private readonly List<Enemy> enemies = new List<Enemy>();
-        private readonly Queue<EnemyType> pendingWaveSpawns = new Queue<EnemyType>();
         private readonly System.Random rng;
+        private readonly IWaveSpawner waveSpawner;
+        private readonly IExplosionSystem explosionSystem;
         private bool spawnEnemiesEnabled;
-        private float waveSpawnTimer;
 
         public Board Board { get; }
         public Player Player { get; }
@@ -32,8 +22,8 @@ namespace IncrementalExplosions.Model
         public IEnemyFactory EnemyFactory { get; }
         public RoundEnemiesData RoundEnemiesData { get; }
         public int CurrentRound { get; private set; } = 1;
-        public int CurrentWaveIndex { get; private set; }
-        public int PendingWaveSpawnCount => pendingWaveSpawns.Count;
+        public int CurrentWaveIndex => waveSpawner.CurrentWaveIndex;
+        public int PendingWaveSpawnCount => waveSpawner.PendingCount;
         public float RoundDuration { get; set; } = GameBalanceConfig.BaseRoundDuration;
         public float RoundTimeRemaining { get; private set; }
         public bool IsRoundActive { get; private set; }
@@ -42,12 +32,11 @@ namespace IncrementalExplosions.Model
         public bool AutoAdvanceOnRoundEnd { get; set; } = true;
         public bool DeferEarningsSettlement { get; set; }
 
-        public IReadOnlyList<Explosion> ActiveExplosions => activeExplosions;
+        public IReadOnlyList<Explosion> ActiveExplosions => explosionSystem.ActiveExplosions;
         public IReadOnlyList<Enemy> Enemies => enemies;
 
         public event Action OnStateChanged;
         public event Action<int> OnRoundStarted;
-        public event Action<IReadOnlyList<Vector2Int>> OnExplosionTriggered;
         public event Action<IReadOnlyList<Vector2Int>, bool> OnExplosionTriggeredWithCrit;
         public event Action<IReadOnlyList<Vector2Int>> OnImmolatorDetonated;
         public event Action<Coin> OnCoinCollectedEvent;
@@ -57,14 +46,78 @@ namespace IncrementalExplosions.Model
         public event Action<int> OnRoundEnded;
 
         public GameManager(int width = Board.DefaultWidth, int height = Board.DefaultHeight, System.Random rng = null)
+            : this(CreateDefaultDependencies(width, height, rng))
         {
+        }
+
+        public GameManager(
+            Board board,
+            Player player,
+            StoreManager store,
+            TaxManager tax,
+            RoundEnemiesData roundEnemiesData,
+            IEnemyFactory enemyFactory,
+            IWaveSpawner waveSpawner,
+            IExplosionSystem explosionSystem,
+            System.Random rng = null)
+        {
+            Board = board ?? throw new ArgumentNullException(nameof(board));
+            Player = player ?? throw new ArgumentNullException(nameof(player));
+            Store = store ?? throw new ArgumentNullException(nameof(store));
+            Tax = tax ?? throw new ArgumentNullException(nameof(tax));
+            RoundEnemiesData = roundEnemiesData ?? throw new ArgumentNullException(nameof(roundEnemiesData));
+            EnemyFactory = enemyFactory ?? throw new ArgumentNullException(nameof(enemyFactory));
+            this.waveSpawner = waveSpawner ?? throw new ArgumentNullException(nameof(waveSpawner));
+            this.explosionSystem = explosionSystem ?? throw new ArgumentNullException(nameof(explosionSystem));
             this.rng = rng ?? new System.Random();
-            Board = new Board(width, height);
-            Player = new Player();
-            Store = new StoreManager();
-            Tax = new TaxManager();
-            RoundEnemiesData = new RoundEnemiesData(this.rng);
-            EnemyFactory = new EnemyFactory(RoundEnemiesData, this.rng);
+        }
+
+        private GameManager((
+            Board board,
+            Player player,
+            StoreManager store,
+            TaxManager tax,
+            RoundEnemiesData roundEnemiesData,
+            IEnemyFactory enemyFactory,
+            IWaveSpawner waveSpawner,
+            IExplosionSystem explosionSystem,
+            System.Random rng) deps)
+            : this(
+                deps.board,
+                deps.player,
+                deps.store,
+                deps.tax,
+                deps.roundEnemiesData,
+                deps.enemyFactory,
+                deps.waveSpawner,
+                deps.explosionSystem,
+                deps.rng)
+        {
+        }
+
+        private static (
+            Board board,
+            Player player,
+            StoreManager store,
+            TaxManager tax,
+            RoundEnemiesData roundEnemiesData,
+            IEnemyFactory enemyFactory,
+            IWaveSpawner waveSpawner,
+            IExplosionSystem explosionSystem,
+            System.Random rng) CreateDefaultDependencies(int width, int height, System.Random rng)
+        {
+            System.Random sharedRng = rng ?? new System.Random();
+            var roundData = new RoundEnemiesData(sharedRng);
+            return (
+                new Board(width, height),
+                new Player(),
+                new StoreManager(),
+                new TaxManager(),
+                roundData,
+                new EnemyFactory(roundData, sharedRng),
+                new WaveSpawner(roundData, sharedRng),
+                new ExplosionSystem(sharedRng),
+                sharedRng);
         }
 
         public void StartNewGame(bool spawnEnemies = true, float baseRoundDuration = GameBalanceConfig.BaseRoundDuration)
@@ -79,14 +132,12 @@ namespace IncrementalExplosions.Model
         public void StartRound(int roundNumber = 1, bool spawnTestCoins = false, bool spawnEnemies = false)
         {
             Board.Clear();
-            activeExplosions.Clear();
+            explosionSystem.Clear();
             enemies.Clear();
-            pendingWaveSpawns.Clear();
-            waveSpawnTimer = 0f;
+            waveSpawner.Reset();
             TotalDamageDealtThisRound = 0;
 
-            CurrentRound = Mathf.Clamp(roundNumber, 1, MaxRound);
-            CurrentWaveIndex = 0;
+            CurrentRound = ClampInt(roundNumber, 1, MaxRound);
             spawnEnemiesEnabled = spawnEnemies;
             RoundTimeRemaining = RoundDuration;
             IsRoundActive = true;
@@ -96,14 +147,9 @@ namespace IncrementalExplosions.Model
             Player.ResetForRound(spawnPos);
             Board.SpawnEntity(Player, spawnPos, this);
 
-            if (spawnTestCoins)
-            {
-                SpawnStage2TestCoins(spawnPos);
-            }
-
             if (spawnEnemiesEnabled)
             {
-                SpawnCurrentWave();
+                waveSpawner.StartWave(CurrentRound, Board, Player.Position, SpawnWaveEnemy);
             }
 
             OnRoundStarted?.Invoke(CurrentRound);
@@ -112,7 +158,7 @@ namespace IncrementalExplosions.Model
 
         public void JumpToRound(int roundNumber)
         {
-            int clamped = Mathf.Clamp(roundNumber, 1, MaxRound);
+            int clamped = ClampInt(roundNumber, 1, MaxRound);
             Tax.SyncForRound(clamped);
             StartRound(clamped, spawnTestCoins: false, spawnEnemies: true);
         }
@@ -133,42 +179,32 @@ namespace IncrementalExplosions.Model
         {
             IsRoundActive = false;
             IsPaused = false;
-            activeExplosions.Clear();
+            explosionSystem.Clear();
             enemies.Clear();
-            pendingWaveSpawns.Clear();
-            waveSpawnTimer = 0f;
+            waveSpawner.Reset();
             Board.Clear();
             OnStateChanged?.Invoke();
         }
 
         public void ApplyUpgradesFromStore(float baseRoundDuration = GameBalanceConfig.BaseRoundDuration)
         {
-            int radiusLevel = Store.GetLevel(UpgradeType.Radius);
-            int timeLevel = Store.GetLevel(UpgradeType.Time);
-            int speedLevel = Store.GetLevel(UpgradeType.Speed);
-            int damageLevel = Store.GetLevel(UpgradeType.Damage);
-            int luckLevel = Store.GetLevel(UpgradeType.Luck);
-
-            RoundDuration = Mathf.Max(1f, baseRoundDuration + timeLevel * GameBalanceConfig.TimePerLevel);
-            Player.ExplosionRadius = GameBalanceConfig.BaseExplosionRadius + radiusLevel * GameBalanceConfig.RadiusPerLevel;
-            Player.ExplosionDamage = GameBalanceConfig.BaseExplosionDamage + damageLevel * GameBalanceConfig.DamagePerLevel;
-            Player.ExplosionCooldown = Mathf.Max(
-                GameBalanceConfig.MinExplosionCooldown,
-                GameBalanceConfig.BaseExplosionCooldown * Mathf.Pow(GameBalanceConfig.SpeedCooldownMultiplier, speedLevel));
-            Player.ExplosionCooldownRemaining = Mathf.Min(Player.ExplosionCooldownRemaining, Player.ExplosionCooldown);
-            Player.LuckLevel = luckLevel;
+            PlayerCombatStats stats = PlayerStatsCalculator.Calculate(Store, baseRoundDuration);
+            RoundDuration = stats.RoundDuration;
+            Player.ExplosionRadius = stats.ExplosionRadius;
+            Player.ExplosionDamage = stats.ExplosionDamage;
+            Player.ExplosionCooldown = stats.ExplosionCooldown;
+            Player.ExplosionCooldownRemaining = Math.Min(Player.ExplosionCooldownRemaining, Player.ExplosionCooldown);
+            Player.LuckLevel = stats.LuckLevel;
         }
 
         public float GetCritChance()
         {
-            return Mathf.Min(
-                GameBalanceConfig.MaxCritChance,
-                GameBalanceConfig.BaseCritChance + Player.LuckLevel * GameBalanceConfig.CritChancePerLuckLevel);
+            return PlayerStatsCalculator.CalculateCritChance(Player.LuckLevel);
         }
 
         public void RecordDamageDealt(int amount)
         {
-            TotalDamageDealtThisRound += Mathf.Max(0, amount);
+            TotalDamageDealtThisRound += Math.Max(0, amount);
         }
 
         public void SettleRoundEarnings(int settledDelta)
@@ -180,8 +216,8 @@ namespace IncrementalExplosions.Model
 
         public void SetDebugRoundDuration(float duration, bool resetRemainingIfLargerOrChanged = false)
         {
-            float clamped = Mathf.Max(1f, duration);
-            bool changed = !Mathf.Approximately(RoundDuration, clamped);
+            float clamped = Math.Max(1f, duration);
+            bool changed = !Approximately(RoundDuration, clamped);
             RoundDuration = clamped;
 
             if (resetRemainingIfLargerOrChanged && changed)
@@ -192,15 +228,6 @@ namespace IncrementalExplosions.Model
             {
                 RoundTimeRemaining = clamped;
             }
-        }
-
-        public void ApplyDebugPlayerStats(int explosionRadius, int explosionDamage, float explosionCooldown, int luckLevel)
-        {
-            Player.ExplosionRadius = Mathf.Max(1, explosionRadius);
-            Player.ExplosionDamage = Mathf.Max(1, explosionDamage);
-            Player.ExplosionCooldown = Mathf.Max(0.1f, explosionCooldown);
-            Player.ExplosionCooldownRemaining = Mathf.Min(Player.ExplosionCooldownRemaining, Player.ExplosionCooldown);
-            Player.LuckLevel = Mathf.Max(0, luckLevel);
         }
 
         public Enemy SpawnEnemy(EnemyType type, Vector2Int pos, bool applyVariation = false)
@@ -243,86 +270,20 @@ namespace IncrementalExplosions.Model
 
             float dt = deltaTime < 0f ? 0f : deltaTime;
 
-            Player.MoveCooldownRemaining = Mathf.Max(0f, Player.MoveCooldownRemaining - dt);
-            Player.ExplosionCooldownRemaining = Mathf.Max(0f, Player.ExplosionCooldownRemaining - dt);
+            TickPlayerCooldowns(dt);
+            TickExplosions(dt);
 
-            for (int i = activeExplosions.Count - 1; i >= 0; i--)
+            if (spawnEnemiesEnabled)
             {
-                Explosion explosion = activeExplosions[i];
-                explosion.Tick(dt);
-                if (explosion.IsExpired)
-                {
-                    Board.RemoveEntity(explosion);
-                    activeExplosions.RemoveAt(i);
-                }
+                waveSpawner.Tick(dt, CurrentRound, enemies.Count, Board, Player.Position, SpawnWaveEnemy);
             }
 
-            if (Player.ExplosionCooldownRemaining <= 0f)
-            {
-                TriggerCrossExplosion();
-                Player.ExplosionCooldownRemaining = Player.ExplosionCooldown;
-            }
+            TickEnemies(dt);
 
-            if (spawnEnemiesEnabled && pendingWaveSpawns.Count > 0)
-            {
-                waveSpawnTimer -= dt;
-                while (pendingWaveSpawns.Count > 0 && waveSpawnTimer <= TimerEpsilon)
-                {
-                    TrySpawnNextPendingEnemy();
-                    waveSpawnTimer += GameBalanceConfig.WaveSpawnInterval;
-                }
-
-                if (pendingWaveSpawns.Count == 0)
-                {
-                    waveSpawnTimer = 0f;
-                }
-            }
-
-            var enemySnapshot = new List<Enemy>(enemies);
-            foreach (Enemy enemy in enemySnapshot)
-            {
-                if (enemy.IsAlive)
-                {
-                    enemy.Tick(dt, this);
-                }
-            }
-
-            if (spawnEnemiesEnabled && enemies.Count == 0 && pendingWaveSpawns.Count == 0)
-            {
-                CurrentWaveIndex++;
-                SpawnCurrentWave();
-            }
-
-            RoundTimeRemaining = Mathf.Max(0f, RoundTimeRemaining - dt);
+            RoundTimeRemaining = Math.Max(0f, RoundTimeRemaining - dt);
             if (RoundTimeRemaining <= 0f)
             {
-                int endedRound = CurrentRound;
-                IsRoundActive = false;
-
-                if (!AutoAdvanceOnRoundEnd)
-                {
-                    if (spawnEnemiesEnabled && !DeferEarningsSettlement)
-                    {
-                        Player.Balance += Player.RoundEarnings;
-                    }
-
-                    OnRoundEnded?.Invoke(endedRound);
-                    return;
-                }
-
-                if (spawnEnemiesEnabled)
-                {
-                    Player.Balance += Player.RoundEarnings;
-                    OnRoundEnded?.Invoke(endedRound);
-                    int nextRound = endedRound >= MaxRound ? 1 : endedRound + 1;
-                    StartRound(nextRound, spawnTestCoins: false, spawnEnemies: true);
-                }
-                else
-                {
-                    OnRoundEnded?.Invoke(endedRound);
-                    StartRound(1, spawnTestCoins: false, spawnEnemies: false);
-                }
-
+                HandleRoundExpired();
                 return;
             }
 
@@ -331,36 +292,20 @@ namespace IncrementalExplosions.Model
 
         public List<Vector2Int> TriggerCrossExplosion()
         {
-            var affectedCells = new List<Vector2Int>();
-            Vector2Int center = Player.Position;
-            bool isCritical = rng.NextDouble() < GetCritChance();
-            int damage = isCritical ? Player.ExplosionDamage * 2 : Player.ExplosionDamage;
-
-            SpawnExplosionAt(center, damage, isCritical, affectedCells);
-
-            foreach (Vector2Int dir in CardinalDirections)
-            {
-                for (int step = 1; step <= Player.ExplosionRadius; step++)
-                {
-                    Vector2Int targetPos = center + dir * step;
-                    if (!Board.IsInside(targetPos))
-                    {
-                        break;
-                    }
-
-                    SpawnExplosionAt(targetPos, damage, isCritical, affectedCells);
-                }
-            }
+            List<Vector2Int> affectedCells = explosionSystem.TriggerCrossExplosion(
+                Board,
+                Player,
+                this,
+                out bool isCritical);
 
             OnExplosionTriggeredWithCrit?.Invoke(affectedCells, isCritical);
-            OnExplosionTriggered?.Invoke(affectedCells);
             OnStateChanged?.Invoke();
             return affectedCells;
         }
 
         public bool TryMovePlayer(Vector2Int direction)
         {
-            if (!IsRoundActive || IsPaused || activeExplosions.Count > 0 || direction == Vector2Int.zero || Player.MoveCooldownRemaining > 0f)
+            if (!IsRoundActive || IsPaused || explosionSystem.HasActiveExplosions || direction == Vector2Int.zero || Player.MoveCooldownRemaining > 0f)
             {
                 return false;
             }
@@ -368,27 +313,13 @@ namespace IncrementalExplosions.Model
             Player.Direction = direction;
             Vector2Int targetPos = Player.Position + direction;
 
-            if (!Board.IsInside(targetPos))
-            {
-                return false;
-            }
-
-            if (!Board.TryMoveEntity(Player, targetPos, this))
+            if (!Board.IsInside(targetPos) || !Board.TryMoveEntity(Player, targetPos, this))
             {
                 return false;
             }
 
             Player.MoveCooldownRemaining = GameBalanceConfig.PlayerMoveCooldown;
-
-            var enemySnapshot = new List<Enemy>(enemies);
-            foreach (Enemy enemy in enemySnapshot)
-            {
-                if (enemy.IsAlive)
-                {
-                    enemy.OnPlayerMoved(direction, this);
-                }
-            }
-
+            NotifyEnemiesPlayerMoved(direction);
             OnStateChanged?.Invoke();
             return true;
         }
@@ -422,136 +353,110 @@ namespace IncrementalExplosions.Model
 
             if (dropCoins && enemy != null)
             {
-                int dropCount = enemy.GetCoinDropCount(rng);
-                for (int i = 0; i < dropCount; i++)
-                {
-                    CoinType coinType = enemy.RollCoinType(Player.LuckLevel, rng);
-                    Cell dropCell = Board.GetRandomCoinDropCell(enemy.Position, rng);
-                    if (dropCell != null)
-                    {
-                        Board.SpawnEntity(new Coin((int)coinType, coinType), dropCell.Coordinates, this);
-                    }
-                }
+                DropEnemyCoins(enemy);
             }
 
             OnEnemyKilledEvent?.Invoke(enemy, dropCoins);
         }
 
-        private void SpawnCurrentWave()
+        private void TickPlayerCooldowns(float dt)
         {
-            Dictionary<EnemyType, int> wave = RoundEnemiesData.BuildWave(CurrentRound, CurrentWaveIndex, rng);
-            var waveList = new List<EnemyType>();
+            Player.MoveCooldownRemaining = Math.Max(0f, Player.MoveCooldownRemaining - dt);
+            Player.ExplosionCooldownRemaining = Math.Max(0f, Player.ExplosionCooldownRemaining - dt);
+        }
 
-            foreach (KeyValuePair<EnemyType, int> entry in wave)
+        private void TickExplosions(float dt)
+        {
+            explosionSystem.Tick(dt, Board);
+
+            if (Player.ExplosionCooldownRemaining <= 0f)
             {
-                for (int i = 0; i < entry.Value; i++)
+                TriggerCrossExplosion();
+                Player.ExplosionCooldownRemaining = Player.ExplosionCooldown;
+            }
+        }
+
+        private void TickEnemies(float dt)
+        {
+            var enemySnapshot = new List<Enemy>(enemies);
+            foreach (Enemy enemy in enemySnapshot)
+            {
+                if (enemy.IsAlive)
                 {
-                    waveList.Add(entry.Key);
+                    enemy.Tick(dt, this);
                 }
             }
-
-            for (int i = waveList.Count - 1; i > 0; i--)
-            {
-                int swapIndex = rng.Next(i + 1);
-                EnemyType temp = waveList[i];
-                waveList[i] = waveList[swapIndex];
-                waveList[swapIndex] = temp;
-            }
-
-            foreach (EnemyType type in waveList)
-            {
-                pendingWaveSpawns.Enqueue(type);
-            }
-
-            TrySpawnNextPendingEnemy();
-            waveSpawnTimer = pendingWaveSpawns.Count > 0 ? GameBalanceConfig.WaveSpawnInterval : 0f;
         }
 
-        private bool TrySpawnNextPendingEnemy()
+        private void HandleRoundExpired()
         {
-            if (pendingWaveSpawns.Count == 0)
+            int endedRound = CurrentRound;
+            IsRoundActive = false;
+
+            if (!AutoAdvanceOnRoundEnd)
             {
-                return false;
-            }
-
-            EnemyType nextType = pendingWaveSpawns.Dequeue();
-            List<Vector2Int> candidates = GetAvailableEnemySpawnCells();
-
-            if (candidates.Count > 0)
-            {
-                Vector2Int pos = candidates[rng.Next(candidates.Count)];
-                return SpawnEnemy(nextType, pos, applyVariation: true) != null;
-            }
-
-            Cell fallback = Board.GetRandomCellWithoutBlockingEntity(Player.Position, rng);
-            if (fallback != null)
-            {
-                return SpawnEnemy(nextType, fallback.Coordinates, applyVariation: true) != null;
-            }
-
-            return false;
-        }
-
-        private List<Vector2Int> GetAvailableEnemySpawnCells()
-        {
-            var candidates = new List<Vector2Int>();
-            Vector2Int playerPos = Player.Position;
-
-            for (int x = 0; x < Board.Width; x++)
-            {
-                for (int y = 0; y < Board.Height; y++)
+                if (spawnEnemiesEnabled && !DeferEarningsSettlement)
                 {
-                    int manhattan = Mathf.Abs(x - playerPos.x) + Mathf.Abs(y - playerPos.y);
-                    if (manhattan < MinEnemySpawnDistanceFromPlayer)
-                    {
-                        continue;
-                    }
-
-                    Cell cell = Board.GetCell(x, y);
-                    if (!cell.HasBlockingEntity())
-                    {
-                        candidates.Add(cell.Coordinates);
-                    }
+                    Player.Balance += Player.RoundEarnings;
                 }
-            }
 
-            return candidates;
-        }
-
-        private void SpawnExplosionAt(Vector2Int pos, int damage, bool isCritical, List<Vector2Int> affectedCells)
-        {
-            if (!Board.IsInside(pos))
-            {
+                OnRoundEnded?.Invoke(endedRound);
                 return;
             }
 
-            var explosion = new Explosion(damage, GameBalanceConfig.ExplosionDuration, isCritical);
-            activeExplosions.Add(explosion);
-            Board.SpawnEntity(explosion, pos, this);
-            affectedCells.Add(pos);
+            if (spawnEnemiesEnabled)
+            {
+                Player.Balance += Player.RoundEarnings;
+                OnRoundEnded?.Invoke(endedRound);
+                int nextRound = endedRound >= MaxRound ? 1 : endedRound + 1;
+                StartRound(nextRound, spawnTestCoins: false, spawnEnemies: true);
+            }
+            else
+            {
+                OnRoundEnded?.Invoke(endedRound);
+                StartRound(1, spawnTestCoins: false, spawnEnemies: false);
+            }
         }
 
-        private void SpawnStage2TestCoins(Vector2Int playerPos)
+        private void NotifyEnemiesPlayerMoved(Vector2Int direction)
         {
-            var testCoins = new (Vector2Int offset, CoinType type)[]
+            var enemySnapshot = new List<Enemy>(enemies);
+            foreach (Enemy enemy in enemySnapshot)
             {
-                (new Vector2Int(2, 0), CoinType.Bronze),
-                (new Vector2Int(-2, 0), CoinType.Bronze),
-                (new Vector2Int(0, 3), CoinType.Silver),
-                (new Vector2Int(0, -3), CoinType.Silver),
-                (new Vector2Int(4, 4), CoinType.Gold),
-                (new Vector2Int(-4, -4), CoinType.Gold),
-                (new Vector2Int(-5, 5), CoinType.GoldenTicket)
-            };
-
-            foreach ((Vector2Int offset, CoinType type) in testCoins)
-            {
-                Vector2Int pos = playerPos + offset;
-                if (Board.IsInside(pos) && pos != playerPos)
+                if (enemy.IsAlive)
                 {
-                    Board.SpawnEntity(new Coin((int)type, type), pos, this);
+                    enemy.OnPlayerMoved(direction, this);
                 }
             }
+        }
+
+        private void DropEnemyCoins(Enemy enemy)
+        {
+            int dropCount = enemy.GetCoinDropCount(rng);
+            for (int i = 0; i < dropCount; i++)
+            {
+                CoinType coinType = enemy.RollCoinType(Player.LuckLevel, rng);
+                Cell dropCell = Board.GetRandomCoinDropCell(enemy.Position, rng);
+                if (dropCell != null)
+                {
+                    Board.SpawnEntity(new Coin((int)coinType, coinType), dropCell.Coordinates, this);
+                }
+            }
+        }
+
+        private Enemy SpawnWaveEnemy(EnemyType type, Vector2Int pos, bool applyVariation)
+        {
+            return SpawnEnemy(type, pos, applyVariation);
+        }
+
+        private static int ClampInt(int value, int min, int max)
+        {
+            return value < min ? min : (value > max ? max : value);
+        }
+
+        private static bool Approximately(float a, float b)
+        {
+            return Math.Abs(a - b) <= 1e-6f;
         }
     }
 }
