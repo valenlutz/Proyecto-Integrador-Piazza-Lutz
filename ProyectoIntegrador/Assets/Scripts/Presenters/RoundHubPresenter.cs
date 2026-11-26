@@ -1,45 +1,39 @@
 using System;
-using System.Collections.Generic;
 using System.Threading.Tasks;
 using IncrementalExplosions.Model;
 using IncrementalExplosions.Services;
 
 namespace IncrementalExplosions.Presenters
 {
+    public enum RoundHubPhase
+    {
+        Combat,
+        Trivia,
+        Store,
+        Tax,
+        GameOver
+    }
+
     /// <summary>
     /// Coordinates between-round transitions across Trivia, Store, periodic Tax audit, Victory/Bankruptcy, and next round.
     /// </summary>
     public class RoundHubPresenter : IDisposable
     {
-        private static readonly (
-            UpgradeType Type,
-            string NameKey,
-            string DescKey,
-            string DefaultName,
-            string DefaultDesc)[] UpgradeCatalog =
-        {
-            (UpgradeType.Radius, "upgrade.radius.name", "upgrade.radius.desc", "Blast Radius", "+1 cell cross explosion arm length"),
-            (UpgradeType.Time, "upgrade.time.name", "upgrade.time.desc", "Round Time", "+3s per round duration"),
-            (UpgradeType.Speed, "upgrade.speed.name", "upgrade.speed.desc", "Fuse Speed", "-12% explosion cooldown (min 0.30s)"),
-            (UpgradeType.Damage, "upgrade.damage.name", "upgrade.damage.desc", "Candy Power", "+12 explosion damage per level"),
-            (UpgradeType.Luck, "upgrade.luck.name", "upgrade.luck.desc", "Golden Luck", "+4% crit chance (2x dmg) & better coins")
-        };
-
         private readonly GameManager _gameManager;
-        private readonly GamePresenter _gamePresenter;
-        private readonly IStoreView _storeView;
-        private readonly ITaxView _taxView;
-        private readonly GameOverPresenter _gameOverPresenter;
-        private readonly Func<float> _getBaseRoundDuration;
-        private readonly ITriviaView _triviaView;
-        private readonly ITriviaService _triviaService;
-        private readonly ITranslationService _translationService;
-        private readonly TriviaRewardCalculator _rewardCalculator = new TriviaRewardCalculator();
+        private readonly StorePresenter _storePresenter;
+        private readonly TaxPresenter _taxPresenter;
+        private readonly TriviaPresenter _triviaPresenter;
+        private readonly Action _showGame;
+        private readonly Action _hideGame;
+        private readonly Action _refreshGame;
+        private readonly Action<bool, int, int> _showGameOver;
+        private readonly Action _hideGameOver;
+        private readonly bool _ownsChildPresenters;
 
         private int _completedRound;
-        private int _pendingRoundEarnings;
-        private TriviaQuestion _currentQuestion;
         private bool _disposed;
+
+        public RoundHubPhase Phase { get; private set; } = RoundHubPhase.Combat;
 
         public RoundHubPresenter(
             GameManager gameManager,
@@ -51,63 +45,83 @@ namespace IncrementalExplosions.Presenters
             ITriviaView triviaView = null,
             ITriviaService triviaService = null,
             ITranslationService translationService = null)
+            : this(
+                gameManager ?? throw new ArgumentNullException(nameof(gameManager)),
+                new StorePresenter(
+                    storeView ?? throw new ArgumentNullException(nameof(storeView)),
+                    gameManager.Store,
+                    gameManager.Tax,
+                    gameManager.Player,
+                    gameManager.ApplyUpgradesFromStore,
+                    getBaseRoundDuration,
+                    translationService),
+                new TaxPresenter(
+                    taxView ?? throw new ArgumentNullException(nameof(taxView)),
+                    gameManager.Tax,
+                    gameManager.Player,
+                    translationService),
+                triviaView != null && triviaService != null
+                    ? new TriviaPresenter(
+                        triviaView,
+                        triviaService,
+                        delta =>
+                        {
+                            gameManager.SettleRoundEarnings(delta);
+                            return gameManager.Player.Balance;
+                        },
+                        translationService: translationService)
+                    : null,
+                (gamePresenter ?? throw new ArgumentNullException(nameof(gamePresenter))).Show,
+                gamePresenter.Hide,
+                gamePresenter.RefreshView,
+                (gameOverPresenter ?? throw new ArgumentNullException(nameof(gameOverPresenter))).ShowOutcome,
+                gameOverPresenter.Hide,
+                ownsChildPresenters: true)
+        {
+        }
+
+        public RoundHubPresenter(
+            GameManager gameManager,
+            StorePresenter storePresenter,
+            TaxPresenter taxPresenter,
+            TriviaPresenter triviaPresenter,
+            Action showGame,
+            Action hideGame,
+            Action refreshGame,
+            Action<bool, int, int> showGameOver,
+            Action hideGameOver,
+            bool ownsChildPresenters = false)
         {
             _gameManager = gameManager ?? throw new ArgumentNullException(nameof(gameManager));
-            _gamePresenter = gamePresenter ?? throw new ArgumentNullException(nameof(gamePresenter));
-            _storeView = storeView ?? throw new ArgumentNullException(nameof(storeView));
-            _taxView = taxView ?? throw new ArgumentNullException(nameof(taxView));
-            _gameOverPresenter = gameOverPresenter ?? throw new ArgumentNullException(nameof(gameOverPresenter));
-            _getBaseRoundDuration = getBaseRoundDuration;
-            _triviaView = triviaView;
-            _triviaService = triviaService;
-            _translationService = translationService;
+            _storePresenter = storePresenter ?? throw new ArgumentNullException(nameof(storePresenter));
+            _taxPresenter = taxPresenter ?? throw new ArgumentNullException(nameof(taxPresenter));
+            _triviaPresenter = triviaPresenter;
+            _showGame = showGame ?? throw new ArgumentNullException(nameof(showGame));
+            _hideGame = hideGame ?? throw new ArgumentNullException(nameof(hideGame));
+            _refreshGame = refreshGame ?? throw new ArgumentNullException(nameof(refreshGame));
+            _showGameOver = showGameOver ?? throw new ArgumentNullException(nameof(showGameOver));
+            _hideGameOver = hideGameOver ?? throw new ArgumentNullException(nameof(hideGameOver));
+            _ownsChildPresenters = ownsChildPresenters;
 
             _gameManager.AutoAdvanceOnRoundEnd = false;
+            _gameManager.DeferEarningsSettlement = _triviaPresenter != null;
 
             _gameManager.OnRoundEnded += HandleRoundEnded;
             _gameManager.OnRoundStarted += HandleRoundStarted;
-            _storeView.OnBuyUpgradeClicked += HandleBuyUpgradeClicked;
-            _storeView.OnNextRoundClicked += HandleNextRoundClicked;
-            _taxView.OnConfirmTaxClicked += HandleConfirmTaxClicked;
+            _storePresenter.OnNextRoundRequested += HandleNextRoundRequested;
+            _taxPresenter.OnTaxResolved += HandleTaxResolved;
 
-            if (_triviaView != null && _triviaService != null)
+            if (_triviaPresenter != null)
             {
-                _gameManager.DeferEarningsSettlement = true;
-                _triviaView.OnParticipateClicked += HandleParticipateClicked;
-                _triviaView.OnAbstainClicked += HandleAbstainClicked;
-                _triviaView.OnAnswerSelected += HandleAnswerSelected;
-                _triviaView.OnContinueClicked += HandleTriviaContinueClicked;
-            }
-
-            if (_translationService != null)
-            {
-                _translationService.OnLanguageChanged += HandleLanguageChanged;
-                ApplyTranslations();
+                _triviaPresenter.OnCompleted += HandleTriviaCompleted;
             }
         }
 
-        public async Task LoadCurrentTriviaQuestionAsync()
+        public Task LoadCurrentTriviaQuestionAsync()
         {
-            if (_disposed || _triviaView == null || _triviaService == null)
-            {
-                return;
-            }
-
-            _currentQuestion = null;
-            _triviaView.ShowLoading();
-
-            string language = _translationService != null
-                ? _translationService.CurrentLanguage
-                : LocalTranslationService.DefaultLanguage;
-
-            TriviaQuestion question = await _triviaService.GetQuestionAsync(_completedRound, language);
-            if (_disposed)
-            {
-                return;
-            }
-
-            _currentQuestion = question;
-            _triviaView.ShowQuestion(_currentQuestion, _pendingRoundEarnings);
+            return _triviaPresenter != null
+                ? _triviaPresenter.LoadCurrentQuestionAsync()
+                : Task.CompletedTask;
         }
 
         public void Dispose()
@@ -120,39 +134,20 @@ namespace IncrementalExplosions.Presenters
             _disposed = true;
             _gameManager.OnRoundEnded -= HandleRoundEnded;
             _gameManager.OnRoundStarted -= HandleRoundStarted;
-            _storeView.OnBuyUpgradeClicked -= HandleBuyUpgradeClicked;
-            _storeView.OnNextRoundClicked -= HandleNextRoundClicked;
-            _taxView.OnConfirmTaxClicked -= HandleConfirmTaxClicked;
+            _storePresenter.OnNextRoundRequested -= HandleNextRoundRequested;
+            _taxPresenter.OnTaxResolved -= HandleTaxResolved;
 
-            if (_triviaView != null && _triviaService != null)
+            if (_triviaPresenter != null)
             {
-                _triviaView.OnParticipateClicked -= HandleParticipateClicked;
-                _triviaView.OnAbstainClicked -= HandleAbstainClicked;
-                _triviaView.OnAnswerSelected -= HandleAnswerSelected;
-                _triviaView.OnContinueClicked -= HandleTriviaContinueClicked;
+                _triviaPresenter.OnCompleted -= HandleTriviaCompleted;
             }
 
-            if (_translationService != null)
+            if (_ownsChildPresenters)
             {
-                _translationService.OnLanguageChanged -= HandleLanguageChanged;
+                _triviaPresenter?.Dispose();
+                _storePresenter.Dispose();
+                _taxPresenter.Dispose();
             }
-        }
-
-        private void ApplyTranslations()
-        {
-            if (_disposed || _translationService == null)
-            {
-                return;
-            }
-
-            _storeView.UpdateTexts(_translationService.GetText);
-            _taxView.UpdateTexts(_translationService.GetText);
-            _triviaView?.UpdateTexts(_translationService.GetText);
-        }
-
-        private void HandleLanguageChanged()
-        {
-            ApplyTranslations();
         }
 
         private void HandleRoundEnded(int completedRound)
@@ -163,26 +158,19 @@ namespace IncrementalExplosions.Presenters
             }
 
             _completedRound = completedRound;
-            _gamePresenter.Hide();
-            _storeView.Hide();
-            _taxView.Hide();
-            _gameOverPresenter.Hide();
+            _hideGame();
+            _storePresenter.Hide();
+            _taxPresenter.Hide();
+            _hideGameOver();
 
-            if (_triviaView != null && _triviaService != null)
+            if (_triviaPresenter != null)
             {
-                _pendingRoundEarnings = _gameManager.Player.RoundEarnings;
-                _currentQuestion = null;
-                ApplyTranslations();
-                _triviaView.ShowParticipationPrompt(
-                    completedRound,
-                    _pendingRoundEarnings,
-                    TriviaRewardCalculator.ZeroEarningsCorrectBonus,
-                    TriviaRewardCalculator.ZeroEarningsWrongPenalty);
-                _triviaView.Show();
+                Phase = RoundHubPhase.Trivia;
+                _triviaPresenter.ShowPrompt(completedRound, _gameManager.Player.RoundEarnings);
                 return;
             }
 
-            ShowStoreForRound(completedRound);
+            EnterStore();
         }
 
         private void HandleRoundStarted(int round)
@@ -192,99 +180,36 @@ namespace IncrementalExplosions.Presenters
                 return;
             }
 
-            _triviaView?.Hide();
-            _storeView.Hide();
-            _taxView.Hide();
-            _gameOverPresenter.Hide();
-            _gamePresenter.Show();
-            _gamePresenter.RefreshView();
+            Phase = RoundHubPhase.Combat;
+            _triviaPresenter?.Hide();
+            _storePresenter.Hide();
+            _taxPresenter.Hide();
+            _hideGameOver();
+            _showGame();
+            _refreshGame();
         }
 
-        private async void HandleParticipateClicked()
+        private void HandleTriviaCompleted()
         {
-            try
-            {
-                await LoadCurrentTriviaQuestionAsync();
-            }
-            catch (Exception)
-            {
-                HandleAbstainClicked();
-            }
-        }
-
-        private void HandleAbstainClicked()
-        {
-            if (_disposed || _triviaView == null)
+            if (_disposed || Phase != RoundHubPhase.Trivia)
             {
                 return;
             }
 
-            int delta = _rewardCalculator.ApplyChoice(_pendingRoundEarnings, participated: false, isCorrect: false);
-            _gameManager.SettleRoundEarnings(delta);
-            _triviaView.Hide();
-            ShowStoreForRound(_completedRound);
+            EnterStore();
         }
 
-        private void HandleAnswerSelected(int index)
+        private void HandleNextRoundRequested()
         {
-            if (_disposed || _triviaView == null)
+            if (_disposed || Phase != RoundHubPhase.Store)
             {
                 return;
             }
-
-            bool isCorrect = _currentQuestion != null && index == _currentQuestion.CorrectIndex;
-            int delta = _rewardCalculator.ApplyChoice(_pendingRoundEarnings, participated: true, isCorrect: isCorrect);
-            _gameManager.SettleRoundEarnings(delta);
-            bool usedFallback = _currentQuestion != null && _currentQuestion.IsFromFallback;
-            _triviaView.ShowResult(true, isCorrect, delta, _gameManager.Player.Balance, usedFallback);
-        }
-
-        private void HandleTriviaContinueClicked()
-        {
-            if (_disposed || _triviaView == null)
-            {
-                return;
-            }
-
-            _triviaView.Hide();
-            ShowStoreForRound(_completedRound);
-        }
-
-        private void HandleBuyUpgradeClicked(UpgradeType type)
-        {
-            if (_disposed)
-            {
-                return;
-            }
-
-            if (_gameManager.Store.BuyUpgrade(type, _gameManager.Player))
-            {
-                float baseDuration = _getBaseRoundDuration != null
-                    ? _getBaseRoundDuration()
-                    : GameBalanceConfig.BaseRoundDuration;
-                _gameManager.ApplyUpgradesFromStore(baseDuration);
-                RenderStore(_completedRound);
-            }
-        }
-
-        private void HandleNextRoundClicked()
-        {
-            if (_disposed)
-            {
-                return;
-            }
-
-            _storeView.Hide();
 
             if (_gameManager.Tax.IsTaxRound(_completedRound))
             {
-                ApplyTranslations();
-                _taxView.ShowTaxPayment(
-                    _gameManager.Tax.CurrentTax,
-                    _gameManager.Player.Balance,
-                    _gameManager.Tax.CanAffordTax(_gameManager.Player),
-                    _completedRound);
-                _taxView.Show();
+                Phase = RoundHubPhase.Tax;
+                _taxPresenter.ShowForRound(_completedRound);
                 return;
             }
 
@@ -292,64 +217,34 @@ namespace IncrementalExplosions.Presenters
             _gameManager.StartRound(nextRound, spawnTestCoins: false, spawnEnemies: true);
         }
 
-        private void HandleConfirmTaxClicked()
+        private void HandleTaxResolved(bool paid)
         {
-            if (_disposed)
+            if (_disposed || Phase != RoundHubPhase.Tax)
             {
                 return;
             }
 
-            _taxView.Hide();
-
-            if (!_gameManager.Tax.TryPayTax(_gameManager.Player))
+            if (!paid)
             {
-                _gameOverPresenter.ShowOutcome(false, _completedRound, _gameManager.Player.Balance);
+                Phase = RoundHubPhase.GameOver;
+                _showGameOver(false, _completedRound, _gameManager.Player.Balance);
                 return;
             }
 
             if (_completedRound >= GameManager.MaxRound)
             {
-                _gameOverPresenter.ShowOutcome(true, _completedRound, _gameManager.Player.Balance);
+                Phase = RoundHubPhase.GameOver;
+                _showGameOver(true, _completedRound, _gameManager.Player.Balance);
                 return;
             }
 
             _gameManager.StartRound(_completedRound + 1, spawnTestCoins: false, spawnEnemies: true);
         }
 
-        private void ShowStoreForRound(int completedRound)
+        private void EnterStore()
         {
-            ApplyTranslations();
-            RenderStore(completedRound);
-            _storeView.Show();
-        }
-
-        private void RenderStore(int completedRound)
-        {
-            var items = new List<StoreItemDto>(UpgradeCatalog.Length);
-            foreach (var entry in UpgradeCatalog)
-            {
-                string displayName = _translationService != null
-                    ? _translationService.GetText(entry.NameKey)
-                    : entry.DefaultName;
-                string description = _translationService != null
-                    ? _translationService.GetText(entry.DescKey)
-                    : entry.DefaultDesc;
-
-                items.Add(new StoreItemDto(
-                    entry.Type,
-                    displayName,
-                    description,
-                    _gameManager.Store.GetLevel(entry.Type),
-                    _gameManager.Store.GetCost(entry.Type),
-                    _gameManager.Store.CanAfford(entry.Type, _gameManager.Player)));
-            }
-
-            _storeView.RenderStore(
-                _gameManager.Player.Balance,
-                items,
-                _gameManager.Tax.CurrentTax,
-                _gameManager.Tax.GetRoundsUntilNextTax(completedRound),
-                completedRound);
+            Phase = RoundHubPhase.Store;
+            _storePresenter.ShowForRound(_completedRound);
         }
     }
 }
