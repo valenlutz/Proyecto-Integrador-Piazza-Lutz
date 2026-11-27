@@ -5,7 +5,8 @@ namespace IncrementalExplosions.Model
     public abstract class Entity
     {
         public Vector2Int Position { get; set; }
-        protected CollisionManager collisionManager;
+        protected IEntryRule entryRule;
+        protected ICollisionResolver collisionResolver;
 
         // Evaluation and rendering order: 1 = Explosion, 2 = Enemy/Player, 3 = Coin
         public abstract int Precedence { get; }
@@ -16,12 +17,12 @@ namespace IncrementalExplosions.Model
 
         public virtual bool CanEnterCell(Cell targetCell)
         {
-            return collisionManager == null || collisionManager.CanEnter(this, targetCell);
+            return entryRule == null || entryRule.CanEnter(this, targetCell);
         }
 
-        public void CheckCollision(Cell currentCell, GameManager gameManager)
+        public void CheckCollision(Cell currentCell, ICombatEventSink eventSink)
         {
-            collisionManager?.ManageCollision(this, currentCell, gameManager);
+            collisionResolver?.Resolve(currentCell, eventSink);
         }
     }
 }

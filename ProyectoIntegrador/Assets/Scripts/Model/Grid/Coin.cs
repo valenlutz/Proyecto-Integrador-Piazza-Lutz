@@ -13,7 +13,7 @@ namespace IncrementalExplosions.Model
         {
             Value = value;
             Type = type;
-            collisionManager = new CoinCollision();
+            collisionResolver = new CoinCollision(this);
         }
 
         public void AddValue(int extraValue) => Value += extraValue;

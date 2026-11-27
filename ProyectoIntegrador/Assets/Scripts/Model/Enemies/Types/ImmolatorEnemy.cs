@@ -57,27 +57,8 @@ namespace IncrementalExplosions.Model
             }
 
             Board board = gameManager.Board;
-            var affectedCells = new List<Vector2Int>();
             Vector2Int center = Position;
-
-            if (board.IsInside(center))
-            {
-                affectedCells.Add(center);
-            }
-
-            foreach (Vector2Int dir in CardinalDirections)
-            {
-                for (int step = 1; step <= DetonationRadius; step++)
-                {
-                    Vector2Int targetPos = center + dir * step;
-                    if (!board.IsInside(targetPos))
-                    {
-                        break;
-                    }
-
-                    affectedCells.Add(targetPos);
-                }
-            }
+            List<Vector2Int> affectedCells = board.GetCrossCells(center, DetonationRadius);
 
             foreach (Vector2Int pos in affectedCells)
             {
@@ -86,15 +67,10 @@ namespace IncrementalExplosions.Model
                 Enemy other = cell.GetEntity<Enemy>();
                 if (other != null && other != this && other.IsAlive)
                 {
-                    other.TakeDamage(Mathf.Max(other.Health, other.MaxHealth), cell, gameManager, dropCoins: false);
+                    other.TakeDamage(Math.Max(other.Health, other.MaxHealth), cell, gameManager, dropCoins: false);
                 }
 
-                Coin coin = cell.GetEntity<Coin>();
-                if (coin != null && coin.IsDestructibleByExplosion)
-                {
-                    cell.RemoveEntity(coin);
-                    gameManager.OnCoinDestroyed(coin);
-                }
+                ExplosionCollision.DestroyBrittleCoinIfPresent(cell, gameManager);
             }
 
             Cell selfCell = board.IsInside(center) ? board.GetCell(center) : null;

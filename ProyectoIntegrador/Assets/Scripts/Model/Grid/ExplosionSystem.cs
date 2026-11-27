@@ -6,14 +6,6 @@ namespace IncrementalExplosions.Model
 {
     public class ExplosionSystem : IExplosionSystem
     {
-        private static readonly Vector2Int[] CardinalDirections =
-        {
-            Vector2Int.up,
-            Vector2Int.down,
-            Vector2Int.left,
-            Vector2Int.right
-        };
-
         private readonly List<Explosion> activeExplosions = new List<Explosion>();
         private readonly System.Random rng;
 
@@ -47,34 +39,22 @@ namespace IncrementalExplosions.Model
         public List<Vector2Int> TriggerCrossExplosion(
             Board board,
             Player player,
-            GameManager gameManager,
+            ICombatEventSink eventSink,
             out bool isCritical)
         {
-            var affectedCells = new List<Vector2Int>();
             if (board == null || player == null)
             {
                 isCritical = false;
-                return affectedCells;
+                return new List<Vector2Int>();
             }
 
-            Vector2Int center = player.Position;
             isCritical = rng.NextDouble() < PlayerStatsCalculator.CalculateCritChance(player.LuckLevel);
             int damage = isCritical ? player.ExplosionDamage * 2 : player.ExplosionDamage;
+            List<Vector2Int> affectedCells = board.GetCrossCells(player.Position, player.ExplosionRadius);
 
-            SpawnExplosionAt(board, center, damage, isCritical, affectedCells, gameManager);
-
-            foreach (Vector2Int dir in CardinalDirections)
+            foreach (Vector2Int pos in affectedCells)
             {
-                for (int step = 1; step <= player.ExplosionRadius; step++)
-                {
-                    Vector2Int targetPos = center + dir * step;
-                    if (!board.IsInside(targetPos))
-                    {
-                        break;
-                    }
-
-                    SpawnExplosionAt(board, targetPos, damage, isCritical, affectedCells, gameManager);
-                }
+                SpawnExplosionAt(board, pos, damage, isCritical, eventSink);
             }
 
             return affectedCells;
@@ -85,18 +65,11 @@ namespace IncrementalExplosions.Model
             Vector2Int pos,
             int damage,
             bool isCritical,
-            List<Vector2Int> affectedCells,
-            GameManager gameManager)
+            ICombatEventSink eventSink)
         {
-            if (!board.IsInside(pos))
-            {
-                return;
-            }
-
             var explosion = new Explosion(damage, GameBalanceConfig.ExplosionDuration, isCritical);
             activeExplosions.Add(explosion);
-            board.SpawnEntity(explosion, pos, gameManager);
-            affectedCells.Add(pos);
+            board.SpawnEntity(explosion, pos, eventSink);
         }
     }
 }

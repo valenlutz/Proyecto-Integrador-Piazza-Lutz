@@ -27,23 +27,24 @@ namespace IncrementalExplosions.Model
             TryMoveRandomly(gameManager);
         }
 
-        public override void TakeDamage(int damage, Cell cell, GameManager gameManager, bool dropCoins = true)
+        public override int TakeDamage(int damage, Cell cell, ICombatEventSink eventSink, bool dropCoins = true)
         {
-            if (!IsAlive || IsInvulnerable || damage <= 0)
+            int dealt = base.TakeDamage(damage, cell, eventSink, dropCoins);
+            if (dealt <= 0)
             {
-                return;
+                return 0;
             }
 
-            base.TakeDamage(damage, cell, gameManager, dropCoins);
-
-            if (IsAlive && gameManager != null)
+            if (IsAlive && eventSink?.Board != null)
             {
-                Cell destination = gameManager.Board.GetRandomCellWithoutBlockingEntity(Position, RandomSource);
+                Cell destination = eventSink.Board.GetRandomCellWithoutBlockingEntity(Position, RandomSource);
                 if (destination != null)
                 {
-                    gameManager.Board.TryMoveEntity(this, destination.Coordinates, gameManager);
+                    eventSink.Board.TryMoveEntity(this, destination.Coordinates, eventSink);
                 }
             }
+
+            return dealt;
         }
 
         public override int GetCoinDropCount(System.Random rng) => 3;

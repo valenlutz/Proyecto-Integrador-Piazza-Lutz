@@ -9,6 +9,6 @@ namespace IncrementalExplosions.Model
         bool HasActiveExplosions { get; }
         void Clear();
         void Tick(float dt, Board board);
-        List<Vector2Int> TriggerCrossExplosion(Board board, Player player, GameManager gameManager, out bool isCritical);
+        List<Vector2Int> TriggerCrossExplosion(Board board, Player player, ICombatEventSink eventSink, out bool isCritical);
     }
 }

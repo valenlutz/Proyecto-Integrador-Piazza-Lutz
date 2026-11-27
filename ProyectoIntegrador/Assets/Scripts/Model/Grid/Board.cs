@@ -47,7 +47,7 @@ namespace IncrementalExplosions.Model
             return GetCell(new Vector2Int(x, y));
         }
 
-        public bool TryMoveEntity(Entity entity, Vector2Int targetPos, GameManager gameManager)
+        public bool TryMoveEntity(Entity entity, Vector2Int targetPos, ICombatEventSink eventSink)
         {
             if (entity == null || !IsInside(targetPos))
             {
@@ -63,11 +63,11 @@ namespace IncrementalExplosions.Model
             }
 
             currentCell.RemoveEntity(entity);
-            targetCell.AddEntity(entity, gameManager);
+            targetCell.AddEntity(entity, eventSink);
             return true;
         }
 
-        public void SpawnEntity(Entity entity, Vector2Int pos, GameManager gameManager)
+        public void SpawnEntity(Entity entity, Vector2Int pos, ICombatEventSink eventSink)
         {
             if (entity == null || !IsInside(pos))
             {
@@ -86,7 +86,33 @@ namespace IncrementalExplosions.Model
                 }
             }
 
-            cell.AddEntity(entity, gameManager);
+            cell.AddEntity(entity, eventSink);
+        }
+
+        public List<Vector2Int> GetCrossCells(Vector2Int center, int radius)
+        {
+            var affected = new List<Vector2Int>();
+            if (IsInside(center))
+            {
+                affected.Add(center);
+            }
+
+            Vector2Int[] dirs = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
+            foreach (Vector2Int dir in dirs)
+            {
+                for (int step = 1; step <= radius; step++)
+                {
+                    Vector2Int targetPos = center + dir * step;
+                    if (!IsInside(targetPos))
+                    {
+                        break;
+                    }
+
+                    affected.Add(targetPos);
+                }
+            }
+
+            return affected;
         }
 
         public void RemoveEntity(Entity entity)

@@ -19,7 +19,7 @@ namespace IncrementalExplosions.Model
 
         public Player()
         {
-            collisionManager = new EnemyCollision();
+            entryRule = new SolidBodyEntryRule();
         }
 
         public void AddEarnings(int amount) => RoundEarnings += amount;

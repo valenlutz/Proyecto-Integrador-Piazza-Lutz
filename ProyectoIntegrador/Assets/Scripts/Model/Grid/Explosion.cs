@@ -18,7 +18,7 @@ namespace IncrementalExplosions.Model
             Damage = damage;
             RemainingTime = duration;
             IsCritical = isCritical;
-            collisionManager = new ExplosionCollision();
+            collisionResolver = new ExplosionCollision(this);
         }
 
         public void Tick(float deltaTime) => RemainingTime -= deltaTime;

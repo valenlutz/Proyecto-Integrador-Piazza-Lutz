@@ -1,11 +1,19 @@
+using System;
+
 namespace IncrementalExplosions.Model
 {
-    public class CoinCollision : CollisionManager
+    public class CoinCollision : ICollisionResolver
     {
-        public override void ManageCollision(Entity self, Cell currentCell, GameManager gameManager)
+        private readonly Coin coin;
+
+        public CoinCollision(Coin coin)
         {
-            var coin = self as Coin;
-            if (coin == null)
+            this.coin = coin ?? throw new ArgumentNullException(nameof(coin));
+        }
+
+        public void Resolve(Cell currentCell, ICombatEventSink eventSink)
+        {
+            if (currentCell == null)
             {
                 return;
             }
@@ -15,7 +23,7 @@ namespace IncrementalExplosions.Model
             {
                 player.AddEarnings(coin.Value);
                 currentCell.RemoveEntity(coin);
-                gameManager?.OnCoinCollected(coin);
+                eventSink?.OnCoinCollected(coin);
                 return;
             }
 
@@ -23,7 +31,7 @@ namespace IncrementalExplosions.Model
             if (enemy != null && enemy.IsAlive && enemy.CanConsumeCoins)
             {
                 currentCell.RemoveEntity(coin);
-                gameManager?.OnCoinDestroyed(coin);
+                eventSink?.OnCoinDestroyed(coin);
             }
         }
     }

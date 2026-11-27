@@ -40,7 +40,7 @@ namespace IncrementalExplosions.Model
             MaxHealth = health;
             Speed = speed;
             RandomSource = rng ?? new System.Random();
-            collisionManager = new EnemyCollision();
+            entryRule = new SolidBodyEntryRule();
         }
 
         public virtual void Tick(float deltaTime, GameManager gameManager)
@@ -114,24 +114,27 @@ namespace IncrementalExplosions.Model
             return baseTier;
         }
 
-        public virtual void TakeDamage(int damage, Cell cell, GameManager gameManager, bool dropCoins = true)
+        public virtual int TakeDamage(int damage, Cell cell, ICombatEventSink eventSink, bool dropCoins = true)
         {
             if (!IsAlive || IsInvulnerable || damage <= 0)
             {
-                return;
+                return 0;
             }
 
+            int dealt = Math.Min(Health, damage);
             Health -= damage;
             if (Health <= 0)
             {
-                Die(cell, gameManager, dropCoins);
+                Die(cell, eventSink, dropCoins);
             }
+
+            return dealt;
         }
 
-        protected virtual void Die(Cell cell, GameManager gameManager, bool dropCoins)
+        protected virtual void Die(Cell cell, ICombatEventSink eventSink, bool dropCoins)
         {
             cell?.RemoveEntity(this);
-            gameManager?.OnEnemyKilled(this, dropCoins);
+            eventSink?.OnEnemyKilled(this, dropCoins);
         }
 
         public abstract void Behaviour(GameManager gameManager);

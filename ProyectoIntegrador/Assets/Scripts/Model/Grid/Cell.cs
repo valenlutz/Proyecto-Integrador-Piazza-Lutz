@@ -21,7 +21,7 @@ namespace IncrementalExplosions.Model
             return incoming != null && incoming.CanEnterCell(this);
         }
 
-        public void AddEntity(Entity incoming, GameManager gameManager)
+        public void AddEntity(Entity incoming, ICombatEventSink eventSink)
         {
             if (incoming == null) return;
 
@@ -29,7 +29,7 @@ namespace IncrementalExplosions.Model
             entities.Add(incoming);
             entities.Sort((a, b) => a.Precedence.CompareTo(b.Precedence));
 
-            ResolveCollisions(gameManager);
+            ResolveCollisions(eventSink);
         }
 
         public void RemoveEntity(Entity entity)
@@ -37,7 +37,7 @@ namespace IncrementalExplosions.Model
             entities.Remove(entity);
         }
 
-        public void ResolveCollisions(GameManager gameManager)
+        public void ResolveCollisions(ICombatEventSink eventSink)
         {
             var snapshot = new List<Entity>(entities);
 
@@ -45,7 +45,7 @@ namespace IncrementalExplosions.Model
             {
                 if (entities.Contains(entity))
                 {
-                    entity.CheckCollision(this, gameManager);
+                    entity.CheckCollision(this, eventSink);
                 }
             }
         }

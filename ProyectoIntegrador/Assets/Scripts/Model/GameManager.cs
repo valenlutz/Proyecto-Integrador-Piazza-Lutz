@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace IncrementalExplosions.Model
 {
-    public class GameManager
+    public class GameManager : ICombatEventSink
     {
         public const int MaxRound = 50;
         public const int MinEnemySpawnDistanceFromPlayer = WaveSpawner.MinEnemySpawnDistanceFromPlayer;
