@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using UnityEngine;
 
 namespace IncrementalExplosions.Model
 {
@@ -8,18 +7,18 @@ namespace IncrementalExplosions.Model
     {
         protected const float TimerEpsilon = 1e-5f;
 
-        protected static readonly Vector2Int[] CardinalDirections =
+        protected static readonly GridPos[] CardinalDirections =
         {
-            Vector2Int.up,
-            Vector2Int.down,
-            Vector2Int.left,
-            Vector2Int.right
+            GridPos.up,
+            GridPos.down,
+            GridPos.left,
+            GridPos.right
         };
 
         protected virtual float BaseSilverChance => 0.20f;
         protected virtual float BaseGoldChance => 0.05f;
 
-        public virtual EnemyType Type => EnemyType.Basic;
+        public abstract EnemyType Type { get; }
         public int Health { get; protected set; }
         public int MaxHealth { get; protected set; }
         public float Speed { get; protected set; }
@@ -68,13 +67,13 @@ namespace IncrementalExplosions.Model
 
         public virtual void OnSpawned(GameManager gameManager) { }
 
-        public virtual void OnPlayerMoved(Vector2Int playerDirection, GameManager gameManager) { }
+        public virtual void OnPlayerMoved(GridPos playerDirection, GameManager gameManager) { }
 
         public virtual void ApplySpawnVariation(System.Random rng = null)
         {
             System.Random random = rng ?? RandomSource;
             float multiplier = 1f + ((float)random.NextDouble() * 2f - 1f) * GameBalanceConfig.EnemySpeedJitter;
-            Speed = Mathf.Max(0.05f, Speed * multiplier);
+            Speed = Math.Max(0.05f, Speed * multiplier);
             MoveTimer = (float)random.NextDouble() * (1f / Speed);
         }
 
@@ -105,7 +104,7 @@ namespace IncrementalExplosions.Model
                 baseTier = CoinType.Bronze;
             }
 
-            float upgradeChance = Mathf.Max(0, luckLevel) * 0.04f;
+            float upgradeChance = Math.Max(0, luckLevel) * 0.04f;
             if (upgradeChance > 0f && baseTier != CoinType.Gold && random.NextDouble() < upgradeChance)
             {
                 baseTier = baseTier == CoinType.Bronze ? CoinType.Silver : CoinType.Gold;
@@ -139,17 +138,17 @@ namespace IncrementalExplosions.Model
 
         public abstract void Behaviour(GameManager gameManager);
 
-        protected List<Vector2Int> GetValidCardinalMoves(Board board)
+        protected List<GridPos> GetValidCardinalMoves(Board board)
         {
-            var validMoves = new List<Vector2Int>(4);
+            var validMoves = new List<GridPos>(4);
             if (board == null)
             {
                 return validMoves;
             }
 
-            foreach (Vector2Int dir in CardinalDirections)
+            foreach (GridPos dir in CardinalDirections)
             {
-                Vector2Int candidate = Position + dir;
+                GridPos candidate = Position + dir;
                 if (board.IsInside(candidate) && board.GetCell(candidate).CanEnter(this))
                 {
                     validMoves.Add(candidate);
@@ -159,7 +158,7 @@ namespace IncrementalExplosions.Model
             return validMoves;
         }
 
-        protected bool TryMoveTo(Vector2Int targetPos, GameManager gameManager)
+        protected bool TryMoveTo(GridPos targetPos, GameManager gameManager)
         {
             if (gameManager == null || !gameManager.Board.TryMoveEntity(this, targetPos, gameManager))
             {
@@ -177,19 +176,19 @@ namespace IncrementalExplosions.Model
                 return false;
             }
 
-            List<Vector2Int> moves = GetValidCardinalMoves(gameManager.Board);
+            List<GridPos> moves = GetValidCardinalMoves(gameManager.Board);
             if (moves.Count == 0)
             {
                 return false;
             }
 
-            Vector2Int target = moves[RandomSource.Next(moves.Count)];
+            GridPos target = moves[RandomSource.Next(moves.Count)];
             return TryMoveTo(target, gameManager);
         }
 
-        protected static int GetManhattanDistance(Vector2Int a, Vector2Int b)
+        protected static int GetManhattanDistance(GridPos a, GridPos b)
         {
-            return Mathf.Abs(a.x - b.x) + Mathf.Abs(a.y - b.y);
+            return Math.Abs(a.x - b.x) + Math.Abs(a.y - b.y);
         }
 
         protected T FindNearestEntity<T>(Board board, Func<T, bool> predicate = null) where T : Entity
@@ -225,33 +224,33 @@ namespace IncrementalExplosions.Model
             return nearest;
         }
 
-        protected bool StepTowards(Vector2Int targetPos, GameManager gameManager)
+        protected bool StepTowards(GridPos targetPos, GameManager gameManager)
         {
             return TryMoveByDistance(targetPos, gameManager, minimizeDistance: true);
         }
 
-        protected bool StepAwayFrom(Vector2Int threatPos, GameManager gameManager)
+        protected bool StepAwayFrom(GridPos threatPos, GameManager gameManager)
         {
             return TryMoveByDistance(threatPos, gameManager, minimizeDistance: false);
         }
 
-        private bool TryMoveByDistance(Vector2Int referencePos, GameManager gameManager, bool minimizeDistance)
+        private bool TryMoveByDistance(GridPos referencePos, GameManager gameManager, bool minimizeDistance)
         {
             if (gameManager == null)
             {
                 return false;
             }
 
-            List<Vector2Int> moves = GetValidCardinalMoves(gameManager.Board);
+            List<GridPos> moves = GetValidCardinalMoves(gameManager.Board);
             if (moves.Count == 0)
             {
                 return false;
             }
 
             int bestScore = minimizeDistance ? int.MaxValue : int.MinValue;
-            var bestMoves = new List<Vector2Int>(4);
+            var bestMoves = new List<GridPos>(4);
 
-            foreach (Vector2Int candidate in moves)
+            foreach (GridPos candidate in moves)
             {
                 int distance = GetManhattanDistance(candidate, referencePos);
                 bool isBetter = minimizeDistance ? distance < bestScore : distance > bestScore;
@@ -267,7 +266,7 @@ namespace IncrementalExplosions.Model
                 }
             }
 
-            Vector2Int chosen = bestMoves[RandomSource.Next(bestMoves.Count)];
+            GridPos chosen = bestMoves[RandomSource.Next(bestMoves.Count)];
             return TryMoveTo(chosen, gameManager);
         }
     }

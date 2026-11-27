@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using UnityEngine;
 
 namespace IncrementalExplosions.Model
 {
@@ -36,7 +35,7 @@ namespace IncrementalExplosions.Model
             }
         }
 
-        public List<Vector2Int> TriggerCrossExplosion(
+        public List<GridPos> TriggerCrossExplosion(
             Board board,
             Player player,
             ICombatEventSink eventSink,
@@ -45,14 +44,14 @@ namespace IncrementalExplosions.Model
             if (board == null || player == null)
             {
                 isCritical = false;
-                return new List<Vector2Int>();
+                return new List<GridPos>();
             }
 
             isCritical = rng.NextDouble() < PlayerStatsCalculator.CalculateCritChance(player.LuckLevel);
             int damage = isCritical ? player.ExplosionDamage * 2 : player.ExplosionDamage;
-            List<Vector2Int> affectedCells = board.GetCrossCells(player.Position, player.ExplosionRadius);
+            List<GridPos> affectedCells = board.GetCrossCells(player.Position, player.ExplosionRadius);
 
-            foreach (Vector2Int pos in affectedCells)
+            foreach (GridPos pos in affectedCells)
             {
                 SpawnExplosionAt(board, pos, damage, isCritical, eventSink);
             }
@@ -62,7 +61,7 @@ namespace IncrementalExplosions.Model
 
         private void SpawnExplosionAt(
             Board board,
-            Vector2Int pos,
+            GridPos pos,
             int damage,
             bool isCritical,
             ICombatEventSink eventSink)

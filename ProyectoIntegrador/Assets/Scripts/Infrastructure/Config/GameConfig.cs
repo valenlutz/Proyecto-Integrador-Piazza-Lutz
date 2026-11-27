@@ -1,18 +1,15 @@
-using System;
-using System.Runtime.Serialization;
-using System.Security;
 using UnityEngine;
 
 namespace IncrementalExplosions.Model
 {
     [CreateAssetMenu(fileName = "GameConfig", menuName = "Incremental Explosions/Game Config")]
-    public class GameConfig : ScriptableObject
+    public class GameConfig : ScriptableObject, IGameConfig
     {
-        public const string DefaultResourcePath = "Config/GameConfig";
-        public const string DefaultMyMemoryBaseUrl = "https://api.mymemory.translated.net/get";
-        public const float DefaultTriviaTimeoutSeconds = 5f;
-        public const float DefaultTranslationTimeoutSeconds = 3f;
-        public const string DefaultTriviaTheme = "Charlie and the Chocolate Factory and general knowledge";
+        public const string DefaultResourcePath = GameSettings.DefaultResourcePath;
+        public const string DefaultMyMemoryBaseUrl = GameSettings.DefaultMyMemoryBaseUrl;
+        public const float DefaultTriviaTimeoutSeconds = GameSettings.DefaultTriviaTimeoutSeconds;
+        public const float DefaultTranslationTimeoutSeconds = GameSettings.DefaultTranslationTimeoutSeconds;
+        public const string DefaultTriviaTheme = GameSettings.DefaultTriviaTheme;
 
         [Header("Gemini Trivia Proxy (No API Keys in Client!)")]
         [SerializeField] private string geminiProxyUrl = "";
@@ -49,45 +46,25 @@ namespace IncrementalExplosions.Model
             simulateOffline = offline;
         }
 
+        public GameSettings ToSettings()
+        {
+            return new GameSettings(
+                GeminiProxyUrl,
+                TriviaTimeoutSeconds,
+                TriviaTheme,
+                TranslationApiBaseUrl,
+                TranslationTimeoutSeconds,
+                SimulateOffline);
+        }
+
         public static GameConfig LoadFromResourcesOrNull()
         {
-            try
-            {
-                return Resources.Load<GameConfig>(DefaultResourcePath);
-            }
-            catch (Exception ex) when (IsUnityEngineUnavailable(ex))
-            {
-                return null;
-            }
+            return Resources.Load<GameConfig>(DefaultResourcePath);
         }
 
         public static GameConfig CreateRuntimeDefault()
         {
-            try
-            {
-                GameConfig instance = CreateInstance<GameConfig>();
-                if (instance != null)
-                {
-                    return instance;
-                }
-            }
-            catch (Exception ex) when (IsUnityEngineUnavailable(ex))
-            {
-                // Fall back to pure-CLR allocation under headless Mono tests.
-            }
-
-            var fallback = (GameConfig)FormatterServices.GetUninitializedObject(typeof(GameConfig));
-            fallback.ConfigureForRuntime();
-            return fallback;
-        }
-
-        private static bool IsUnityEngineUnavailable(Exception ex)
-        {
-            return ex is SecurityException
-                || ex is MethodAccessException
-                || ex is MissingMethodException
-                || ex is TypeInitializationException
-                || ex is EntryPointNotFoundException;
+            return CreateInstance<GameConfig>();
         }
     }
 }

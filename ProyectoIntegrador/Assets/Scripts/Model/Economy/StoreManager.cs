@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using UnityEngine;
 
 namespace IncrementalExplosions.Model
 {
@@ -46,7 +45,7 @@ namespace IncrementalExplosions.Model
         {
             int baseCost = GetBaseCost(type);
             int level = GetLevel(type);
-            return Mathf.RoundToInt(baseCost * Mathf.Pow(CostGrowthMultiplier, level));
+            return (int)Math.Round(baseCost * Math.Pow(CostGrowthMultiplier, level));
         }
 
         public bool CanAfford(UpgradeType type, Player player)
@@ -62,12 +61,11 @@ namespace IncrementalExplosions.Model
             }
 
             int cost = GetCost(type);
-            if (player.Balance < cost)
+            if (!player.TryDebit(cost))
             {
                 return false;
             }
 
-            player.Balance -= cost;
             levels[type] = GetLevel(type) + 1;
             return true;
         }
@@ -87,7 +85,7 @@ namespace IncrementalExplosions.Model
 
             foreach (KeyValuePair<UpgradeType, int> entry in saved)
             {
-                levels[entry.Key] = Mathf.Max(0, entry.Value);
+                levels[entry.Key] = Math.Max(0, entry.Value);
             }
         }
 

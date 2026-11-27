@@ -1,5 +1,4 @@
 using System;
-using UnityEngine;
 
 namespace IncrementalExplosions.Model
 {
@@ -19,7 +18,7 @@ namespace IncrementalExplosions.Model
                 return;
             }
 
-            Vector2Int center = new Vector2Int(gameManager.Board.Width / 2, gameManager.Board.Height / 2);
+            GridPos center = new GridPos(gameManager.Board.Width / 2, gameManager.Board.Height / 2);
             if (Position != center && RandomSource.NextDouble() < 0.5)
             {
                 if (StepTowards(center, gameManager))

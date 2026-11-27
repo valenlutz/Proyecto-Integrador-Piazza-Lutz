@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using UnityEngine;
 
 namespace IncrementalExplosions.Model
 {
@@ -29,7 +28,7 @@ namespace IncrementalExplosions.Model
             }
 
             float dt = deltaTime < 0f ? 0f : deltaTime;
-            DetonationTimeRemaining = Mathf.Max(0f, DetonationTimeRemaining - dt);
+            DetonationTimeRemaining = Math.Max(0f, DetonationTimeRemaining - dt);
 
             if (DetonationTimeRemaining <= TimerEpsilon)
             {
@@ -57,10 +56,10 @@ namespace IncrementalExplosions.Model
             }
 
             Board board = gameManager.Board;
-            Vector2Int center = Position;
-            List<Vector2Int> affectedCells = board.GetCrossCells(center, DetonationRadius);
+            GridPos center = Position;
+            List<GridPos> affectedCells = board.GetCrossCells(center, DetonationRadius);
 
-            foreach (Vector2Int pos in affectedCells)
+            foreach (GridPos pos in affectedCells)
             {
                 Cell cell = board.GetCell(pos);
 

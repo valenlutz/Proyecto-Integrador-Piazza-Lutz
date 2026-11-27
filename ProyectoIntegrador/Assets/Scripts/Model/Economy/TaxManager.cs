@@ -1,4 +1,4 @@
-using UnityEngine;
+using System;
 
 namespace IncrementalExplosions.Model
 {
@@ -14,8 +14,8 @@ namespace IncrementalExplosions.Model
 
         public int CalculateTaxForRound(int round)
         {
-            int k = Mathf.Max(1, Mathf.CeilToInt(round / (float)RoundsPerTax));
-            return Mathf.RoundToInt(BaseTaxAmount * Mathf.Pow(TaxGrowthMultiplier, k - 1));
+            int k = Math.Max(1, (int)Math.Ceiling(round / (double)RoundsPerTax));
+            return (int)Math.Round(BaseTaxAmount * Math.Pow(TaxGrowthMultiplier, k - 1));
         }
 
         public bool IsTaxRound(int round)
@@ -30,7 +30,7 @@ namespace IncrementalExplosions.Model
                 return 0;
             }
 
-            int clamped = Mathf.Max(0, currentRound);
+            int clamped = Math.Max(0, currentRound);
             return RoundsPerTax - (clamped % RoundsPerTax);
         }
 
@@ -41,18 +41,26 @@ namespace IncrementalExplosions.Model
 
         public void SyncForRound(int round)
         {
-            currentBlockIndex = Mathf.Max(1, Mathf.CeilToInt(round / (float)RoundsPerTax));
+            currentBlockIndex = Math.Max(1, (int)Math.Ceiling(round / (double)RoundsPerTax));
             CurrentTax = CalculateTaxForRound(currentBlockIndex * RoundsPerTax);
+        }
+
+        public void RestoreTax(int round, int nextTaxAmount)
+        {
+            SyncForRound(round);
+            if (nextTaxAmount > 0)
+            {
+                CurrentTax = nextTaxAmount;
+            }
         }
 
         public bool TryPayTax(Player player)
         {
-            if (!CanAffordTax(player))
+            if (player == null || !player.TryDebit(CurrentTax))
             {
                 return false;
             }
 
-            player.Balance -= CurrentTax;
             currentBlockIndex++;
             CurrentTax = CalculateTaxForRound(currentBlockIndex * RoundsPerTax);
             return true;

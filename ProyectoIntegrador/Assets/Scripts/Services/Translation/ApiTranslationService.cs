@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using UnityEngine;
 
 namespace IncrementalExplosions.Services
 {
@@ -63,17 +62,17 @@ namespace IncrementalExplosions.Services
 
         public ApiTranslationService(
             LocalTranslationService localCatalog,
-            IHttpClient httpClient = null,
+            IHttpClient httpClient,
             ITranslationCache persistentCache = null,
             string apiBaseUrl = DefaultApiBaseUrl,
             float timeoutSeconds = DefaultTimeoutSeconds,
             Func<bool> isOfflineProvider = null)
         {
             _localCatalog = localCatalog ?? throw new ArgumentNullException(nameof(localCatalog));
-            _httpClient = httpClient ?? new UnityHttpClient();
-            _persistentCache = persistentCache ?? new PlayerPrefsTranslationCache();
+            _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
+            _persistentCache = persistentCache;
             _apiBaseUrl = string.IsNullOrWhiteSpace(apiBaseUrl) ? DefaultApiBaseUrl : apiBaseUrl.Trim();
-            _timeoutSeconds = Mathf.Max(1f, timeoutSeconds);
+            _timeoutSeconds = Math.Max(1f, timeoutSeconds);
             _isOfflineProvider = isOfflineProvider;
         }
 
@@ -665,56 +664,13 @@ namespace IncrementalExplosions.Services
         private static MyMemoryResponseDto DeserializeMyMemoryResponse(string rawJson)
         {
             string cleaned = rawJson.TrimStart('\uFEFF');
-            if (JsonFallbackUtility.UnityJsonUnavailable)
-            {
-                return JsonFallbackUtility.ParseMyMemoryResponse(cleaned);
-            }
-
-            try
-            {
-                MyMemoryResponseDto dto = JsonUtility.FromJson<MyMemoryResponseDto>(cleaned);
-                if (dto != null && dto.responseStatus == 0)
-                {
-                    // Handle MyMemory string responseStatus ("200") if Unity JsonUtility defaulted int to 0.
-                    MyMemoryResponseDto fallbackDto = JsonFallbackUtility.ParseMyMemoryResponse(cleaned);
-                    if (fallbackDto != null && fallbackDto.responseStatus != 0)
-                    {
-                        return fallbackDto;
-                    }
-                }
-
-                return dto;
-            }
-            catch (ArgumentException)
-            {
-                return null;
-            }
-            catch (Exception ex) when (JsonFallbackUtility.IsUnityEngineUnavailable(ex))
-            {
-                return JsonFallbackUtility.ParseMyMemoryResponse(cleaned);
-            }
+            return JsonFallbackUtility.ParseMyMemoryResponse(cleaned);
         }
 
         private static CachedLanguageCatalogDto DeserializeCachedCatalog(string rawJson)
         {
             string cleaned = rawJson.TrimStart('\uFEFF');
-            if (JsonFallbackUtility.UnityJsonUnavailable)
-            {
-                return JsonFallbackUtility.ParseCachedLanguageCatalog(cleaned);
-            }
-
-            try
-            {
-                return JsonUtility.FromJson<CachedLanguageCatalogDto>(cleaned);
-            }
-            catch (ArgumentException)
-            {
-                return null;
-            }
-            catch (Exception ex) when (JsonFallbackUtility.IsUnityEngineUnavailable(ex))
-            {
-                return JsonFallbackUtility.ParseCachedLanguageCatalog(cleaned);
-            }
+            return JsonFallbackUtility.ParseCachedLanguageCatalog(cleaned);
         }
 
         private sealed class TranslationChunk

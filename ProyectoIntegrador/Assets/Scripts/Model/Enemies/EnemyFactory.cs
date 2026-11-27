@@ -1,5 +1,4 @@
 using System;
-using UnityEngine;
 
 namespace IncrementalExplosions.Model
 {
@@ -34,14 +33,14 @@ namespace IncrementalExplosions.Model
 
         public int GetScaledHealth(EnemyType type, int round)
         {
-            int clampedRound = Mathf.Max(1, round);
+            int clampedRound = Math.Max(1, round);
             int unlockRound = roundEnemiesData.GetUnlockRound(type);
             int baseHealth = GetBaseHealth(type);
-            float scale = 1f + Mathf.Max(0, clampedRound - unlockRound) * 0.04f;
-            return Mathf.RoundToInt(baseHealth * scale);
+            float scale = 1f + Math.Max(0, clampedRound - unlockRound) * 0.04f;
+            return (int)Math.Round(baseHealth * scale);
         }
 
-        public Enemy Create(EnemyType type, Vector2Int position, int round, System.Random rng = null, bool applyVariation = false)
+        public Enemy Create(EnemyType type, GridPos position, int round, System.Random rng = null, bool applyVariation = false)
         {
             int scaledHealth = GetScaledHealth(type, round);
             System.Random enemyRng = rng ?? defaultRng;

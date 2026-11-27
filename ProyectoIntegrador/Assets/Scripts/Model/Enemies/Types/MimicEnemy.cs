@@ -1,5 +1,4 @@
 using System;
-using UnityEngine;
 
 namespace IncrementalExplosions.Model
 {
@@ -15,9 +14,9 @@ namespace IncrementalExplosions.Model
 
         public override void ApplySpawnVariation(System.Random rng = null) { }
 
-        public override void OnPlayerMoved(Vector2Int playerDirection, GameManager gameManager)
+        public override void OnPlayerMoved(GridPos playerDirection, GameManager gameManager)
         {
-            if (!IsAlive || gameManager == null || playerDirection == Vector2Int.zero)
+            if (!IsAlive || gameManager == null || playerDirection == GridPos.zero)
             {
                 return;
             }

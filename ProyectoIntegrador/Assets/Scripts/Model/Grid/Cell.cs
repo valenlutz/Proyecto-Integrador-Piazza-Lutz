@@ -1,19 +1,18 @@
 using System.Collections.Generic;
-using UnityEngine;
 
 namespace IncrementalExplosions.Model
 {
-    public class Cell
+    public class Cell : IReadOnlyCell
     {
         private readonly List<Entity> entities = new List<Entity>();
 
-        public Vector2Int Coordinates { get; }
+        public GridPos Coordinates { get; }
         public IReadOnlyList<Entity> Entities => entities;
         public bool IsEmpty => entities.Count == 0;
 
         public Cell(int x, int y)
         {
-            Coordinates = new Vector2Int(x, y);
+            Coordinates = new GridPos(x, y);
         }
 
         public bool CanEnter(Entity incoming)

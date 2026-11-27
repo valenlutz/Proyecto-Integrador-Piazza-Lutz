@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using UnityEngine;
 
 namespace IncrementalExplosions.Model
 {
@@ -33,8 +32,8 @@ namespace IncrementalExplosions.Model
         public void StartWave(
             int round,
             Board board,
-            Vector2Int playerPos,
-            Func<EnemyType, Vector2Int, bool, Enemy> spawnCallback)
+            GridPos playerPos,
+            Func<EnemyType, GridPos, bool, Enemy> spawnCallback)
         {
             if (board == null || spawnCallback == null)
             {
@@ -58,8 +57,8 @@ namespace IncrementalExplosions.Model
             int round,
             int activeEnemyCount,
             Board board,
-            Vector2Int playerPos,
-            Func<EnemyType, Vector2Int, bool, Enemy> spawnCallback)
+            GridPos playerPos,
+            Func<EnemyType, GridPos, bool, Enemy> spawnCallback)
         {
             if (board == null || spawnCallback == null)
             {
@@ -112,8 +111,8 @@ namespace IncrementalExplosions.Model
 
         private bool TrySpawnNextPendingEnemy(
             Board board,
-            Vector2Int playerPos,
-            Func<EnemyType, Vector2Int, bool, Enemy> spawnCallback)
+            GridPos playerPos,
+            Func<EnemyType, GridPos, bool, Enemy> spawnCallback)
         {
             if (pendingWaveSpawns.Count == 0)
             {
@@ -121,11 +120,11 @@ namespace IncrementalExplosions.Model
             }
 
             EnemyType nextType = pendingWaveSpawns.Dequeue();
-            List<Vector2Int> candidates = GetAvailableEnemySpawnCells(board, playerPos);
+            List<GridPos> candidates = GetAvailableEnemySpawnCells(board, playerPos);
 
             if (candidates.Count > 0)
             {
-                Vector2Int pos = candidates[rng.Next(candidates.Count)];
+                GridPos pos = candidates[rng.Next(candidates.Count)];
                 return spawnCallback(nextType, pos, true) != null;
             }
 
@@ -138,9 +137,9 @@ namespace IncrementalExplosions.Model
             return false;
         }
 
-        private static List<Vector2Int> GetAvailableEnemySpawnCells(Board board, Vector2Int playerPos)
+        private static List<GridPos> GetAvailableEnemySpawnCells(Board board, GridPos playerPos)
         {
-            var candidates = new List<Vector2Int>();
+            var candidates = new List<GridPos>();
 
             for (int x = 0; x < board.Width; x++)
             {

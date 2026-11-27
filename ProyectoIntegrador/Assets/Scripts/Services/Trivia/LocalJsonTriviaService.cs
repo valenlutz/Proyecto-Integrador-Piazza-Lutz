@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using UnityEngine;
 
 namespace IncrementalExplosions.Services
 {
@@ -55,12 +54,13 @@ namespace IncrementalExplosions.Services
         public LocalJsonTriviaService(
             string rawJson = null,
             System.Random rng = null,
-            ITranslationService translationService = null)
+            ITranslationService translationService = null,
+            ITextResourceLoader resourceLoader = null)
         {
             _rng = rng ?? new System.Random();
             _translationService = translationService;
 
-            string jsonToLoad = rawJson != null ? rawJson : LoadFromResources();
+            string jsonToLoad = rawJson != null ? rawJson : resourceLoader?.LoadText(DefaultResourcePath);
             LoadEntries(jsonToLoad);
         }
 
@@ -71,7 +71,9 @@ namespace IncrementalExplosions.Services
         {
             ct.ThrowIfCancellationRequested();
 
-            int clampedDifficulty = Mathf.Clamp(difficulty, MinDifficulty, MaxDifficulty);
+            int clampedDifficulty = difficulty < MinDifficulty
+                ? MinDifficulty
+                : (difficulty > MaxDifficulty ? MaxDifficulty : difficulty);
             string targetLang = SupportedLanguages.NormalizeLanguageCode(languageCode);
 
             TriviaQuestion result;
@@ -231,36 +233,7 @@ namespace IncrementalExplosions.Services
             }
 
             string cleaned = rawJson.TrimStart('\uFEFF');
-            if (JsonFallbackUtility.UnityJsonUnavailable)
-            {
-                return JsonFallbackUtility.ParseTriviaBank(cleaned);
-            }
-
-            try
-            {
-                return JsonUtility.FromJson<TriviaBankDto>(cleaned);
-            }
-            catch (ArgumentException)
-            {
-                return null;
-            }
-            catch (Exception ex) when (JsonFallbackUtility.IsUnityEngineUnavailable(ex))
-            {
-                return JsonFallbackUtility.ParseTriviaBank(cleaned);
-            }
-        }
-
-        private static string LoadFromResources()
-        {
-            try
-            {
-                TextAsset asset = Resources.Load<TextAsset>(DefaultResourcePath);
-                return asset != null ? asset.text : null;
-            }
-            catch (Exception ex) when (JsonFallbackUtility.IsUnityEngineUnavailable(ex))
-            {
-                return null;
-            }
+            return JsonFallbackUtility.ParseTriviaBank(cleaned);
         }
 
         private static bool IsValidEntry(TriviaEntryDto entry)

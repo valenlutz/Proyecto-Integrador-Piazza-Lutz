@@ -1,36 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Security;
 using System.Text;
 
 namespace IncrementalExplosions.Services
 {
     /// <summary>
-    /// Internal pure-C# JSON reader used strictly when <see cref="UnityEngine.JsonUtility"/>
-    /// cannot invoke Unity's native engine (e.g., standalone Mono headless NUnit execution).
-    /// Inside the Unity runtime, <see cref="UnityEngine.JsonUtility.FromJson{T}(string)"/> is always used first.
+    /// Pure-C# JSON parser and serializer for trivia and translation DTOs without UnityEngine dependencies.
     /// </summary>
     internal static class JsonFallbackUtility
     {
-        private static bool _unityJsonUnavailable;
-
-        public static bool UnityJsonUnavailable => _unityJsonUnavailable;
-
-        public static bool IsUnityEngineUnavailable(Exception ex)
-        {
-            bool unavailable = ex is SecurityException
-                || ex is MethodAccessException
-                || ex is MissingMethodException
-                || ex is TypeInitializationException
-                || ex is EntryPointNotFoundException;
-            if (unavailable)
-            {
-                _unityJsonUnavailable = true;
-            }
-
-            return unavailable;
-        }
 
         public static TriviaBankDto ParseTriviaBank(string rawJson)
         {

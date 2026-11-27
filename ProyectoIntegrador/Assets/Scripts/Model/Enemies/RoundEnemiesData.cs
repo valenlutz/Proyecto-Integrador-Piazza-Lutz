@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using UnityEngine;
 
 namespace IncrementalExplosions.Model
 {
@@ -49,7 +48,7 @@ namespace IncrementalExplosions.Model
 
         public List<EnemyType> GetUnlockedTypes(int round)
         {
-            int clampedRound = Mathf.Max(1, round);
+            int clampedRound = Math.Max(1, round);
             var unlocked = new List<EnemyType>();
 
             foreach (EnemyType type in OrderedTypes)
@@ -65,9 +64,9 @@ namespace IncrementalExplosions.Model
 
         public int GetWaveEnemyCount(int round, int waveIndex)
         {
-            int clampedRound = Mathf.Max(1, round);
-            int clampedWave = Mathf.Max(0, waveIndex);
-            return Mathf.Min(MaxSimultaneousEnemies, 4 + Mathf.FloorToInt(clampedRound * 0.65f) + clampedWave * 2);
+            int clampedRound = Math.Max(1, round);
+            int clampedWave = Math.Max(0, waveIndex);
+            return Math.Min(MaxSimultaneousEnemies, 4 + (int)Math.Floor(clampedRound * 0.65f) + clampedWave * 2);
         }
 
         public Dictionary<EnemyType, int> BuildWave(int round, int waveIndex)
@@ -77,7 +76,7 @@ namespace IncrementalExplosions.Model
 
         public Dictionary<EnemyType, int> BuildWave(int round, int waveIndex, System.Random rng)
         {
-            int clampedRound = Mathf.Max(1, round);
+            int clampedRound = Math.Max(1, round);
             int totalCount = GetWaveEnemyCount(clampedRound, waveIndex);
             List<EnemyType> unlocked = GetUnlockedTypes(clampedRound);
             System.Random random = rng ?? defaultRng;

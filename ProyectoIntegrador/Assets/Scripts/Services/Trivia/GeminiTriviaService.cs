@@ -1,7 +1,6 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
-using UnityEngine;
 
 namespace IncrementalExplosions.Services
 {
@@ -33,14 +32,14 @@ namespace IncrementalExplosions.Services
 
         public GeminiTriviaService(
             string proxyUrl,
-            IHttpClient httpClient = null,
+            IHttpClient httpClient,
             float timeoutSeconds = DefaultTimeoutSeconds,
             string theme = DefaultTheme,
             Func<bool> isOfflineProvider = null)
         {
             _proxyUrl = proxyUrl != null ? proxyUrl.Trim() : string.Empty;
-            _httpClient = httpClient ?? new UnityHttpClient();
-            _timeoutSeconds = Mathf.Max(1f, timeoutSeconds);
+            _httpClient = httpClient ?? throw new ArgumentNullException(nameof(httpClient));
+            _timeoutSeconds = Math.Max(1f, timeoutSeconds);
             _theme = string.IsNullOrWhiteSpace(theme) ? DefaultTheme : theme.Trim();
             _isOfflineProvider = isOfflineProvider;
         }
@@ -62,10 +61,9 @@ namespace IncrementalExplosions.Services
                 throw new InvalidOperationException("Gemini proxy URL is not configured.");
             }
 
-            int clampedDifficulty = Mathf.Clamp(
-                difficulty,
-                LocalJsonTriviaService.MinDifficulty,
-                LocalJsonTriviaService.MaxDifficulty);
+            int clampedDifficulty = difficulty < LocalJsonTriviaService.MinDifficulty
+                ? LocalJsonTriviaService.MinDifficulty
+                : (difficulty > LocalJsonTriviaService.MaxDifficulty ? LocalJsonTriviaService.MaxDifficulty : difficulty);
             string normalizedLang = SupportedLanguages.NormalizeLanguageCode(languageCode);
 
             string requestBody = JsonFallbackUtility.SerializeTriviaRequest(clampedDifficulty, normalizedLang, _theme);
@@ -124,23 +122,7 @@ namespace IncrementalExplosions.Services
         private static GeminiTriviaResponseDto DeserializeResponse(string rawJson)
         {
             string cleaned = rawJson.TrimStart('\uFEFF');
-            if (JsonFallbackUtility.UnityJsonUnavailable)
-            {
-                return JsonFallbackUtility.ParseGeminiTriviaResponse(cleaned);
-            }
-
-            try
-            {
-                return JsonUtility.FromJson<GeminiTriviaResponseDto>(cleaned);
-            }
-            catch (ArgumentException)
-            {
-                return null;
-            }
-            catch (Exception ex) when (JsonFallbackUtility.IsUnityEngineUnavailable(ex))
-            {
-                return JsonFallbackUtility.ParseGeminiTriviaResponse(cleaned);
-            }
+            return JsonFallbackUtility.ParseGeminiTriviaResponse(cleaned);
         }
 
         private static bool IsValidDto(GeminiTriviaResponseDto dto)

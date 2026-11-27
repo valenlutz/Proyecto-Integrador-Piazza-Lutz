@@ -1,10 +1,8 @@
-using UnityEngine;
-
 namespace IncrementalExplosions.Model
 {
     public abstract class Entity
     {
-        public Vector2Int Position { get; set; }
+        public GridPos Position { get; set; }
         protected IEntryRule entryRule;
         protected ICollisionResolver collisionResolver;
 

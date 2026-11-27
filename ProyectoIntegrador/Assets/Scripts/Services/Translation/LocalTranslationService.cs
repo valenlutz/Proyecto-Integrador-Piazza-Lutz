@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using UnityEngine;
 
 namespace IncrementalExplosions.Services
 {
@@ -40,11 +39,14 @@ namespace IncrementalExplosions.Services
 
         public event Action OnLanguageChanged;
 
-        public LocalTranslationService(string rawJson = null, string initialLanguage = DefaultLanguage)
+        public LocalTranslationService(
+            string rawJson = null,
+            string initialLanguage = DefaultLanguage,
+            ITextResourceLoader resourceLoader = null)
         {
             CurrentLanguage = NormalizeLanguage(initialLanguage);
 
-            string jsonToLoad = rawJson != null ? rawJson : LoadFromResources();
+            string jsonToLoad = rawJson != null ? rawJson : resourceLoader?.LoadText(DefaultResourcePath);
             LoadCatalog(jsonToLoad);
         }
 
@@ -222,36 +224,7 @@ namespace IncrementalExplosions.Services
             }
 
             string cleaned = rawJson.TrimStart('\uFEFF');
-            if (JsonFallbackUtility.UnityJsonUnavailable)
-            {
-                return JsonFallbackUtility.ParseTranslationCatalog(cleaned);
-            }
-
-            try
-            {
-                return JsonUtility.FromJson<TranslationCatalogDto>(cleaned);
-            }
-            catch (ArgumentException)
-            {
-                return null;
-            }
-            catch (Exception ex) when (JsonFallbackUtility.IsUnityEngineUnavailable(ex))
-            {
-                return JsonFallbackUtility.ParseTranslationCatalog(cleaned);
-            }
-        }
-
-        private static string LoadFromResources()
-        {
-            try
-            {
-                TextAsset asset = Resources.Load<TextAsset>(DefaultResourcePath);
-                return asset != null ? asset.text : null;
-            }
-            catch (Exception ex) when (JsonFallbackUtility.IsUnityEngineUnavailable(ex))
-            {
-                return null;
-            }
+            return JsonFallbackUtility.ParseTranslationCatalog(cleaned);
         }
     }
 }

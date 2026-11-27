@@ -1,5 +1,4 @@
 using System;
-using UnityEngine;
 
 namespace IncrementalExplosions.Model
 {
@@ -52,13 +51,13 @@ namespace IncrementalExplosions.Model
             }
 
             MarkCellCoinsBrittle(board, Position);
-            foreach (Vector2Int dir in CardinalDirections)
+            foreach (GridPos dir in CardinalDirections)
             {
                 MarkCellCoinsBrittle(board, Position + dir);
             }
         }
 
-        private static void MarkCellCoinsBrittle(Board board, Vector2Int pos)
+        private static void MarkCellCoinsBrittle(Board board, GridPos pos)
         {
             if (!board.IsInside(pos))
             {

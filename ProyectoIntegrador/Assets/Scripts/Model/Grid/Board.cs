@@ -1,10 +1,9 @@
 using System;
 using System.Collections.Generic;
-using UnityEngine;
 
 namespace IncrementalExplosions.Model
 {
-    public class Board
+    public class Board : IReadOnlyBoard
     {
         public const int DefaultWidth = GameBalanceConfig.BoardWidth;
         public const int DefaultHeight = GameBalanceConfig.BoardHeight;
@@ -30,24 +29,34 @@ namespace IncrementalExplosions.Model
             }
         }
 
-        public bool IsInside(Vector2Int pos)
+        public bool IsInside(GridPos pos)
         {
             return pos.x >= 0 && pos.x < Width && pos.y >= 0 && pos.y < Height;
         }
 
-        public Cell GetCell(Vector2Int pos)
+        public Cell GetCell(GridPos pos)
         {
-            int x = Mathf.Clamp(pos.x, 0, Width - 1);
-            int y = Mathf.Clamp(pos.y, 0, Height - 1);
+            int x = pos.x < 0 ? 0 : (pos.x >= Width ? Width - 1 : pos.x);
+            int y = pos.y < 0 ? 0 : (pos.y >= Height ? Height - 1 : pos.y);
             return cells[x, y];
         }
 
         public Cell GetCell(int x, int y)
         {
-            return GetCell(new Vector2Int(x, y));
+            return GetCell(new GridPos(x, y));
         }
 
-        public bool TryMoveEntity(Entity entity, Vector2Int targetPos, ICombatEventSink eventSink)
+        public IReadOnlyCell GetReadOnlyCell(int x, int y)
+        {
+            return GetCell(x, y);
+        }
+
+        public IReadOnlyCell GetReadOnlyCell(GridPos pos)
+        {
+            return GetCell(pos);
+        }
+
+        public bool TryMoveEntity(Entity entity, GridPos targetPos, ICombatEventSink eventSink)
         {
             if (entity == null || !IsInside(targetPos))
             {
@@ -67,7 +76,7 @@ namespace IncrementalExplosions.Model
             return true;
         }
 
-        public void SpawnEntity(Entity entity, Vector2Int pos, ICombatEventSink eventSink)
+        public void SpawnEntity(Entity entity, GridPos pos, ICombatEventSink eventSink)
         {
             if (entity == null || !IsInside(pos))
             {
@@ -89,20 +98,20 @@ namespace IncrementalExplosions.Model
             cell.AddEntity(entity, eventSink);
         }
 
-        public List<Vector2Int> GetCrossCells(Vector2Int center, int radius)
+        public List<GridPos> GetCrossCells(GridPos center, int radius)
         {
-            var affected = new List<Vector2Int>();
+            var affected = new List<GridPos>();
             if (IsInside(center))
             {
                 affected.Add(center);
             }
 
-            Vector2Int[] dirs = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
-            foreach (Vector2Int dir in dirs)
+            GridPos[] dirs = { GridPos.up, GridPos.down, GridPos.left, GridPos.right };
+            foreach (GridPos dir in dirs)
             {
                 for (int step = 1; step <= radius; step++)
                 {
-                    Vector2Int targetPos = center + dir * step;
+                    GridPos targetPos = center + dir * step;
                     if (!IsInside(targetPos))
                     {
                         break;
@@ -125,14 +134,14 @@ namespace IncrementalExplosions.Model
             GetCell(entity.Position).RemoveEntity(entity);
         }
 
-        public List<Cell> GetAdjacentValidCellsForEnemy(Vector2Int origin)
+        public List<Cell> GetAdjacentValidCellsForEnemy(GridPos origin)
         {
             var valid = new List<Cell>(4);
-            Vector2Int[] dirs = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
+            GridPos[] dirs = { GridPos.up, GridPos.down, GridPos.left, GridPos.right };
 
-            foreach (Vector2Int dir in dirs)
+            foreach (GridPos dir in dirs)
             {
-                Vector2Int pos = origin + dir;
+                GridPos pos = origin + dir;
                 if (IsInside(pos))
                 {
                     Cell cell = cells[pos.x, pos.y];
@@ -146,7 +155,7 @@ namespace IncrementalExplosions.Model
             return valid;
         }
 
-        public Cell GetRandomCellWithoutBlockingEntity(Vector2Int? excludePos = null, System.Random rng = null)
+        public Cell GetRandomCellWithoutBlockingEntity(GridPos? excludePos = null, System.Random rng = null)
         {
             var candidates = new List<Cell>();
 
@@ -176,7 +185,7 @@ namespace IncrementalExplosions.Model
             return candidates[random.Next(candidates.Count)];
         }
 
-        public Cell GetRandomCoinDropCell(Vector2Int origin, System.Random rng = null)
+        public Cell GetRandomCoinDropCell(GridPos origin, System.Random rng = null)
         {
             var preferredNoCoinNoPlayer = new List<Cell>();
             var noCoin = new List<Cell>();
@@ -186,7 +195,7 @@ namespace IncrementalExplosions.Model
             {
                 for (int dy = -1; dy <= 1; dy++)
                 {
-                    Vector2Int pos = new Vector2Int(origin.x + dx, origin.y + dy);
+                    GridPos pos = new GridPos(origin.x + dx, origin.y + dy);
                     if (!IsInside(pos))
                     {
                         continue;

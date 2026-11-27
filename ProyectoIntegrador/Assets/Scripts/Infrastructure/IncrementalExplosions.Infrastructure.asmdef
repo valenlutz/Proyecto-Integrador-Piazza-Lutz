@@ -1,0 +1,16 @@
+{
+    "name": "IncrementalExplosions.Infrastructure",
+    "rootNamespace": "IncrementalExplosions",
+    "references": [
+        "IncrementalExplosions.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}

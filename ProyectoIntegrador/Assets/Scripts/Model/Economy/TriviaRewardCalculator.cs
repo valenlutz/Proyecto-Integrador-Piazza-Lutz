@@ -1,4 +1,4 @@
-using UnityEngine;
+using System;
 
 namespace IncrementalExplosions.Model
 {
@@ -11,7 +11,7 @@ namespace IncrementalExplosions.Model
         {
             if (!participated)
             {
-                return Mathf.Max(0, roundEarnings);
+                return Math.Max(0, roundEarnings);
             }
 
             if (roundEarnings <= 0)
