@@ -3,6 +3,7 @@
   "rootNamespace": "IncrementalExplosions.Views",
   "references": [
     "IncrementalExplosions.Core",
+    "IncrementalExplosions.Infrastructure",
     "UnityEngine.UI"
   ],
   "includePlatforms": [],

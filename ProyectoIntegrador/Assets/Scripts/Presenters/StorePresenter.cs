@@ -28,6 +28,7 @@ namespace IncrementalExplosions.Presenters
         private readonly Action<float> _applyUpgrades;
         private readonly Func<float> _getBaseRoundDuration;
         private readonly ITranslationService _translationService;
+        private readonly LocalizationSubscription _localization;
 
         private int _completedRound;
         private bool _disposed;
@@ -53,12 +54,7 @@ namespace IncrementalExplosions.Presenters
 
             _view.OnBuyUpgradeClicked += HandleBuyUpgradeClicked;
             _view.OnNextRoundClicked += HandleNextRoundClicked;
-
-            if (_translationService != null)
-            {
-                _translationService.OnLanguageChanged += HandleLanguageChanged;
-                ApplyTranslations();
-            }
+            _localization = new LocalizationSubscription(_translationService, ts => _view.UpdateTexts(ts.GetText));
         }
 
         public void ShowForRound(int completedRound)
@@ -69,7 +65,7 @@ namespace IncrementalExplosions.Presenters
             }
 
             _completedRound = completedRound;
-            ApplyTranslations();
+            _localization.Apply();
             RenderStore(completedRound);
             _view.Show();
         }
@@ -94,26 +90,7 @@ namespace IncrementalExplosions.Presenters
             _disposed = true;
             _view.OnBuyUpgradeClicked -= HandleBuyUpgradeClicked;
             _view.OnNextRoundClicked -= HandleNextRoundClicked;
-
-            if (_translationService != null)
-            {
-                _translationService.OnLanguageChanged -= HandleLanguageChanged;
-            }
-        }
-
-        private void ApplyTranslations()
-        {
-            if (_disposed || _translationService == null)
-            {
-                return;
-            }
-
-            _view.UpdateTexts(_translationService.GetText);
-        }
-
-        private void HandleLanguageChanged()
-        {
-            ApplyTranslations();
+            _localization.Dispose();
         }
 
         private void HandleBuyUpgradeClicked(UpgradeType type)
@@ -165,11 +142,6 @@ namespace IncrementalExplosions.Presenters
                     _store.CanAfford(entry.Type, _player)));
             }
 
-            _storeViewRender(completedRound, items);
-        }
-
-        private void _storeViewRender(int completedRound, IReadOnlyList<StoreItemDto> items)
-        {
             _view.RenderStore(
                 _player.Balance,
                 items,

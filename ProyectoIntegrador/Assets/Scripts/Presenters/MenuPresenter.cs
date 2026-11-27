@@ -11,6 +11,7 @@ namespace IncrementalExplosions.Presenters
     {
         private readonly IMenuView _view;
         private readonly ITranslationService _translationService;
+        private readonly LocalizationSubscription _localization;
         private readonly Action _onNewGameRequested;
         private readonly Action _onContinueRequested;
         private readonly Func<bool> _hasSaveProvider;
@@ -33,7 +34,10 @@ namespace IncrementalExplosions.Presenters
             _view.OnNewGameClicked += HandleNewGameClicked;
             _view.OnContinueClicked += HandleContinueClicked;
             _view.OnLanguageChanged += HandleViewLanguageChanged;
-            _translationService.OnLanguageChanged += HandleServiceLanguageChanged;
+            _localization = new LocalizationSubscription(
+                _translationService,
+                ts => _view.UpdateTexts(ts.GetText, ts.CurrentLanguage),
+                applyImmediately: false);
         }
 
         public void Show()
@@ -46,7 +50,7 @@ namespace IncrementalExplosions.Presenters
             bool canContinue = _hasSaveProvider != null && _hasSaveProvider();
             _view.SetContinueEnabled(canContinue);
             _view.SetLanguageLoading(_isSwitchingLanguage);
-            _view.UpdateTexts(_translationService.GetText, _translationService.CurrentLanguage);
+            _localization.Apply();
             _view.Show();
         }
 
@@ -79,7 +83,7 @@ namespace IncrementalExplosions.Presenters
                 if (!_disposed)
                 {
                     _view.SetLanguageLoading(false);
-                    _view.UpdateTexts(_translationService.GetText, _translationService.CurrentLanguage);
+                    _localization.Apply();
                 }
             }
         }
@@ -95,7 +99,7 @@ namespace IncrementalExplosions.Presenters
             _view.OnNewGameClicked -= HandleNewGameClicked;
             _view.OnContinueClicked -= HandleContinueClicked;
             _view.OnLanguageChanged -= HandleViewLanguageChanged;
-            _translationService.OnLanguageChanged -= HandleServiceLanguageChanged;
+            _localization.Dispose();
         }
 
         private void HandleNewGameClicked()
@@ -135,16 +139,6 @@ namespace IncrementalExplosions.Presenters
             {
                 // Keep UI responsive even if an external translation backend fails.
             }
-        }
-
-        private void HandleServiceLanguageChanged()
-        {
-            if (_disposed)
-            {
-                return;
-            }
-
-            _view.UpdateTexts(_translationService.GetText, _translationService.CurrentLanguage);
         }
     }
 }

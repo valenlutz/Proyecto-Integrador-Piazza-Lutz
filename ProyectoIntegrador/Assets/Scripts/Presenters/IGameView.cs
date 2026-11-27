@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using IncrementalExplosions.Model;
-using UnityEngine;
 
 namespace IncrementalExplosions.Presenters
 {
@@ -12,12 +11,12 @@ namespace IncrementalExplosions.Presenters
     {
         void Show();
         void Hide();
-        void RenderBoard(Board board, Player player);
+        void RenderBoard(IReadOnlyBoard board, IReadOnlyPlayerState player);
         void UpdateHud(int round, float timeRemaining, int balance, int roundEarnings, int totalDamageDealt);
-        void ShowExplosionEffect(IReadOnlyList<Vector2Int> cells, bool isCritical);
-        void ShowImmolatorDetonationEffect(IReadOnlyList<Vector2Int> cells);
-        void ShowCoinCollectedEffect(Vector2Int position, int value);
-        void ShowDamagePopup(Vector2Int position, int damage);
+        void ShowExplosionEffect(IReadOnlyList<GridPos> cells, bool isCritical);
+        void ShowImmolatorDetonationEffect(IReadOnlyList<GridPos> cells);
+        void ShowCoinCollectedEffect(GridPos position, int value);
+        void ShowDamagePopup(GridPos position, int damage);
         void UpdateTexts(Func<string, string> translate);
 
         event Action OnPauseClicked;

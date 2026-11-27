@@ -230,7 +230,7 @@ namespace IncrementalExplosions.Views
             ResolveInputView()?.SetControlsVisible(false);
         }
 
-        public void RenderBoard(Board board, Player player)
+        public void RenderBoard(IReadOnlyBoard board, IReadOnlyPlayerState player)
         {
             if (board == null)
             {
@@ -244,7 +244,7 @@ namespace IncrementalExplosions.Views
             {
                 for (int y = 0; y < board.Height; y++)
                 {
-                    Cell cell = board.GetCell(x, y);
+                    IReadOnlyCell cell = board.GetReadOnlyCell(x, y);
                     IReadOnlyList<Entity> entities = cell.Entities;
 
                     for (int i = 0; i < entities.Count; i++)
@@ -261,7 +261,7 @@ namespace IncrementalExplosions.Views
                         renderer.sprite = sprite;
                         renderer.sortingOrder = GetSortingOrder(entity);
                         renderer.color = GetEntityColor(entity);
-                        renderer.flipX = entity is Player p && p.Direction.x < 0;
+                        renderer.flipX = entity is IReadOnlyPlayerState p && p.Direction.x < 0;
                         renderer.transform.position = new Vector3(x, y, 0f);
                         renderer.transform.localScale = GetEntityScale(entity);
                     }
@@ -318,7 +318,7 @@ namespace IncrementalExplosions.Views
             }
         }
 
-        public void ShowExplosionEffect(IReadOnlyList<Vector2Int> cells, bool isCritical)
+        public void ShowExplosionEffect(IReadOnlyList<GridPos> cells, bool isCritical)
         {
             EnsureInitialized(_boardWidth, _boardHeight);
             _explosionFlashTimer = GameBalanceConfig.ExplosionDuration;
@@ -332,7 +332,7 @@ namespace IncrementalExplosions.Views
             }
         }
 
-        public void ShowImmolatorDetonationEffect(IReadOnlyList<Vector2Int> cells)
+        public void ShowImmolatorDetonationEffect(IReadOnlyList<GridPos> cells)
         {
             EnsureInitialized(_boardWidth, _boardHeight);
             if (cells == null || cells.Count == 0)
@@ -345,7 +345,7 @@ namespace IncrementalExplosions.Views
 
             for (int i = 0; i < cells.Count; i++)
             {
-                Vector2Int pos = cells[i];
+                GridPos pos = cells[i];
                 SpriteRenderer overlay = GetOrCreatePooledRenderer(_detonationOverlayPool, _overlaysRoot, "DetonationFlash", i);
                 overlay.gameObject.SetActive(true);
                 overlay.sprite = _fallbackDetonationFlashSprite;
@@ -364,7 +364,7 @@ namespace IncrementalExplosions.Views
             }
         }
 
-        public void ShowCoinCollectedEffect(Vector2Int position, int value)
+        public void ShowCoinCollectedEffect(GridPos position, int value)
         {
             EnsureInitialized(_boardWidth, _boardHeight);
 
@@ -381,7 +381,7 @@ namespace IncrementalExplosions.Views
             _feedbackTimer = FeedbackDisplayDuration;
         }
 
-        public void ShowDamagePopup(Vector2Int position, int damage)
+        public void ShowDamagePopup(GridPos position, int damage)
         {
             if (damage <= 0)
             {
@@ -1512,7 +1512,7 @@ namespace IncrementalExplosions.Views
             public Text Label;
             public Outline OutlineA;
             public Outline OutlineB;
-            public Vector2Int GridPosition;
+            public GridPos GridPosition;
             public float HorizontalJitter;
             public float Elapsed;
             public bool IsActive;

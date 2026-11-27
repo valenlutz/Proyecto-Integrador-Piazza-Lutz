@@ -4,17 +4,20 @@ using IncrementalExplosions.Model;
 namespace IncrementalExplosions.Presenters
 {
     /// <summary>
-    /// Advances the simulation tick and updates the bound game view through <see cref="GamePresenter"/>.
+    /// Advances the simulation tick without forcing redundant full-board renders.
     /// </summary>
     public class ExecutePresenter
     {
         private readonly GameManager _gameManager;
-        private readonly GamePresenter _gamePresenter;
 
-        public ExecutePresenter(GameManager gameManager, GamePresenter gamePresenter)
+        public ExecutePresenter(GameManager gameManager)
         {
             _gameManager = gameManager ?? throw new ArgumentNullException(nameof(gameManager));
-            _gamePresenter = gamePresenter ?? throw new ArgumentNullException(nameof(gamePresenter));
+        }
+
+        public ExecutePresenter(GameManager gameManager, GamePresenter _)
+            : this(gameManager)
+        {
         }
 
         public void Tick(float deltaTime)
@@ -25,7 +28,6 @@ namespace IncrementalExplosions.Presenters
             }
 
             _gameManager.Tick(deltaTime);
-            _gamePresenter.RefreshView();
         }
     }
 }

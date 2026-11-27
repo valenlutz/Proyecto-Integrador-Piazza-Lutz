@@ -11,7 +11,7 @@ namespace IncrementalExplosions.Presenters
         private readonly IGameOverView _view;
         private readonly Action _onRestartRequested;
         private readonly Action _onMainMenuRequested;
-        private readonly ITranslationService _translationService;
+        private readonly LocalizationSubscription _localization;
         private bool _disposed;
 
         public GameOverPresenter(
@@ -23,16 +23,10 @@ namespace IncrementalExplosions.Presenters
             _view = view ?? throw new ArgumentNullException(nameof(view));
             _onRestartRequested = onRestartRequested ?? throw new ArgumentNullException(nameof(onRestartRequested));
             _onMainMenuRequested = onMainMenuRequested ?? _onRestartRequested;
-            _translationService = translationService;
 
             _view.OnRestartClicked += HandleRestartClicked;
             _view.OnMainMenuClicked += HandleMainMenuClicked;
-
-            if (_translationService != null)
-            {
-                _translationService.OnLanguageChanged += HandleLanguageChanged;
-                ApplyTranslation();
-            }
+            _localization = new LocalizationSubscription(translationService, ts => _view.UpdateTexts(ts.GetText));
         }
 
         public void ShowOutcome(bool isVictory, int finalRound, int finalBalance)
@@ -42,7 +36,7 @@ namespace IncrementalExplosions.Presenters
                 return;
             }
 
-            ApplyTranslation();
+            _localization.Apply();
             _view.RenderOutcome(isVictory, finalRound, finalBalance);
             _view.Show();
         }
@@ -67,26 +61,7 @@ namespace IncrementalExplosions.Presenters
             _disposed = true;
             _view.OnRestartClicked -= HandleRestartClicked;
             _view.OnMainMenuClicked -= HandleMainMenuClicked;
-
-            if (_translationService != null)
-            {
-                _translationService.OnLanguageChanged -= HandleLanguageChanged;
-            }
-        }
-
-        private void ApplyTranslation()
-        {
-            if (_disposed || _translationService == null)
-            {
-                return;
-            }
-
-            _view.UpdateTexts(_translationService.GetText);
-        }
-
-        private void HandleLanguageChanged()
-        {
-            ApplyTranslation();
+            _localization.Dispose();
         }
 
         private void HandleRestartClicked()

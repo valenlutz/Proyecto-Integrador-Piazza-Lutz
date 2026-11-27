@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using IncrementalExplosions.Infrastructure;
 using IncrementalExplosions.Model;
 using IncrementalExplosions.Presenters;
 using IncrementalExplosions.Services;
@@ -12,6 +13,64 @@ namespace IncrementalExplosions.Views
     /// </summary>
     public class GameBootstrapper : MonoBehaviour
     {
+        private readonly struct ResolvedApiSettings
+        {
+            public readonly string ProxyUrl;
+            public readonly float TriviaTimeout;
+            public readonly string TriviaTheme;
+            public readonly string TranslationApiUrl;
+            public readonly float TranslationTimeout;
+
+            public ResolvedApiSettings(
+                string proxyUrl,
+                float triviaTimeout,
+                string triviaTheme,
+                string translationApiUrl,
+                float translationTimeout)
+            {
+                ProxyUrl = proxyUrl;
+                TriviaTimeout = triviaTimeout;
+                TriviaTheme = triviaTheme;
+                TranslationApiUrl = translationApiUrl;
+                TranslationTimeout = translationTimeout;
+            }
+        }
+
+        private readonly struct SceneViews
+        {
+            public readonly UnityGameView Game;
+            public readonly InputView Input;
+            public readonly GameLoopExecute GameLoop;
+            public readonly UnityMenuView Menu;
+            public readonly UnityPauseView Pause;
+            public readonly UnityTriviaView Trivia;
+            public readonly UnityStoreView Store;
+            public readonly UnityTaxView Tax;
+            public readonly UnityGameOverView GameOver;
+
+            public SceneViews(
+                UnityGameView game,
+                InputView input,
+                GameLoopExecute gameLoop,
+                UnityMenuView menu,
+                UnityPauseView pause,
+                UnityTriviaView trivia,
+                UnityStoreView store,
+                UnityTaxView tax,
+                UnityGameOverView gameOver)
+            {
+                Game = game;
+                Input = input;
+                GameLoop = gameLoop;
+                Menu = menu;
+                Pause = pause;
+                Trivia = trivia;
+                Store = store;
+                Tax = tax;
+                GameOver = gameOver;
+            }
+        }
+
         [Header("Debug Round & Timer")]
         [SerializeField, Min(1)] private int startRound = 1;
         [SerializeField, Min(1f)] private float roundDuration = GameBalanceConfig.BaseRoundDuration;
@@ -33,6 +92,7 @@ namespace IncrementalExplosions.Views
         [SerializeField] private bool simulateOffline = false;
 
         private GameConfig _resolvedAssetConfig;
+        private ISaveStorage _saveStorage;
         private GameManager _gameManager;
         private ITranslationService _translationService;
         private ITriviaService _triviaService;
@@ -52,6 +112,17 @@ namespace IncrementalExplosions.Views
         {
             ClampSerializedValues();
 
+            ResolvedApiSettings apiSettings = ResolveApiSettings();
+            string initialLanguage = InitializeServices(apiSettings);
+            _gameManager = new GameManager(GameBalanceConfig.BoardWidth, GameBalanceConfig.BoardHeight);
+
+            SceneViews views = InitializeViews();
+            InitializePresenters(views);
+            ApplyInitialScreenState(views, initialLanguage);
+        }
+
+        private ResolvedApiSettings ResolveApiSettings()
+        {
             _resolvedAssetConfig = gameConfig != null ? gameConfig : GameConfig.LoadFromResourcesOrNull();
 
             string effectiveProxyUrl = useInspectorApiOverrides
@@ -74,94 +145,132 @@ namespace IncrementalExplosions.Views
                 ? Mathf.Max(1f, translationTimeoutSecondsOverride)
                 : (_resolvedAssetConfig != null ? _resolvedAssetConfig.TranslationTimeoutSeconds : GameConfig.DefaultTranslationTimeoutSeconds);
 
+            return new ResolvedApiSettings(
+                effectiveProxyUrl,
+                effectiveTriviaTimeout,
+                effectiveTriviaTheme,
+                effectiveTranslationApiUrl,
+                effectiveTranslationTimeout);
+        }
+
+        private string InitializeServices(ResolvedApiSettings settings)
+        {
             IHttpClient httpClient = new UnityHttpClient();
             ITranslationCache persistentCache = new PlayerPrefsTranslationCache();
+            ITextResourceLoader resourceLoader = new UnityTextResourceLoader();
 
-            var localTranslation = new LocalTranslationService(initialLanguage: SupportedLanguages.Spanish);
+            _saveStorage = new LocalStorage();
+            string initialLanguage = _saveStorage.LoadLanguagePreference(SupportedLanguages.Spanish);
+
+            var localTranslation = new LocalTranslationService(
+                initialLanguage: initialLanguage,
+                resourceLoader: resourceLoader);
             var apiTranslation = new ApiTranslationService(
                 localTranslation,
                 httpClient,
                 persistentCache,
-                effectiveTranslationApiUrl,
-                effectiveTranslationTimeout,
+                settings.TranslationApiUrl,
+                settings.TranslationTimeout,
                 IsOfflineSimulated);
             _translationService = new FallbackTranslationService(apiTranslation, localTranslation);
 
-            var localTrivia = new LocalJsonTriviaService(translationService: _translationService);
+            var localTrivia = new LocalJsonTriviaService(
+                translationService: _translationService,
+                resourceLoader: resourceLoader);
             var geminiTrivia = new GeminiTriviaService(
-                effectiveProxyUrl,
+                settings.ProxyUrl,
                 httpClient,
-                effectiveTriviaTimeout,
-                effectiveTriviaTheme,
+                settings.TriviaTimeout,
+                settings.TriviaTheme,
                 IsOfflineSimulated);
             _triviaService = new FallbackTriviaService(geminiTrivia, localTrivia, _translationService);
 
-            _gameManager = new GameManager(GameBalanceConfig.BoardWidth, GameBalanceConfig.BoardHeight);
+            return initialLanguage;
+        }
 
-            UnityGameView gameView = GetOrAddComponent<UnityGameView>();
-            InputView inputView = GetOrAddComponent<InputView>();
-            GameLoopExecute gameLoop = GetOrAddComponent<GameLoopExecute>();
-            UnityMenuView menuView = GetOrAddComponent<UnityMenuView>();
-            UnityPauseView pauseView = GetOrAddComponent<UnityPauseView>();
-            UnityTriviaView triviaView = GetOrAddComponent<UnityTriviaView>();
-            UnityStoreView storeView = GetOrAddComponent<UnityStoreView>();
-            UnityTaxView taxView = GetOrAddComponent<UnityTaxView>();
-            UnityGameOverView gameOverView = GetOrAddComponent<UnityGameOverView>();
+        private SceneViews InitializeViews()
+        {
+            var views = new SceneViews(
+                GetOrAddComponent<UnityGameView>(),
+                GetOrAddComponent<InputView>(),
+                GetOrAddComponent<GameLoopExecute>(),
+                GetOrAddComponent<UnityMenuView>(),
+                GetOrAddComponent<UnityPauseView>(),
+                GetOrAddComponent<UnityTriviaView>(),
+                GetOrAddComponent<UnityStoreView>(),
+                GetOrAddComponent<UnityTaxView>(),
+                GetOrAddComponent<UnityGameOverView>());
 
-            gameView.EnsureInitialized(_gameManager.Board.Width, _gameManager.Board.Height);
-            gameView.SetInputView(inputView);
+            views.Game.EnsureInitialized(_gameManager.Board.Width, _gameManager.Board.Height);
+            views.Game.SetInputView(views.Input);
 
-            Transform sharedCanvas = gameView.UiCanvasTransform;
-            menuView.Initialize(sharedCanvas);
-            pauseView.Initialize(sharedCanvas);
-            triviaView.Initialize(sharedCanvas);
-            storeView.Initialize(sharedCanvas);
-            taxView.Initialize(sharedCanvas);
-            gameOverView.Initialize(sharedCanvas);
+            Transform sharedCanvas = views.Game.UiCanvasTransform;
+            views.Menu.Initialize(sharedCanvas);
+            views.Pause.Initialize(sharedCanvas);
+            views.Trivia.Initialize(sharedCanvas);
+            views.Store.Initialize(sharedCanvas);
+            views.Tax.Initialize(sharedCanvas);
+            views.GameOver.Initialize(sharedCanvas);
 
+            return views;
+        }
+
+        private void InitializePresenters(SceneViews views)
+        {
             _pausePresenter = new PausePresenter(
                 _gameManager,
-                pauseView,
+                views.Pause,
                 HandleRestartRequested,
                 HandleReturnToMainMenuRequested,
                 _translationService);
             _gamePresenter = new GamePresenter(
                 _gameManager,
-                gameView,
+                views.Game,
                 _translationService,
                 HandleTogglePauseRequested);
-            _executePresenter = new ExecutePresenter(_gameManager, _gamePresenter);
-            _inputPresenter = new InputPresenter(
-                _gameManager,
-                _gamePresenter,
-                HandleTogglePauseRequested);
-            _menuPresenter = new MenuPresenter(menuView, _translationService, HandleNewGameRequested);
+            _executePresenter = new ExecutePresenter(_gameManager);
+            _inputPresenter = new InputPresenter(_gameManager, HandleTogglePauseRequested);
+            _menuPresenter = new MenuPresenter(
+                views.Menu,
+                _translationService,
+                HandleNewGameRequested,
+                HandleContinueRequested,
+                () => _saveStorage != null && _saveStorage.HasSave());
             _gameOverPresenter = new GameOverPresenter(
-                gameOverView,
+                views.GameOver,
                 HandleRestartRequested,
                 HandleReturnToMainMenuRequested,
                 _translationService);
             _roundHubPresenter = new RoundHubPresenter(
                 _gameManager,
                 _gamePresenter,
-                storeView,
-                taxView,
+                views.Store,
+                views.Tax,
                 _gameOverPresenter,
                 () => roundDuration,
-                triviaView,
+                views.Trivia,
                 _triviaService,
-                _translationService);
+                _translationService,
+                _saveStorage);
 
-            inputView.Initialize(_inputPresenter, sharedCanvas);
-            gameLoop.Initialize(_executePresenter);
+            views.Input.Initialize(_inputPresenter, views.Game.UiCanvasTransform);
+            views.GameLoop.Initialize(_executePresenter);
+        }
 
+        private void ApplyInitialScreenState(SceneViews views, string initialLanguage)
+        {
             _gamePresenter.Hide();
             _pausePresenter.Hide();
-            triviaView.Hide();
-            storeView.Hide();
-            taxView.Hide();
+            views.Trivia.Hide();
+            views.Store.Hide();
+            views.Tax.Hide();
             _gameOverPresenter.Hide();
             _menuPresenter.Show();
+
+            if (!string.Equals(initialLanguage, SupportedLanguages.Spanish, System.StringComparison.Ordinal))
+            {
+                _ = _menuPresenter.SwitchLanguageAsync(initialLanguage);
+            }
         }
 
         private void OnValidate()
@@ -199,13 +308,28 @@ namespace IncrementalExplosions.Views
         private void HandleNewGameRequested()
         {
             _hasStartedRun = true;
+            _saveStorage?.ClearSave();
             SyncDebugConfiguration(resetRemainingIfChanged: false, forceSyncRoundAndBalance: true);
             _gameManager.StartRound(startRound, spawnTestCoins: false, spawnEnemies: true);
+        }
+
+        private void HandleContinueRequested()
+        {
+            SaveData saved = _saveStorage?.Load();
+            if (saved == null)
+            {
+                HandleNewGameRequested();
+                return;
+            }
+
+            _hasStartedRun = true;
+            _gameManager.LoadGame(saved, spawnEnemies: true, baseRoundDuration: roundDuration);
         }
 
         private void HandleRestartRequested()
         {
             _hasStartedRun = true;
+            _saveStorage?.ClearSave();
             _gameManager.StartNewGame(spawnEnemies: true, baseRoundDuration: roundDuration);
         }
 
@@ -243,10 +367,7 @@ namespace IncrementalExplosions.Views
             };
 
             _gameManager.Store.LoadLevels(debugLevels);
-
-            float effectiveRoundDuration = Mathf.Max(1f, roundDuration + timeLevel * GameBalanceConfig.TimePerLevel);
-            _gameManager.SetDebugRoundDuration(effectiveRoundDuration, resetRemainingIfChanged);
-            _gameManager.ApplyUpgradesFromStore(roundDuration);
+            _gameManager.ApplyUpgradesFromStore(roundDuration, resetRemainingIfChanged);
 
             if (forceSyncRoundAndBalance || startRound != _lastAppliedStartRound)
             {
@@ -256,7 +377,7 @@ namespace IncrementalExplosions.Views
 
             if (forceSyncRoundAndBalance || startingBalance != _lastAppliedStartingBalance)
             {
-                _gameManager.Player.Balance = startingBalance;
+                _gameManager.Player.SetBalance(startingBalance);
                 _lastAppliedStartingBalance = startingBalance;
             }
         }

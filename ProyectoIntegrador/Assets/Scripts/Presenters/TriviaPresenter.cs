@@ -21,6 +21,7 @@ namespace IncrementalExplosions.Presenters
         private readonly TriviaRewardCalculator _rewardCalculator;
         private readonly Func<int, int> _settleEarnings;
         private readonly ITranslationService _translationService;
+        private readonly LocalizationSubscription _localization;
 
         private int _completedRound;
         private int _pendingRoundEarnings;
@@ -48,12 +49,7 @@ namespace IncrementalExplosions.Presenters
             _view.OnAbstainClicked += HandleAbstainClicked;
             _view.OnAnswerSelected += HandleAnswerSelected;
             _view.OnContinueClicked += HandleContinueClicked;
-
-            if (_translationService != null)
-            {
-                _translationService.OnLanguageChanged += HandleLanguageChanged;
-                ApplyTranslations();
-            }
+            _localization = new LocalizationSubscription(_translationService, ts => _view.UpdateTexts(ts.GetText));
         }
 
         public void ShowPrompt(int completedRound, int pendingRoundEarnings)
@@ -68,7 +64,7 @@ namespace IncrementalExplosions.Presenters
             _currentQuestion = null;
             Phase = TriviaPhase.Prompt;
 
-            ApplyTranslations();
+            _localization.Apply();
             _view.ShowParticipationPrompt(
                 completedRound,
                 _pendingRoundEarnings,
@@ -127,26 +123,7 @@ namespace IncrementalExplosions.Presenters
             _view.OnAbstainClicked -= HandleAbstainClicked;
             _view.OnAnswerSelected -= HandleAnswerSelected;
             _view.OnContinueClicked -= HandleContinueClicked;
-
-            if (_translationService != null)
-            {
-                _translationService.OnLanguageChanged -= HandleLanguageChanged;
-            }
-        }
-
-        private void ApplyTranslations()
-        {
-            if (_disposed || _translationService == null)
-            {
-                return;
-            }
-
-            _view.UpdateTexts(_translationService.GetText);
-        }
-
-        private void HandleLanguageChanged()
-        {
-            ApplyTranslations();
+            _localization.Dispose();
         }
 
         private async void HandleParticipateClicked()

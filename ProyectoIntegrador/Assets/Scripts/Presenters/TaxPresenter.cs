@@ -9,7 +9,7 @@ namespace IncrementalExplosions.Presenters
         private readonly ITaxView _view;
         private readonly TaxManager _tax;
         private readonly Player _player;
-        private readonly ITranslationService _translationService;
+        private readonly LocalizationSubscription _localization;
 
         private bool _awaitingConfirmation;
         private bool _disposed;
@@ -25,15 +25,9 @@ namespace IncrementalExplosions.Presenters
             _view = view ?? throw new ArgumentNullException(nameof(view));
             _tax = tax ?? throw new ArgumentNullException(nameof(tax));
             _player = player ?? throw new ArgumentNullException(nameof(player));
-            _translationService = translationService;
 
             _view.OnConfirmTaxClicked += HandleConfirmTaxClicked;
-
-            if (_translationService != null)
-            {
-                _translationService.OnLanguageChanged += HandleLanguageChanged;
-                ApplyTranslations();
-            }
+            _localization = new LocalizationSubscription(translationService, ts => _view.UpdateTexts(ts.GetText));
         }
 
         public void ShowForRound(int completedRound)
@@ -44,7 +38,7 @@ namespace IncrementalExplosions.Presenters
             }
 
             _awaitingConfirmation = true;
-            ApplyTranslations();
+            _localization.Apply();
             _view.ShowTaxPayment(
                 _tax.CurrentTax,
                 _player.Balance,
@@ -74,26 +68,7 @@ namespace IncrementalExplosions.Presenters
             _disposed = true;
             _awaitingConfirmation = false;
             _view.OnConfirmTaxClicked -= HandleConfirmTaxClicked;
-
-            if (_translationService != null)
-            {
-                _translationService.OnLanguageChanged -= HandleLanguageChanged;
-            }
-        }
-
-        private void ApplyTranslations()
-        {
-            if (_disposed || _translationService == null)
-            {
-                return;
-            }
-
-            _view.UpdateTexts(_translationService.GetText);
-        }
-
-        private void HandleLanguageChanged()
-        {
-            ApplyTranslations();
+            _localization.Dispose();
         }
 
         private void HandleConfirmTaxClicked()

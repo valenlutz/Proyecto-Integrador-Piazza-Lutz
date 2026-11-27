@@ -29,6 +29,8 @@ namespace IncrementalExplosions.Presenters
         private readonly Action<bool, int, int> _showGameOver;
         private readonly Action _hideGameOver;
         private readonly bool _ownsChildPresenters;
+        private readonly ITranslationService _translationService;
+        private readonly ISaveStorage _saveStorage;
 
         private int _completedRound;
         private bool _disposed;
@@ -44,7 +46,8 @@ namespace IncrementalExplosions.Presenters
             Func<float> getBaseRoundDuration = null,
             ITriviaView triviaView = null,
             ITriviaService triviaService = null,
-            ITranslationService translationService = null)
+            ITranslationService translationService = null,
+            ISaveStorage saveStorage = null)
             : this(
                 gameManager ?? throw new ArgumentNullException(nameof(gameManager)),
                 new StorePresenter(
@@ -52,7 +55,7 @@ namespace IncrementalExplosions.Presenters
                     gameManager.Store,
                     gameManager.Tax,
                     gameManager.Player,
-                    gameManager.ApplyUpgradesFromStore,
+                    baseDuration => gameManager.ApplyUpgradesFromStore(baseDuration),
                     getBaseRoundDuration,
                     translationService),
                 new TaxPresenter(
@@ -76,7 +79,9 @@ namespace IncrementalExplosions.Presenters
                 gamePresenter.RefreshView,
                 (gameOverPresenter ?? throw new ArgumentNullException(nameof(gameOverPresenter))).ShowOutcome,
                 gameOverPresenter.Hide,
-                ownsChildPresenters: true)
+                ownsChildPresenters: true,
+                translationService: translationService,
+                saveStorage: saveStorage)
         {
         }
 
@@ -90,7 +95,9 @@ namespace IncrementalExplosions.Presenters
             Action refreshGame,
             Action<bool, int, int> showGameOver,
             Action hideGameOver,
-            bool ownsChildPresenters = false)
+            bool ownsChildPresenters = false,
+            ITranslationService translationService = null,
+            ISaveStorage saveStorage = null)
         {
             _gameManager = gameManager ?? throw new ArgumentNullException(nameof(gameManager));
             _storePresenter = storePresenter ?? throw new ArgumentNullException(nameof(storePresenter));
@@ -102,6 +109,8 @@ namespace IncrementalExplosions.Presenters
             _showGameOver = showGameOver ?? throw new ArgumentNullException(nameof(showGameOver));
             _hideGameOver = hideGameOver ?? throw new ArgumentNullException(nameof(hideGameOver));
             _ownsChildPresenters = ownsChildPresenters;
+            _translationService = translationService;
+            _saveStorage = saveStorage;
 
             _gameManager.AutoAdvanceOnRoundEnd = false;
             _gameManager.DeferEarningsSettlement = _triviaPresenter != null;
@@ -114,6 +123,11 @@ namespace IncrementalExplosions.Presenters
             if (_triviaPresenter != null)
             {
                 _triviaPresenter.OnCompleted += HandleTriviaCompleted;
+            }
+
+            if (_translationService != null)
+            {
+                _translationService.OnLanguageChanged += HandleLanguageChanged;
             }
         }
 
@@ -140,6 +154,11 @@ namespace IncrementalExplosions.Presenters
             if (_triviaPresenter != null)
             {
                 _triviaPresenter.OnCompleted -= HandleTriviaCompleted;
+            }
+
+            if (_translationService != null)
+            {
+                _translationService.OnLanguageChanged -= HandleLanguageChanged;
             }
 
             if (_ownsChildPresenters)
@@ -178,6 +197,14 @@ namespace IncrementalExplosions.Presenters
             if (_disposed)
             {
                 return;
+            }
+
+            if (_saveStorage != null)
+            {
+                string activeLang = _translationService != null
+                    ? _translationService.CurrentLanguage
+                    : LocalTranslationService.DefaultLanguage;
+                _saveStorage.Save(_gameManager.ExportSaveData(activeLang));
             }
 
             Phase = RoundHubPhase.Combat;
@@ -226,6 +253,7 @@ namespace IncrementalExplosions.Presenters
 
             if (!paid)
             {
+                _saveStorage?.ClearSave();
                 Phase = RoundHubPhase.GameOver;
                 _showGameOver(false, _completedRound, _gameManager.Player.Balance);
                 return;
@@ -233,12 +261,31 @@ namespace IncrementalExplosions.Presenters
 
             if (_completedRound >= GameManager.MaxRound)
             {
+                _saveStorage?.ClearSave();
                 Phase = RoundHubPhase.GameOver;
                 _showGameOver(true, _completedRound, _gameManager.Player.Balance);
                 return;
             }
 
             _gameManager.StartRound(_completedRound + 1, spawnTestCoins: false, spawnEnemies: true);
+        }
+
+        private void HandleLanguageChanged()
+        {
+            if (_disposed || _saveStorage == null || _translationService == null)
+            {
+                return;
+            }
+
+            string currentLang = _translationService.CurrentLanguage;
+            _saveStorage.SaveLanguagePreference(currentLang);
+
+            SaveData existing = _saveStorage.Load();
+            if (existing != null)
+            {
+                existing.LanguageCode = currentLang;
+                _saveStorage.Save(existing);
+            }
         }
 
         private void EnterStore()

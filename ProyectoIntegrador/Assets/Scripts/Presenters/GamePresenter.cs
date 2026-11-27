@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using IncrementalExplosions.Model;
 using IncrementalExplosions.Services;
-using UnityEngine;
 
 namespace IncrementalExplosions.Presenters
 {
@@ -13,7 +12,7 @@ namespace IncrementalExplosions.Presenters
     {
         private readonly GameManager _gameManager;
         private readonly IGameView _view;
-        private readonly ITranslationService _translationService;
+        private readonly LocalizationSubscription _localization;
         private readonly Action _onPauseRequested;
         private bool _disposed;
 
@@ -25,7 +24,6 @@ namespace IncrementalExplosions.Presenters
         {
             _gameManager = gameManager ?? throw new ArgumentNullException(nameof(gameManager));
             _view = view ?? throw new ArgumentNullException(nameof(view));
-            _translationService = translationService;
             _onPauseRequested = onPauseRequested;
 
             _gameManager.OnStateChanged += HandleStateChanged;
@@ -35,12 +33,7 @@ namespace IncrementalExplosions.Presenters
             _gameManager.OnEnemyDamaged += HandleEnemyDamaged;
             _gameManager.OnRoundEnded += HandleRoundEnded;
             _view.OnPauseClicked += HandlePauseClicked;
-
-            if (_translationService != null)
-            {
-                _translationService.OnLanguageChanged += HandleLanguageChanged;
-                ApplyTranslation();
-            }
+            _localization = new LocalizationSubscription(translationService, ts => _view.UpdateTexts(ts.GetText));
         }
 
         public void Show()
@@ -50,7 +43,7 @@ namespace IncrementalExplosions.Presenters
                 return;
             }
 
-            ApplyTranslation();
+            _localization.Apply();
             _view.Show();
         }
 
@@ -95,26 +88,7 @@ namespace IncrementalExplosions.Presenters
             _gameManager.OnEnemyDamaged -= HandleEnemyDamaged;
             _gameManager.OnRoundEnded -= HandleRoundEnded;
             _view.OnPauseClicked -= HandlePauseClicked;
-
-            if (_translationService != null)
-            {
-                _translationService.OnLanguageChanged -= HandleLanguageChanged;
-            }
-        }
-
-        private void ApplyTranslation()
-        {
-            if (_disposed || _translationService == null)
-            {
-                return;
-            }
-
-            _view.UpdateTexts(_translationService.GetText);
-        }
-
-        private void HandleLanguageChanged()
-        {
-            ApplyTranslation();
+            _localization.Dispose();
         }
 
         private void HandleStateChanged()
@@ -122,7 +96,7 @@ namespace IncrementalExplosions.Presenters
             RefreshView();
         }
 
-        private void HandleExplosionTriggered(IReadOnlyList<Vector2Int> cells, bool isCritical)
+        private void HandleExplosionTriggered(IReadOnlyList<GridPos> cells, bool isCritical)
         {
             if (_disposed || cells == null)
             {
@@ -132,7 +106,7 @@ namespace IncrementalExplosions.Presenters
             _view.ShowExplosionEffect(cells, isCritical);
         }
 
-        private void HandleImmolatorDetonated(IReadOnlyList<Vector2Int> cells)
+        private void HandleImmolatorDetonated(IReadOnlyList<GridPos> cells)
         {
             if (_disposed || cells == null)
             {
@@ -152,7 +126,7 @@ namespace IncrementalExplosions.Presenters
             _view.ShowCoinCollectedEffect(coin.Position, coin.Value);
         }
 
-        private void HandleEnemyDamaged(Vector2Int position, int damage)
+        private void HandleEnemyDamaged(GridPos position, int damage)
         {
             if (_disposed || damage <= 0)
             {

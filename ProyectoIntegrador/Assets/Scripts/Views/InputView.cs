@@ -1,4 +1,5 @@
 using System;
+using IncrementalExplosions.Infrastructure;
 using IncrementalExplosions.Presenters;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -93,13 +94,13 @@ namespace IncrementalExplosions.Views
             Vector2Int keyboardDirection = ReadKeyboardDirection();
             if (keyboardDirection != Vector2Int.zero)
             {
-                _inputPresenter.OnMoveInput(keyboardDirection);
+                _inputPresenter.OnMoveInput(keyboardDirection.ToGridPos());
                 return;
             }
 
             if (_heldDpadDirection != Vector2Int.zero)
             {
-                _inputPresenter.OnMoveInput(_heldDpadDirection);
+                _inputPresenter.OnMoveInput(_heldDpadDirection.ToGridPos());
                 return;
             }
 
@@ -189,7 +190,7 @@ namespace IncrementalExplosions.Views
                                 ? (delta.x > 0f ? Vector2Int.right : Vector2Int.left)
                                 : (delta.y > 0f ? Vector2Int.up : Vector2Int.down);
 
-                            _inputPresenter.OnMoveInput(swipeDir);
+                            _inputPresenter.OnMoveInput(swipeDir.ToGridPos());
                             _swipeStartPosition = touch.position;
                         }
                     }
@@ -213,7 +214,7 @@ namespace IncrementalExplosions.Views
             }
 
             _heldDpadDirection = direction;
-            _inputPresenter?.OnMoveInput(direction);
+            _inputPresenter?.OnMoveInput(direction.ToGridPos());
         }
 
         private void OnDPadReleased(Vector2Int direction)

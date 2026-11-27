@@ -13,7 +13,7 @@ namespace IncrementalExplosions.Presenters
         private readonly IPauseView _view;
         private readonly Action _onRestartRequested;
         private readonly Action _onMainMenuRequested;
-        private readonly ITranslationService _translationService;
+        private readonly LocalizationSubscription _localization;
         private bool _disposed;
 
         public bool IsPaused => _gameManager.IsPaused;
@@ -29,19 +29,13 @@ namespace IncrementalExplosions.Presenters
             _view = view ?? throw new ArgumentNullException(nameof(view));
             _onRestartRequested = onRestartRequested ?? throw new ArgumentNullException(nameof(onRestartRequested));
             _onMainMenuRequested = onMainMenuRequested ?? throw new ArgumentNullException(nameof(onMainMenuRequested));
-            _translationService = translationService;
 
             _view.OnResumeClicked += HandleResumeClicked;
             _view.OnRestartClicked += HandleRestartClicked;
             _view.OnMainMenuClicked += HandleMainMenuClicked;
             _gameManager.OnRoundEnded += HandleRoundLifecycleChanged;
             _gameManager.OnRoundStarted += HandleRoundLifecycleChanged;
-
-            if (_translationService != null)
-            {
-                _translationService.OnLanguageChanged += HandleLanguageChanged;
-                ApplyTranslations();
-            }
+            _localization = new LocalizationSubscription(translationService, ts => _view.UpdateTexts(ts.GetText));
         }
 
         public void TogglePause()
@@ -69,7 +63,7 @@ namespace IncrementalExplosions.Presenters
             }
 
             _gameManager.SetPaused(true);
-            ApplyTranslations();
+            _localization.Apply();
             _view.Show();
         }
 
@@ -107,26 +101,7 @@ namespace IncrementalExplosions.Presenters
             _view.OnMainMenuClicked -= HandleMainMenuClicked;
             _gameManager.OnRoundEnded -= HandleRoundLifecycleChanged;
             _gameManager.OnRoundStarted -= HandleRoundLifecycleChanged;
-
-            if (_translationService != null)
-            {
-                _translationService.OnLanguageChanged -= HandleLanguageChanged;
-            }
-        }
-
-        private void ApplyTranslations()
-        {
-            if (_disposed || _translationService == null)
-            {
-                return;
-            }
-
-            _view.UpdateTexts(_translationService.GetText);
-        }
-
-        private void HandleLanguageChanged()
-        {
-            ApplyTranslations();
+            _localization.Dispose();
         }
 
         private void HandleRoundLifecycleChanged(int round)
