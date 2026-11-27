@@ -13,6 +13,29 @@
 
 const MODEL_NAME = "gemini-3.1-flash-lite";
 
+const SUBTOPICS = [
+  "world geography and capitals",
+  "astronomy and space exploration",
+  "human biology and nature",
+  "world history and ancient civilizations",
+  "physics, chemistry, and everyday science",
+  "famous inventions and technology",
+  "classic and modern cinema",
+  "music, instruments, and composers",
+  "international sports and Olympics",
+  "world literature and famous novels",
+  "mythology and folklore",
+  "visual arts, painting, and architecture",
+  "history of cacao, chocolate, and confectionery",
+  "animals and marine life",
+  "mathematics, logic, and numbers",
+  "landmarks and wonders of the world",
+  "Charlie and the Chocolate Factory: the five ticket-winning children and their fates",
+  "Charlie and the Chocolate Factory: Oompa-Loompas, Loompaland, and factory rooms",
+  "Charlie and the Chocolate Factory: Wonka's strange candies, inventions, and the Great Glass Elevator",
+  "food science and famous dishes around the world",
+];
+
 const LANGUAGE_NAMES = {
   es: "Spanish",
   en: "English",
@@ -58,11 +81,15 @@ export default async function handler(req, res) {
     ? payload.theme.trim()
     : "Charlie and the Chocolate Factory and general knowledge";
 
+  const subtopic = SUBTOPICS[Math.floor(Math.random() * SUBTOPICS.length)];
+  const variationSeed = Math.random().toString(36).slice(2, 8);
+
   const prompt = [
-    `Generate exactly ONE multiple-choice trivia question.`,
+    `Generate exactly ONE original, specific multiple-choice trivia question (variation #${variationSeed}).`,
     `Write BOTH the question and ALL 4 options strictly in ${languageName} (${language}). Do not mix languages.`,
+    `Specific focus category for this question: ${subtopic} (overall game theme context: ${theme}).`,
     `Target difficulty: ${difficulty} on a 1 (very easy) to 50 (expert) scale.`,
-    `Theme: ${theme}.`,
+    `Avoid repetitive cliché questions (never ask who owns the chocolate factory or who wrote Charlie and the Chocolate Factory).`,
     `Return strictly valid JSON with keys: "question" (string), "options" (array of exactly 4 distinct concise strings), "correctIndex" (integer 0..3), and "difficulty" (integer ${difficulty}).`,
   ].join(" ");
 
@@ -72,7 +99,7 @@ export default async function handler(req, res) {
   const geminiBody = {
     contents: [{ role: "user", parts: [{ text: prompt }] }],
     generationConfig: {
-      temperature: 0.9,
+      temperature: 1.1,
       maxOutputTokens: 256,
       thinkingConfig: { thinkingLevel: "minimal" },
       responseMimeType: "application/json",
@@ -116,15 +143,32 @@ export default async function handler(req, res) {
       return res.status(502).json({ error: "Malformed trivia schema from Gemini." });
     }
 
+    const cleanedOptions = trivia.options.map((opt) => String(opt).trim());
+    const shuffled = shuffleOptions(cleanedOptions, trivia.correctIndex);
+
     return res.status(200).json({
       question: trivia.question.trim(),
-      options: trivia.options.map((opt) => String(opt).trim()),
-      correctIndex: trivia.correctIndex,
+      options: shuffled.options,
+      correctIndex: shuffled.correctIndex,
       difficulty: clampInt(trivia.difficulty, 1, 50, difficulty),
     });
   } catch (err) {
     return res.status(500).json({ error: err?.message || "Unexpected proxy error." });
   }
+}
+
+function shuffleOptions(options, correctIndex) {
+  const indexed = options.map((text, idx) => ({ text, isCorrect: idx === correctIndex }));
+  for (let i = indexed.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = indexed[i];
+    indexed[i] = indexed[j];
+    indexed[j] = tmp;
+  }
+  return {
+    options: indexed.map((item) => item.text),
+    correctIndex: indexed.findIndex((item) => item.isCorrect),
+  };
 }
 
 function safeJsonParse(str) {
