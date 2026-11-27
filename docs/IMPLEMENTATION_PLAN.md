@@ -459,7 +459,8 @@ Tests/
 - **Métodos clave:**
   - `public GameManager(int width = Board.DefaultWidth, int height = Board.DefaultHeight, System.Random rng = null)`
   - `public void StartNewGame(bool spawnEnemies = true, float baseRoundDuration = GameBalanceConfig.BaseRoundDuration)` — Resetea `Store`, `Tax`, `Player.Balance = 0`, llama `ApplyUpgradesFromStore(baseRoundDuration)` e inicia Ronda 1 (`StartRound(1, false, spawnEnemies)`).
-  - `public void LoadGame(SaveData data)` *(Etapa 7)* — Restaura `CurrentRound`, `Player.Balance`, `Store` levels, `Tax.CurrentTax`, e inicia `CurrentRound`.
+  - `public void LoadGame(SaveData data)` *(Etapa 7)* — Valida `data.IsValid()`, restaura los 5 niveles en `Store`, recalcula estadísticas con `ApplyUpgradesFromStore`, restaura `Player.Balance` (incluyendo deuda negativa) y `Tax.RestoreTax(CurrentRound, NextTaxAmount)`, e inicia `CurrentRound` limpia desde su segundo inicial (`LoadGame(SaveData, bool spawnEnemies = true, float baseRoundDuration = 20f)`).
+  - `public SaveData ExportSaveData(string languageCode = "es")` *(Etapa 7)* — Genera el snapshot `SaveData` con ronda actual, saldo, próximo impuesto, niveles de mejoras e idioma activo.
   - `public void StartRound(int roundNumber = 1, bool spawnTestCoins = false, bool spawnEnemies = false)` — Resetea `IsPaused = false`, limpia `Board`, `ActiveExplosions`, `Enemies` y `pendingWaveSpawns`, resetea `TotalDamageDealtThisRound = 0`, fija `CurrentRound` (`1..MaxRound`), `CurrentWaveIndex = 0`, `RoundTimeRemaining = RoundDuration`, `IsRoundActive = true`, reinicia `Player` en `(width / 2, height / 2)` y lo spawnea vía `Board.SpawnEntity`. Si `spawnTestCoins == true` spawnea monedas de prueba; si `spawnEnemies == true` construye y mezcla la horda con Fisher-Yates en `pendingWaveSpawns`, spawnea **1 enemigo inmediato** (`applyVariation: true`) y programa el resto cada `WaveSpawnInterval` (`0.2s`) en celdas libres a distancia Manhattan $\ge 3$ del `Player`. Dispara `OnRoundStarted` y `OnStateChanged`.
   - `public void SetPaused(bool paused)` — Si `!IsRoundActive`, fija `IsPaused = false` y retorna; en caso contrario actualiza `IsPaused = paused` e invoca `OnStateChanged`.
   - `public void StopRound()` — Fija `IsRoundActive = false` y `IsPaused = false`, limpia `activeExplosions`, `enemies`, `pendingWaveSpawns`, ejecuta `Board.Clear()` (dejando el tablero limpio al volver al Menú Principal) e invoca `OnStateChanged`.
@@ -546,7 +547,7 @@ public interface ISaveStorage
     void ClearSave();
 }
 ```
-- **`LocalStorage : ISaveStorage`:** Serializa `SaveData` con `JsonUtility.ToJson` en `PlayerPrefs` bajo la clave `"IE_WONKA_SAVE_V1"` y llama `PlayerPrefs.Save()` (en WebGL escribe directo en IndexedDB del navegador).
+- **`LocalStorage : ISaveStorage`:** Serializa `SaveData` con `JsonUtility.ToJson` en `PlayerPrefs` bajo la clave `"IE_WONKA_SAVE_V1"` (y preferencia de idioma en `"IE_WONKA_LANG_V1"`) llamando a `PlayerPrefs.Save()` (en WebGL escribe directo en IndexedDB del navegador), con validación de frontera `SaveData.IsValid()` y respaldo seguro en memoria para tests Mono *headless*. Auto-guarda al iniciar cada ronda (incluyendo Ronda 1 al iniciar Nueva Partida y conservando el guardado si se vuelve al Menú Principal desde Pausa) y se limpia (`ClearSave()`) al ocurrir **Victoria**, **Bancarrota** o **Reinicio**.
 
 ---
 
