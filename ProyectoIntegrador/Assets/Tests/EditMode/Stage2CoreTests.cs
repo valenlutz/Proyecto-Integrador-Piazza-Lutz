@@ -12,6 +12,7 @@ namespace IncrementalExplosions.Tests
     {
         private class MockBasicEnemy : Enemy
         {
+            public override EnemyType Type => EnemyType.Basic;
             public MockBasicEnemy(int health = 20, float speed = 1f) : base(health, speed) { }
 
             public override void Behaviour(GameManager gameManager) { }
@@ -19,6 +20,7 @@ namespace IncrementalExplosions.Tests
 
         private class MockGreedyEnemy : Enemy
         {
+            public override EnemyType Type => EnemyType.Greedy;
             public override bool CanConsumeCoins => true;
 
             public MockGreedyEnemy(int health = 20, float speed = 2f) : base(health, speed) { }
@@ -35,24 +37,24 @@ namespace IncrementalExplosions.Tests
             public int ImmolatorDetonationEffectCalls { get; private set; }
             public int CoinCollectedEffectCalls { get; private set; }
 
-            public Board LastBoard { get; private set; }
-            public Player LastPlayer { get; private set; }
+            public IReadOnlyBoard LastBoard { get; private set; }
+            public IReadOnlyPlayerState LastPlayer { get; private set; }
             public int LastRound { get; private set; }
             public float LastTimeRemaining { get; private set; }
             public int LastBalance { get; private set; }
             public int LastRoundEarnings { get; private set; }
             public int LastTotalDamageDealt { get; private set; }
-            public IReadOnlyList<Vector2Int> LastExplosionCells { get; private set; }
+            public IReadOnlyList<GridPos> LastExplosionCells { get; private set; }
             public bool LastExplosionIsCritical { get; private set; }
-            public IReadOnlyList<Vector2Int> LastImmolatorDetonationCells { get; private set; }
-            public Vector2Int LastCollectedPosition { get; private set; }
+            public IReadOnlyList<GridPos> LastImmolatorDetonationCells { get; private set; }
+            public GridPos LastCollectedPosition { get; private set; }
             public int LastCollectedValue { get; private set; }
 
             public void Show() => IsVisible = true;
 
             public void Hide() => IsVisible = false;
 
-            public void RenderBoard(Board board, Player player)
+            public void RenderBoard(IReadOnlyBoard board, IReadOnlyPlayerState player)
             {
                 RenderBoardCalls++;
                 LastBoard = board;
@@ -69,27 +71,27 @@ namespace IncrementalExplosions.Tests
                 LastTotalDamageDealt = totalDamageDealt;
             }
 
-            public void ShowExplosionEffect(IReadOnlyList<Vector2Int> cells, bool isCritical)
+            public void ShowExplosionEffect(IReadOnlyList<GridPos> cells, bool isCritical)
             {
                 ExplosionEffectCalls++;
                 LastExplosionCells = cells;
                 LastExplosionIsCritical = isCritical;
             }
 
-            public void ShowImmolatorDetonationEffect(IReadOnlyList<Vector2Int> cells)
+            public void ShowImmolatorDetonationEffect(IReadOnlyList<GridPos> cells)
             {
                 ImmolatorDetonationEffectCalls++;
                 LastImmolatorDetonationCells = cells;
             }
 
-            public void ShowCoinCollectedEffect(Vector2Int position, int value)
+            public void ShowCoinCollectedEffect(GridPos position, int value)
             {
                 CoinCollectedEffectCalls++;
                 LastCollectedPosition = position;
                 LastCollectedValue = value;
             }
 
-            public void ShowDamagePopup(Vector2Int position, int damage) { }
+            public void ShowDamagePopup(GridPos position, int damage) { }
             public void UpdateTexts(Func<string, string> translate) { }
             public event Action OnPauseClicked { add { } remove { } }
         }
@@ -101,25 +103,25 @@ namespace IncrementalExplosions.Tests
 
             Assert.AreEqual(20, board.Width);
             Assert.AreEqual(20, board.Height);
-            Assert.IsTrue(board.IsInside(new Vector2Int(0, 0)));
-            Assert.IsTrue(board.IsInside(new Vector2Int(19, 19)));
-            Assert.IsFalse(board.IsInside(new Vector2Int(-1, 0)));
-            Assert.IsFalse(board.IsInside(new Vector2Int(0, -1)));
-            Assert.IsFalse(board.IsInside(new Vector2Int(20, 0)));
-            Assert.IsFalse(board.IsInside(new Vector2Int(0, 20)));
+            Assert.IsTrue(board.IsInside(new GridPos(0, 0)));
+            Assert.IsTrue(board.IsInside(new GridPos(19, 19)));
+            Assert.IsFalse(board.IsInside(new GridPos(-1, 0)));
+            Assert.IsFalse(board.IsInside(new GridPos(0, -1)));
+            Assert.IsFalse(board.IsInside(new GridPos(20, 0)));
+            Assert.IsFalse(board.IsInside(new GridPos(0, 20)));
 
-            Assert.AreEqual(new Vector2Int(0, 0), board.GetCell(-5, -10).Coordinates);
-            Assert.AreEqual(new Vector2Int(19, 19), board.GetCell(25, 30).Coordinates);
+            Assert.AreEqual(new GridPos(0, 0), board.GetCell(-5, -10).Coordinates);
+            Assert.AreEqual(new GridPos(19, 19), board.GetCell(25, 30).Coordinates);
 
             var gameManager = new GameManager();
             var outOfBoundsCoin = new Coin(10, CoinType.Bronze);
-            board.SpawnEntity(outOfBoundsCoin, new Vector2Int(20, 5), gameManager);
+            board.SpawnEntity(outOfBoundsCoin, new GridPos(20, 5), gameManager);
             Assert.IsTrue(board.GetCell(19, 5).IsEmpty);
 
             var player = new Player();
-            board.SpawnEntity(player, new Vector2Int(0, 0), gameManager);
-            Assert.IsFalse(board.TryMoveEntity(player, new Vector2Int(-1, 0), gameManager));
-            Assert.AreEqual(new Vector2Int(0, 0), player.Position);
+            board.SpawnEntity(player, new GridPos(0, 0), gameManager);
+            Assert.IsFalse(board.TryMoveEntity(player, new GridPos(-1, 0), gameManager));
+            Assert.AreEqual(new GridPos(0, 0), player.Position);
         }
 
         [Test]
@@ -159,7 +161,7 @@ namespace IncrementalExplosions.Tests
         public void CollisionPrecedence_GreedyEnemyKilledByExplosion_CoinSurvives()
         {
             var gameManager = new GameManager();
-            var pos = new Vector2Int(4, 4);
+            var pos = new GridPos(4, 4);
             var coin = new Coin(50, CoinType.Gold);
             var explosion = new Explosion(damage: 20);
             var greedy = new MockGreedyEnemy(health: 20);
@@ -185,7 +187,7 @@ namespace IncrementalExplosions.Tests
         public void CollisionPrecedence_GreedyEnemySurvivesExplosion_GreedyConsumesCoin()
         {
             var gameManager = new GameManager();
-            var pos = new Vector2Int(4, 4);
+            var pos = new GridPos(4, 4);
             var coin = new Coin(50, CoinType.Gold);
             var explosion = new Explosion(damage: 20);
             var greedy = new MockGreedyEnemy(health: 50);
@@ -211,13 +213,13 @@ namespace IncrementalExplosions.Tests
             var gameManager = new GameManager();
             gameManager.StartRound(1, spawnTestCoins: false);
 
-            Vector2Int playerPos = gameManager.Player.Position;
-            Vector2Int enemyPos = playerPos + Vector2Int.right;
+            GridPos playerPos = gameManager.Player.Position;
+            GridPos enemyPos = playerPos + GridPos.right;
             var enemy1 = new MockBasicEnemy(health: 40);
             gameManager.Board.SpawnEntity(enemy1, enemyPos, gameManager);
 
             // Player cannot move into a cell occupied by an Enemy
-            Assert.IsFalse(gameManager.TryMovePlayer(Vector2Int.right));
+            Assert.IsFalse(gameManager.TryMovePlayer(GridPos.right));
             Assert.AreEqual(playerPos, gameManager.Player.Position);
 
             // Enemy cannot move into a cell occupied by Player
@@ -225,7 +227,7 @@ namespace IncrementalExplosions.Tests
             Assert.AreEqual(enemyPos, enemy1.Position);
 
             // Enemy cannot move into a cell occupied by another Enemy
-            Vector2Int enemy2Pos = enemyPos + Vector2Int.right;
+            GridPos enemy2Pos = enemyPos + GridPos.right;
             var enemy2 = new MockBasicEnemy(health: 40);
             gameManager.Board.SpawnEntity(enemy2, enemy2Pos, gameManager);
 
@@ -237,7 +239,7 @@ namespace IncrementalExplosions.Tests
         public void Board_SpawnEntity_StacksCoinValueInsteadOfDuplicating()
         {
             var gameManager = new GameManager();
-            var pos = new Vector2Int(7, 8);
+            var pos = new GridPos(7, 8);
 
             gameManager.Board.SpawnEntity(new Coin(5, CoinType.Bronze), pos, gameManager);
             gameManager.Board.SpawnEntity(new Coin(15, CoinType.Silver), pos, gameManager);
@@ -255,28 +257,28 @@ namespace IncrementalExplosions.Tests
             var gameManager = new GameManager();
             gameManager.StartRound(1, spawnTestCoins: false);
 
-            Vector2Int startPos = gameManager.Player.Position;
-            Vector2Int coinPos = startPos + new Vector2Int(2, 0);
+            GridPos startPos = gameManager.Player.Position;
+            GridPos coinPos = startPos + new GridPos(2, 0);
             gameManager.Board.SpawnEntity(new Coin(15, CoinType.Silver), coinPos, gameManager);
 
             Coin collectedCoin = null;
             gameManager.OnCoinCollectedEvent += c => collectedCoin = c;
 
             // First move succeeds and triggers 0.12s cooldown
-            Assert.IsTrue(gameManager.TryMovePlayer(Vector2Int.right));
-            Assert.AreEqual(startPos + Vector2Int.right, gameManager.Player.Position);
+            Assert.IsTrue(gameManager.TryMovePlayer(GridPos.right));
+            Assert.AreEqual(startPos + GridPos.right, gameManager.Player.Position);
             Assert.AreEqual(GameBalanceConfig.PlayerMoveCooldown, gameManager.Player.MoveCooldownRemaining, 0.0001f);
 
             // Immediate second move is blocked by cooldown
-            Assert.IsFalse(gameManager.TryMovePlayer(Vector2Int.right));
+            Assert.IsFalse(gameManager.TryMovePlayer(GridPos.right));
 
             // Half cooldown is still blocked
             gameManager.Tick(0.06f);
-            Assert.IsFalse(gameManager.TryMovePlayer(Vector2Int.right));
+            Assert.IsFalse(gameManager.TryMovePlayer(GridPos.right));
 
             // Full 0.12s elapsed allows second move onto the coin
             gameManager.Tick(0.06f);
-            Assert.IsTrue(gameManager.TryMovePlayer(Vector2Int.right));
+            Assert.IsTrue(gameManager.TryMovePlayer(GridPos.right));
             Assert.AreEqual(coinPos, gameManager.Player.Position);
             Assert.AreEqual(15, gameManager.Player.RoundEarnings);
             Assert.IsNotNull(collectedCoin);
@@ -291,13 +293,13 @@ namespace IncrementalExplosions.Tests
             gameManager.StartRound(1, spawnTestCoins: false);
 
             // Center cross pattern at (10, 10) with radius 2 => 9 cells
-            List<Vector2Int> centerCells = gameManager.TriggerCrossExplosion();
+            List<GridPos> centerCells = gameManager.TriggerCrossExplosion();
             Assert.AreEqual(9, centerCells.Count);
-            Assert.Contains(new Vector2Int(10, 10), centerCells);
-            Assert.Contains(new Vector2Int(10, 12), centerCells);
-            Assert.Contains(new Vector2Int(10, 8), centerCells);
-            Assert.Contains(new Vector2Int(12, 10), centerCells);
-            Assert.Contains(new Vector2Int(8, 10), centerCells);
+            Assert.Contains(new GridPos(10, 10), centerCells);
+            Assert.Contains(new GridPos(10, 12), centerCells);
+            Assert.Contains(new GridPos(10, 8), centerCells);
+            Assert.Contains(new GridPos(12, 10), centerCells);
+            Assert.Contains(new GridPos(8, 10), centerCells);
             Assert.AreEqual(9, gameManager.ActiveExplosions.Count);
 
             // Expires after ExplosionDuration (0.10s)
@@ -308,14 +310,14 @@ namespace IncrementalExplosions.Tests
             Assert.IsNull(gameManager.Board.GetCell(10, 12).GetEntity<Explosion>());
 
             // Border clipping at corner (0, 0) with radius 2 => 5 cells
-            Assert.IsTrue(gameManager.Board.TryMoveEntity(gameManager.Player, new Vector2Int(0, 0), gameManager));
-            List<Vector2Int> cornerCells = gameManager.TriggerCrossExplosion();
+            Assert.IsTrue(gameManager.Board.TryMoveEntity(gameManager.Player, new GridPos(0, 0), gameManager));
+            List<GridPos> cornerCells = gameManager.TriggerCrossExplosion();
             Assert.AreEqual(5, cornerCells.Count);
-            Assert.Contains(new Vector2Int(0, 0), cornerCells);
-            Assert.Contains(new Vector2Int(1, 0), cornerCells);
-            Assert.Contains(new Vector2Int(2, 0), cornerCells);
-            Assert.Contains(new Vector2Int(0, 1), cornerCells);
-            Assert.Contains(new Vector2Int(0, 2), cornerCells);
+            Assert.Contains(new GridPos(0, 0), cornerCells);
+            Assert.Contains(new GridPos(1, 0), cornerCells);
+            Assert.Contains(new GridPos(2, 0), cornerCells);
+            Assert.Contains(new GridPos(0, 1), cornerCells);
+            Assert.Contains(new GridPos(0, 2), cornerCells);
         }
 
         [Test]
@@ -324,24 +326,24 @@ namespace IncrementalExplosions.Tests
             var gameManager = new GameManager();
             gameManager.StartRound(1, spawnTestCoins: false);
 
-            Vector2Int startPos = gameManager.Player.Position;
+            GridPos startPos = gameManager.Player.Position;
             gameManager.TriggerCrossExplosion();
             Assert.Greater(gameManager.ActiveExplosions.Count, 0);
 
             // Blocked immediately while rays are active
-            Assert.IsFalse(gameManager.TryMovePlayer(Vector2Int.right));
+            Assert.IsFalse(gameManager.TryMovePlayer(GridPos.right));
             Assert.AreEqual(startPos, gameManager.Player.Position);
 
             // Still blocked halfway through ExplosionDuration (0.10s)
             gameManager.Tick(0.05f);
             Assert.Greater(gameManager.ActiveExplosions.Count, 0);
-            Assert.IsFalse(gameManager.TryMovePlayer(Vector2Int.right));
+            Assert.IsFalse(gameManager.TryMovePlayer(GridPos.right));
 
             // Resumes once the explosion expires
             gameManager.Tick(0.05f);
             Assert.AreEqual(0, gameManager.ActiveExplosions.Count);
-            Assert.IsTrue(gameManager.TryMovePlayer(Vector2Int.right));
-            Assert.AreEqual(startPos + Vector2Int.right, gameManager.Player.Position);
+            Assert.IsTrue(gameManager.TryMovePlayer(GridPos.right));
+            Assert.AreEqual(startPos + GridPos.right, gameManager.Player.Position);
         }
 
         [Test]
@@ -364,7 +366,7 @@ namespace IncrementalExplosions.Tests
             Assert.AreEqual(GameBalanceConfig.BaseRoundDuration, gameManager.RoundTimeRemaining, 0.001f);
             Assert.IsTrue(gameManager.IsRoundActive);
             Assert.AreEqual(0, gameManager.Player.RoundEarnings);
-            Assert.AreEqual(new Vector2Int(10, 10), gameManager.Player.Position);
+            Assert.AreEqual(new GridPos(10, 10), gameManager.Player.Position);
         }
 
         [Test]
@@ -383,10 +385,10 @@ namespace IncrementalExplosions.Tests
             Assert.AreEqual(20f, mockView.LastTimeRemaining, 0.001f);
 
             // InputPresenter moves player and refreshes view
-            Vector2Int coinPos = gameManager.Player.Position + Vector2Int.right;
+            GridPos coinPos = gameManager.Player.Position + GridPos.right;
             gameManager.Board.SpawnEntity(new Coin(50, CoinType.Gold), coinPos, gameManager);
 
-            inputPresenter.OnMoveInput(Vector2Int.right);
+            inputPresenter.OnMoveInput(GridPos.right);
             Assert.AreEqual(coinPos, gameManager.Player.Position);
             Assert.AreEqual(1, mockView.CoinCollectedEffectCalls);
             Assert.AreEqual(coinPos, mockView.LastCollectedPosition);
@@ -396,7 +398,7 @@ namespace IncrementalExplosions.Tests
             Assert.Greater(renderAfterMove, renderCountAfterStart);
 
             // Blocked input while on cooldown does not trigger RefreshView
-            inputPresenter.OnMoveInput(Vector2Int.right);
+            inputPresenter.OnMoveInput(GridPos.right);
             Assert.AreEqual(renderAfterMove, mockView.RenderBoardCalls);
 
             // ExecutePresenter ticks simulation and refreshes view

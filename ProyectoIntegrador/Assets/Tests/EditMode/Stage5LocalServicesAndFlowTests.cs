@@ -50,12 +50,12 @@ namespace IncrementalExplosions.Tests
 
             public void Show() => IsVisible = true;
             public void Hide() => IsVisible = false;
-            public void RenderBoard(Board board, Player player) { }
+            public void RenderBoard(IReadOnlyBoard board, IReadOnlyPlayerState player) { }
             public void UpdateHud(int round, float timeRemaining, int balance, int roundEarnings, int totalDamageDealt) { }
-            public void ShowExplosionEffect(IReadOnlyList<Vector2Int> cells, bool isCritical) { }
-            public void ShowImmolatorDetonationEffect(IReadOnlyList<Vector2Int> cells) { }
-            public void ShowCoinCollectedEffect(Vector2Int position, int value) { }
-            public void ShowDamagePopup(Vector2Int position, int damage) { }
+            public void ShowExplosionEffect(IReadOnlyList<GridPos> cells, bool isCritical) { }
+            public void ShowImmolatorDetonationEffect(IReadOnlyList<GridPos> cells) { }
+            public void ShowCoinCollectedEffect(GridPos position, int value) { }
+            public void ShowDamagePopup(GridPos position, int damage) { }
             public event Action OnPauseClicked { add { } remove { } }
 
             public void UpdateTexts(Func<string, string> translate)
@@ -446,7 +446,7 @@ namespace IncrementalExplosions.Tests
 
             // Part B: Round 5 with G = 0 and Balance = 10 -> Wrong answer => -30 => Balance = -20 (debt) -> Store blocks -> Tax Bankruptcy -> Main Menu
             gm.JumpToRound(5);
-            gm.Player.Balance = 10;
+            gm.Player.SetBalance(10);
             gm.Tick(GameBalanceConfig.BaseRoundDuration);
 
             Assert.IsTrue(triviaView.IsVisible);

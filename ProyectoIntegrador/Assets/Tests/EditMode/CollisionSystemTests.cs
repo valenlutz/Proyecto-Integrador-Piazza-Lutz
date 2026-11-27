@@ -18,7 +18,7 @@ namespace IncrementalExplosions.Tests.EditMode
 
             public FakeCombatEventSink(Board board) => Board = board;
             public void RecordDamageDealt(int amount) => TotalDamageRecorded += amount;
-            public void NotifyEnemyDamaged(Vector2Int position, int damage) => EnemyDamagedNotifications++;
+            public void NotifyEnemyDamaged(GridPos position, int damage) => EnemyDamagedNotifications++;
             public void OnCoinCollected(Coin coin) => CollectedCoins.Add(coin);
             public void OnCoinDestroyed(Coin coin) => DestroyedCoins.Add(coin);
             public void OnEnemyKilled(Enemy enemy, bool dropCoins) => KilledEnemies.Add(enemy);
@@ -29,7 +29,7 @@ namespace IncrementalExplosions.Tests.EditMode
         {
             var board = new Board(10, 10);
             var sink = new FakeCombatEventSink(board);
-            var pos = new Vector2Int(5, 5);
+            var pos = new GridPos(5, 5);
             var enemy = new BasicEnemy(health: 15);
             var brittleCoin = new Coin(5, CoinType.Bronze) { IsBrittle = true };
             var explosion = new Explosion(damage: 40);
@@ -49,14 +49,14 @@ namespace IncrementalExplosions.Tests.EditMode
         public void Board_GetCrossCells_ClipsAtEdgesAndIncludesCenter()
         {
             var board = new Board(5, 5);
-            List<Vector2Int> cells = board.GetCrossCells(new Vector2Int(0, 0), radius: 2);
+            List<GridPos> cells = board.GetCrossCells(new GridPos(0, 0), radius: 2);
 
             Assert.AreEqual(5, cells.Count);
-            CollectionAssert.Contains(cells, new Vector2Int(0, 0));
-            CollectionAssert.Contains(cells, new Vector2Int(1, 0));
-            CollectionAssert.Contains(cells, new Vector2Int(2, 0));
-            CollectionAssert.Contains(cells, new Vector2Int(0, 1));
-            CollectionAssert.Contains(cells, new Vector2Int(0, 2));
+            CollectionAssert.Contains(cells, new GridPos(0, 0));
+            CollectionAssert.Contains(cells, new GridPos(1, 0));
+            CollectionAssert.Contains(cells, new GridPos(2, 0));
+            CollectionAssert.Contains(cells, new GridPos(0, 1));
+            CollectionAssert.Contains(cells, new GridPos(0, 2));
         }
     }
 }

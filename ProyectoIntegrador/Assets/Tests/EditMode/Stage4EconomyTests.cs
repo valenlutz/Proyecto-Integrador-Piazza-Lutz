@@ -20,13 +20,13 @@ namespace IncrementalExplosions.Tests
             public int LastTotalDamageDealt { get; private set; }
             public bool LastExplosionIsCritical { get; private set; }
             public int DamagePopupCalls { get; private set; }
-            public Vector2Int LastDamagePopupPosition { get; private set; }
+            public GridPos LastDamagePopupPosition { get; private set; }
             public int LastDamagePopupValue { get; private set; }
 
             public void Show() => IsVisible = true;
             public void Hide() => IsVisible = false;
 
-            public void RenderBoard(Board board, Player player)
+            public void RenderBoard(IReadOnlyBoard board, IReadOnlyPlayerState player)
             {
                 RenderBoardCalls++;
             }
@@ -39,16 +39,16 @@ namespace IncrementalExplosions.Tests
                 LastTotalDamageDealt = totalDamageDealt;
             }
 
-            public void ShowExplosionEffect(IReadOnlyList<Vector2Int> cells, bool isCritical)
+            public void ShowExplosionEffect(IReadOnlyList<GridPos> cells, bool isCritical)
             {
                 LastExplosionIsCritical = isCritical;
             }
 
-            public void ShowImmolatorDetonationEffect(IReadOnlyList<Vector2Int> cells) { }
+            public void ShowImmolatorDetonationEffect(IReadOnlyList<GridPos> cells) { }
 
-            public void ShowCoinCollectedEffect(Vector2Int position, int value) { }
+            public void ShowCoinCollectedEffect(GridPos position, int value) { }
 
-            public void ShowDamagePopup(Vector2Int position, int damage)
+            public void ShowDamagePopup(GridPos position, int damage)
             {
                 DamagePopupCalls++;
                 LastDamagePopupPosition = position;
@@ -153,7 +153,7 @@ namespace IncrementalExplosions.Tests
         public void StoreManager_BaseCostsExponentialScalingPurchaseAndSerialization_WorkCorrectly()
         {
             var store = new StoreManager();
-            var player = new Player { Balance = 0 };
+            var player = new Player(0);
 
             Assert.AreEqual(25, store.GetBaseCost(UpgradeType.Radius));
             Assert.AreEqual(30, store.GetBaseCost(UpgradeType.Time));
@@ -167,7 +167,7 @@ namespace IncrementalExplosions.Tests
             Assert.AreEqual(0, store.GetLevel(UpgradeType.Radius));
 
             // Exponential 1.5^level pricing: 25, 38, 56, 84
-            player.Balance = 300;
+            player.SetBalance(300);
             Assert.IsTrue(store.CanAfford(UpgradeType.Radius, player));
             Assert.IsTrue(store.BuyUpgrade(UpgradeType.Radius, player));
             Assert.AreEqual(275, player.Balance);
@@ -214,7 +214,7 @@ namespace IncrementalExplosions.Tests
             Assert.AreEqual(1, tax.GetRoundsUntilNextTax(4));
             Assert.AreEqual(4, tax.GetRoundsUntilNextTax(6));
 
-            var player = new Player { Balance = 150 };
+            var player = new Player(150);
             Assert.IsTrue(tax.CanAffordTax(player));
             Assert.IsTrue(tax.TryPayTax(player));
             Assert.AreEqual(50, player.Balance);
@@ -238,11 +238,11 @@ namespace IncrementalExplosions.Tests
         {
             var gmCheck = new GameManager();
             Assert.AreEqual(0.05f, gmCheck.GetCritChance(), 0.0001f);
-            gmCheck.Player.LuckLevel = 5;
+            gmCheck.Player.SetLuckLevel(5);
             Assert.AreEqual(0.25f, gmCheck.GetCritChance(), 0.0001f);
-            gmCheck.Player.LuckLevel = 14;
+            gmCheck.Player.SetLuckLevel(14);
             Assert.AreEqual(0.60f, gmCheck.GetCritChance(), 0.0001f);
-            gmCheck.Player.LuckLevel = 25;
+            gmCheck.Player.SetLuckLevel(25);
             Assert.AreEqual(0.60f, gmCheck.GetCritChance(), 0.0001f);
 
             // Find deterministic seeds where first NextDouble() < 0.05 (crit) and >= 0.05 (non-crit)
@@ -263,7 +263,7 @@ namespace IncrementalExplosions.Tests
             critGm.StartRound(1, spawnTestCoins: false, spawnEnemies: false);
 
             var tankTarget = new BasicEnemy(health: 40);
-            Vector2Int hitPos = critGm.Player.Position + Vector2Int.right;
+            GridPos hitPos = critGm.Player.Position + GridPos.right;
             critGm.SpawnEnemy(tankTarget, hitPos);
 
             bool critEventFlag = false;
@@ -281,8 +281,8 @@ namespace IncrementalExplosions.Tests
 
             var sturdyEnemy = new BasicEnemy(health: 50);
             var weakEnemy = new BasicEnemy(health: 15);
-            normalGm.SpawnEnemy(sturdyEnemy, normalGm.Player.Position + Vector2Int.right);
-            normalGm.SpawnEnemy(weakEnemy, normalGm.Player.Position + Vector2Int.left);
+            normalGm.SpawnEnemy(sturdyEnemy, normalGm.Player.Position + GridPos.right);
+            normalGm.SpawnEnemy(weakEnemy, normalGm.Player.Position + GridPos.left);
 
             bool normalEventFlag = true;
             normalGm.OnExplosionTriggeredWithCrit += (_, isCrit) => normalEventFlag = isCrit;
@@ -406,7 +406,7 @@ namespace IncrementalExplosions.Tests
             var hubPresenter = new RoundHubPresenter(gm, gamePresenter, storeView, taxView, gameOverPresenter);
 
             gm.JumpToRound(5);
-            gm.Player.Balance = 150;
+            gm.Player.SetBalance(150);
             gm.Tick(GameBalanceConfig.BaseRoundDuration);
 
             Assert.IsTrue(storeView.IsVisible);
@@ -429,7 +429,7 @@ namespace IncrementalExplosions.Tests
 
             // Case B: Insufficient funds at Round 5 -> Bankruptcy Game Over
             gm.JumpToRound(5);
-            gm.Player.Balance = 60;
+            gm.Player.SetBalance(60);
             gm.Tick(GameBalanceConfig.BaseRoundDuration);
 
             storeView.ClickNextRound();
@@ -463,7 +463,7 @@ namespace IncrementalExplosions.Tests
 
             gm.JumpToRound(50);
             Assert.AreEqual(6872, gm.Tax.CurrentTax);
-            gm.Player.Balance = 7000;
+            gm.Player.SetBalance(7000);
             gm.Tick(GameBalanceConfig.BaseRoundDuration);
 
             // Buy an upgrade first to verify restart resets Store levels too
@@ -529,7 +529,7 @@ namespace IncrementalExplosions.Tests
             var gop = new GameOverPresenter(gameOverView, () => { });
             var hub = new RoundHubPresenter(gm, gp, storeView, taxView, gop, getBaseRoundDuration: () => 25f);
 
-            gm.SetDebugRoundDuration(25f, resetRemainingIfLargerOrChanged: true);
+            gm.ApplyUpgradesFromStore(25f, resetRemainingIfChanged: true);
             gm.StartRound(1, spawnTestCoins: false, spawnEnemies: true);
             gm.Player.AddEarnings(30);
             gm.Tick(25f);
@@ -551,7 +551,7 @@ namespace IncrementalExplosions.Tests
 
             gm.StartRound(21, spawnTestCoins: false, spawnEnemies: false);
 
-            var tankPos = new Vector2Int(5, 5);
+            var tankPos = new GridPos(5, 5);
             var tank = new TankEnemy(health: 90, rng: new System.Random(100));
             gm.SpawnEnemy(tank, tankPos);
 
@@ -561,7 +561,7 @@ namespace IncrementalExplosions.Tests
             Assert.AreEqual(40, view.LastDamagePopupValue);
 
             // Invisible Ghost takes no damage -> no damage popup
-            var ghostPos = new Vector2Int(7, 7);
+            var ghostPos = new GridPos(7, 7);
             var ghost = new GhostEnemy(health: 40, rng: new System.Random(101));
             gm.SpawnEnemy(ghost, ghostPos);
             ghost.Tick(3.1f, gm); // enters invisible phase

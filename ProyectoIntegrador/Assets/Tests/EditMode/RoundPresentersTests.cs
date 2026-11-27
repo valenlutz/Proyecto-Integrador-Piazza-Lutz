@@ -150,7 +150,7 @@ namespace IncrementalExplosions.Tests.EditMode
         {
             var view = new StubTaxView();
             var tax = new TaxManager();
-            var player = new Player { Balance = 300 };
+            var player = new Player(300);
             int resolvedCalls = 0;
             bool lastPaid = false;
 

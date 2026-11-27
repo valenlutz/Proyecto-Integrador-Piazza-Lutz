@@ -17,13 +17,13 @@ namespace IncrementalExplosions.Tests
             public int UpdateHudCalls { get; private set; }
             public int ImmolatorDetonationCalls { get; private set; }
             public int LastRound { get; private set; }
-            public IReadOnlyList<Vector2Int> LastDetonationCells { get; private set; }
+            public IReadOnlyList<GridPos> LastDetonationCells { get; private set; }
 
             public void Show() => IsVisible = true;
 
             public void Hide() => IsVisible = false;
 
-            public void RenderBoard(Board board, Player player)
+            public void RenderBoard(IReadOnlyBoard board, IReadOnlyPlayerState player)
             {
                 RenderBoardCalls++;
             }
@@ -34,17 +34,17 @@ namespace IncrementalExplosions.Tests
                 LastRound = round;
             }
 
-            public void ShowExplosionEffect(IReadOnlyList<Vector2Int> cells, bool isCritical) { }
+            public void ShowExplosionEffect(IReadOnlyList<GridPos> cells, bool isCritical) { }
 
-            public void ShowImmolatorDetonationEffect(IReadOnlyList<Vector2Int> cells)
+            public void ShowImmolatorDetonationEffect(IReadOnlyList<GridPos> cells)
             {
                 ImmolatorDetonationCalls++;
                 LastDetonationCells = cells;
             }
 
-            public void ShowCoinCollectedEffect(Vector2Int position, int value) { }
+            public void ShowCoinCollectedEffect(GridPos position, int value) { }
 
-            public void ShowDamagePopup(Vector2Int position, int damage) { }
+            public void ShowDamagePopup(GridPos position, int damage) { }
             public void UpdateTexts(Func<string, string> translate) { }
             public event Action OnPauseClicked { add { } remove { } }
         }
@@ -71,7 +71,7 @@ namespace IncrementalExplosions.Tests
 
             foreach (var entry in expected)
             {
-                Enemy atUnlock = factory.Create(entry.type, new Vector2Int(2, 2), entry.unlockRound);
+                Enemy atUnlock = factory.Create(entry.type, new GridPos(2, 2), entry.unlockRound);
                 Assert.IsNotNull(atUnlock);
                 Assert.AreEqual(entry.type, atUnlock.Type);
                 Assert.AreEqual(entry.baseHp, atUnlock.Health);
@@ -80,7 +80,7 @@ namespace IncrementalExplosions.Tests
 
                 int laterRound = Mathf.Min(50, entry.unlockRound + 10);
                 int expectedScaled = Mathf.RoundToInt(entry.baseHp * (1f + (laterRound - entry.unlockRound) * 0.04f));
-                Enemy scaled = factory.Create(entry.type, new Vector2Int(2, 2), laterRound);
+                Enemy scaled = factory.Create(entry.type, new GridPos(2, 2), laterRound);
                 Assert.AreEqual(expectedScaled, scaled.Health);
             }
         }
@@ -96,14 +96,14 @@ namespace IncrementalExplosions.Tests
             var fast = new FastEnemy(rng: new System.Random(2));
             var tank = new TankEnemy(rng: new System.Random(3));
 
-            gm.SpawnEnemy(basic, new Vector2Int(2, 2));
-            gm.SpawnEnemy(fast, new Vector2Int(15, 15));
-            gm.SpawnEnemy(tank, new Vector2Int(5, 15));
+            gm.SpawnEnemy(basic, new GridPos(2, 2));
+            gm.SpawnEnemy(fast, new GridPos(15, 15));
+            gm.SpawnEnemy(tank, new GridPos(5, 15));
 
             // Before 1/1.2 = 0.833s, Basic has not moved yet; Fast (3.2/s -> 0.3125s) already moved
-            Vector2Int basicStart = basic.Position;
-            Vector2Int fastStart = fast.Position;
-            Vector2Int tankStart = tank.Position;
+            GridPos basicStart = basic.Position;
+            GridPos fastStart = fast.Position;
+            GridPos tankStart = tank.Position;
 
             basic.Tick(0.4f, gm);
             fast.Tick(0.4f, gm);
@@ -136,7 +136,7 @@ namespace IncrementalExplosions.Tests
             gm.StartRound(6, spawnTestCoins: false, spawnEnemies: false);
 
             var evasive = new EvasiveEnemy(rng: new System.Random(42));
-            Vector2Int startPos = gm.Player.Position + new Vector2Int(0, 3); // distance 3 <= 6
+            GridPos startPos = gm.Player.Position + new GridPos(0, 3); // distance 3 <= 6
             gm.SpawnEnemy(evasive, startPos);
 
             int initialDist = Mathf.Abs(startPos.x - gm.Player.Position.x) + Mathf.Abs(startPos.y - gm.Player.Position.y);
@@ -153,7 +153,7 @@ namespace IncrementalExplosions.Tests
             gm.StartRound(21, spawnTestCoins: false, spawnEnemies: false);
 
             var ghost = new GhostEnemy(rng: new System.Random(7));
-            var pos = new Vector2Int(4, 4);
+            var pos = new GridPos(4, 4);
             gm.SpawnEnemy(ghost, pos);
 
             Assert.IsFalse(ghost.IsInvisible);
@@ -190,10 +190,10 @@ namespace IncrementalExplosions.Tests
             var gm = new GameManager(rng: new System.Random(9));
             gm.StartRound(11, spawnTestCoins: false, spawnEnemies: false);
 
-            var coinPos = new Vector2Int(4, 5);
+            var coinPos = new GridPos(4, 5);
             gm.Board.SpawnEntity(new Coin(50, CoinType.Gold), coinPos, gm);
             var greedy = new GreedyEnemy(rng: new System.Random(9));
-            gm.SpawnEnemy(greedy, new Vector2Int(3, 5));
+            gm.SpawnEnemy(greedy, new GridPos(3, 5));
 
             Coin destroyed = null;
             gm.OnCoinDestroyedEvent += c => destroyed = c;
@@ -208,7 +208,7 @@ namespace IncrementalExplosions.Tests
             var gm2 = new GameManager(rng: new System.Random(10));
             gm2.StartRound(11, spawnTestCoins: false, spawnEnemies: false);
 
-            var conflictPos = new Vector2Int(6, 6);
+            var conflictPos = new GridPos(6, 6);
             var survivingCoin = new Coin(50, CoinType.Gold);
             gm2.Board.SpawnEntity(survivingCoin, conflictPos, gm2);
             gm2.Board.SpawnEntity(new Explosion(30), conflictPos, gm2);
@@ -226,45 +226,45 @@ namespace IncrementalExplosions.Tests
             gm.StartRound(31, spawnTestCoins: false, spawnEnemies: false);
 
             var mimic = new MimicEnemy(rng: new System.Random(15));
-            gm.SpawnEnemy(mimic, new Vector2Int(5, 5));
+            gm.SpawnEnemy(mimic, new GridPos(5, 5));
 
             // Reactive immediate opposite movement (-direction) without needing mimic.Tick
-            Assert.IsTrue(gm.TryMovePlayer(Vector2Int.left));
-            Assert.AreEqual(new Vector2Int(6, 5), mimic.Position);
+            Assert.IsTrue(gm.TryMovePlayer(GridPos.left));
+            Assert.AreEqual(new GridPos(6, 5), mimic.Position);
 
             // Does not move on its own tick
             mimic.Tick(2.0f, gm);
-            Assert.AreEqual(new Vector2Int(6, 5), mimic.Position);
+            Assert.AreEqual(new GridPos(6, 5), mimic.Position);
 
             // Reset player cooldown and block mimic's opposite (+right) cell with another enemy
             gm.Tick(GameBalanceConfig.PlayerMoveCooldown);
             var blocker = new BasicEnemy();
-            gm.SpawnEnemy(blocker, new Vector2Int(7, 5));
+            gm.SpawnEnemy(blocker, new GridPos(7, 5));
 
-            Assert.IsTrue(gm.TryMovePlayer(Vector2Int.left));
-            Assert.AreEqual(new Vector2Int(6, 5), mimic.Position);
+            Assert.IsTrue(gm.TryMovePlayer(GridPos.left));
+            Assert.AreEqual(new GridPos(6, 5), mimic.Position);
 
             // Blocked step is NOT queued as a stale move once the blocker is removed
             gm.Board.RemoveEntity(blocker);
             mimic.Tick(2.0f, gm);
-            Assert.AreEqual(new Vector2Int(6, 5), mimic.Position);
+            Assert.AreEqual(new GridPos(6, 5), mimic.Position);
 
             // Wall blocking at east edge without queuing a stale move
             var edgeMimic = new MimicEnemy(rng: new System.Random(16));
-            gm.SpawnEnemy(edgeMimic, new Vector2Int(19, 5));
+            gm.SpawnEnemy(edgeMimic, new GridPos(19, 5));
             gm.Tick(GameBalanceConfig.PlayerMoveCooldown);
-            Assert.IsTrue(gm.TryMovePlayer(Vector2Int.left));
-            Assert.AreEqual(new Vector2Int(19, 5), edgeMimic.Position);
-            Assert.AreEqual(new Vector2Int(7, 5), mimic.Position);
+            Assert.IsTrue(gm.TryMovePlayer(GridPos.left));
+            Assert.AreEqual(new GridPos(19, 5), edgeMimic.Position);
+            Assert.AreEqual(new GridPos(7, 5), mimic.Position);
             edgeMimic.Tick(2.0f, gm);
-            Assert.AreEqual(new Vector2Int(19, 5), edgeMimic.Position);
+            Assert.AreEqual(new GridPos(19, 5), edgeMimic.Position);
 
             // When player movement is frozen during an active explosion, neither player nor mimic moves
             gm.Tick(GameBalanceConfig.PlayerMoveCooldown);
             gm.TriggerCrossExplosion();
             Assert.Greater(gm.ActiveExplosions.Count, 0);
-            Assert.IsFalse(gm.TryMovePlayer(Vector2Int.up));
-            Assert.AreEqual(new Vector2Int(7, 5), mimic.Position);
+            Assert.IsFalse(gm.TryMovePlayer(GridPos.up));
+            Assert.AreEqual(new GridPos(7, 5), mimic.Position);
         }
 
         [Test]
@@ -274,23 +274,23 @@ namespace IncrementalExplosions.Tests
             gm.StartRound(36, spawnTestCoins: false, spawnEnemies: false);
 
             // Player is at (10, 10); place Immolator at (10, 11) so Player is inside radius-2 cross
-            var immolatorPos = new Vector2Int(10, 11);
+            var immolatorPos = new GridPos(10, 11);
             var immolator = new ImmolatorEnemy(rng: new System.Random(21));
             gm.SpawnEnemy(immolator, immolatorPos);
 
             var victimInCross = new BasicEnemy();
             var survivorOutsideArm = new BasicEnemy();
             var survivorDiagonal = new BasicEnemy();
-            gm.SpawnEnemy(victimInCross, new Vector2Int(12, 11));     // 2 east (in cross)
-            gm.SpawnEnemy(survivorOutsideArm, new Vector2Int(13, 11)); // 3 east (out)
-            gm.SpawnEnemy(survivorDiagonal, new Vector2Int(11, 12));   // diagonal (out)
+            gm.SpawnEnemy(victimInCross, new GridPos(12, 11));     // 2 east (in cross)
+            gm.SpawnEnemy(survivorOutsideArm, new GridPos(13, 11)); // 3 east (out)
+            gm.SpawnEnemy(survivorDiagonal, new GridPos(11, 12));   // diagonal (out)
 
             var brittleCoin = new Coin(15, CoinType.Silver) { IsBrittle = true };
             var normalCoin = new Coin(50, CoinType.Gold) { IsBrittle = false };
-            gm.Board.SpawnEntity(brittleCoin, new Vector2Int(10, 12), gm);
-            gm.Board.SpawnEntity(normalCoin, new Vector2Int(8, 11), gm);
+            gm.Board.SpawnEntity(brittleCoin, new GridPos(10, 12), gm);
+            gm.Board.SpawnEntity(normalCoin, new GridPos(8, 11), gm);
 
-            IReadOnlyList<Vector2Int> detonatedCells = null;
+            IReadOnlyList<GridPos> detonatedCells = null;
             var killedDrops = new List<(Enemy enemy, bool dropCoins)>();
             gm.OnImmolatorDetonated += cells => detonatedCells = cells;
             gm.OnEnemyKilledEvent += (enemy, drop) => killedDrops.Add((enemy, drop));
@@ -319,8 +319,8 @@ namespace IncrementalExplosions.Tests
             // Neither Immolator nor victim dropped coins
             Assert.IsNotNull(detonatedCells);
             CollectionAssert.Contains(detonatedCells, immolatorPos);
-            CollectionAssert.Contains(detonatedCells, new Vector2Int(12, 11));
-            CollectionAssert.Contains(detonatedCells, new Vector2Int(10, 10));
+            CollectionAssert.Contains(detonatedCells, new GridPos(12, 11));
+            CollectionAssert.Contains(detonatedCells, new GridPos(10, 10));
             foreach (var entry in killedDrops)
             {
                 Assert.IsFalse(entry.dropCoins);
@@ -330,10 +330,10 @@ namespace IncrementalExplosions.Tests
             var gm2 = new GameManager(rng: new System.Random(22));
             gm2.StartRound(36, spawnTestCoins: false, spawnEnemies: false);
             var earlyImmolator = new ImmolatorEnemy(health: 20, rng: new System.Random(22));
-            gm2.SpawnEnemy(earlyImmolator, new Vector2Int(4, 4));
+            gm2.SpawnEnemy(earlyImmolator, new GridPos(4, 4));
             bool earlyDropFlag = false;
             gm2.OnEnemyKilledEvent += (_, drop) => earlyDropFlag = drop;
-            gm2.Board.SpawnEntity(new Explosion(20), new Vector2Int(4, 4), gm2);
+            gm2.Board.SpawnEntity(new Explosion(20), new GridPos(4, 4), gm2);
             Assert.IsFalse(earlyImmolator.IsAlive);
             Assert.IsTrue(earlyDropFlag);
         }
@@ -346,11 +346,11 @@ namespace IncrementalExplosions.Tests
 
             var nearCoin = new Coin(15, CoinType.Silver);
             var farCoin = new Coin(50, CoinType.Gold);
-            gm.Board.SpawnEntity(nearCoin, new Vector2Int(6, 5), gm);
-            gm.Board.SpawnEntity(farCoin, new Vector2Int(9, 5), gm);
+            gm.Board.SpawnEntity(nearCoin, new GridPos(6, 5), gm);
+            gm.Board.SpawnEntity(farCoin, new GridPos(9, 5), gm);
 
             var decay = new ToothDecayEnemy(rng: new System.Random(33));
-            gm.SpawnEnemy(decay, new Vector2Int(5, 5));
+            gm.SpawnEnemy(decay, new GridPos(5, 5));
 
             // Adjacent coin turns brittle immediately on spawn; far coin remains intact
             Assert.IsTrue(nearCoin.IsBrittle);
@@ -360,7 +360,7 @@ namespace IncrementalExplosions.Tests
             // Destroy nearCoin via Explosion so ToothDecay seeks farCoin
             Coin destroyedNear = null;
             gm.OnCoinDestroyedEvent += c => destroyedNear = c;
-            gm.Board.SpawnEntity(new Explosion(20), new Vector2Int(6, 5), gm);
+            gm.Board.SpawnEntity(new Explosion(20), new GridPos(6, 5), gm);
             Assert.AreSame(nearCoin, destroyedNear);
             Assert.IsNull(gm.Board.GetCell(6, 5).GetEntity<Coin>());
 
@@ -380,7 +380,7 @@ namespace IncrementalExplosions.Tests
             gm.StartRound(46, spawnTestCoins: false, spawnEnemies: false);
 
             var teleporter = new TeleporterEnemy(health: 55, rng: new System.Random(55));
-            var startPos = new Vector2Int(5, 5);
+            var startPos = new GridPos(5, 5);
             gm.SpawnEnemy(teleporter, startPos);
 
             gm.Board.SpawnEntity(new Explosion(20), startPos, gm);
@@ -393,7 +393,7 @@ namespace IncrementalExplosions.Tests
             Assert.AreNotEqual(gm.Player.Position, teleporter.Position);
 
             // Lethal damage kills instead of teleporting
-            Vector2Int preLethalPos = teleporter.Position;
+            GridPos preLethalPos = teleporter.Position;
             gm.Board.SpawnEntity(new Explosion(40), preLethalPos, gm);
             Assert.IsFalse(teleporter.IsAlive);
             Assert.IsNull(gm.Board.GetCell(preLethalPos).GetEntity<TeleporterEnemy>());
@@ -461,7 +461,7 @@ namespace IncrementalExplosions.Tests
             var gm = new GameManager(rng: new System.Random(goldenSeed));
             gm.StartRound(1, spawnTestCoins: false, spawnEnemies: false);
 
-            var enemyPos = new Vector2Int(5, 5);
+            var enemyPos = new GridPos(5, 5);
             var enemy = new BasicEnemy(health: 20, rng: new System.Random(goldenSeed));
             gm.SpawnEnemy(enemy, enemyPos);
 
@@ -504,7 +504,7 @@ namespace IncrementalExplosions.Tests
 
             for (int i = 0; i < 20; i++)
             {
-                Enemy basic = factory.Create(EnemyType.Basic, new Vector2Int(2, 2), 1, new System.Random(100 + i), applyVariation: true);
+                Enemy basic = factory.Create(EnemyType.Basic, new GridPos(2, 2), 1, new System.Random(100 + i), applyVariation: true);
                 Assert.GreaterOrEqual(basic.Speed, minSpeed);
                 Assert.LessOrEqual(basic.Speed, maxSpeed);
                 Assert.GreaterOrEqual(basic.MoveTimerValue, 0f);
@@ -519,7 +519,7 @@ namespace IncrementalExplosions.Tests
             Assert.Greater(observedMaxTimer, 0.1f);
 
             // MimicEnemy: keeps Speed == 0f and MoveTimerValue == 0f even with applyVariation: true
-            Enemy mimic = factory.Create(EnemyType.Mimic, new Vector2Int(3, 3), 31, new System.Random(55), applyVariation: true);
+            Enemy mimic = factory.Create(EnemyType.Mimic, new GridPos(3, 3), 31, new System.Random(55), applyVariation: true);
             Assert.AreEqual(0f, mimic.Speed);
             Assert.AreEqual(0f, mimic.MoveTimerValue);
 
@@ -528,7 +528,7 @@ namespace IncrementalExplosions.Tests
             float maxFuse = float.MinValue;
             for (int i = 0; i < 20; i++)
             {
-                var immolator = (ImmolatorEnemy)factory.Create(EnemyType.Immolator, new Vector2Int(4, 4), 36, new System.Random(200 + i), applyVariation: true);
+                var immolator = (ImmolatorEnemy)factory.Create(EnemyType.Immolator, new GridPos(4, 4), 36, new System.Random(200 + i), applyVariation: true);
                 Assert.GreaterOrEqual(immolator.DetonationTimeRemaining, 4.2f);
                 Assert.LessOrEqual(immolator.DetonationTimeRemaining, 5.8f);
                 minFuse = Mathf.Min(minFuse, immolator.DetonationTimeRemaining);
@@ -543,7 +543,7 @@ namespace IncrementalExplosions.Tests
             bool sawInvisible = false;
             for (int i = 0; i < 30; i++)
             {
-                var ghost = (GhostEnemy)factory.Create(EnemyType.Ghost, new Vector2Int(5, 5), 21, new System.Random(300 + i), applyVariation: true);
+                var ghost = (GhostEnemy)factory.Create(EnemyType.Ghost, new GridPos(5, 5), 21, new System.Random(300 + i), applyVariation: true);
                 if (ghost.IsInvisible)
                 {
                     sawInvisible = true;
@@ -646,7 +646,7 @@ namespace IncrementalExplosions.Tests
 
             // GamePresenter forwards OnImmolatorDetonated and stops after Dispose
             int detonationsBefore = view.ImmolatorDetonationCalls;
-            var sampleCells = new List<Vector2Int> { new Vector2Int(5, 5) };
+            var sampleCells = new List<GridPos> { new GridPos(5, 5) };
             gm.NotifyImmolatorDetonated(sampleCells);
             Assert.AreEqual(detonationsBefore + 1, view.ImmolatorDetonationCalls);
             Assert.AreSame(sampleCells, view.LastDetonationCells);
@@ -656,13 +656,13 @@ namespace IncrementalExplosions.Tests
             Assert.AreEqual(detonationsBefore + 1, view.ImmolatorDetonationCalls);
         }
 
-        private static Coin FindFirstCoinInNeighborhood(Board board, Vector2Int center)
+        private static Coin FindFirstCoinInNeighborhood(Board board, GridPos center)
         {
             for (int dx = -1; dx <= 1; dx++)
             {
                 for (int dy = -1; dy <= 1; dy++)
                 {
-                    Vector2Int pos = new Vector2Int(center.x + dx, center.y + dy);
+                    GridPos pos = new GridPos(center.x + dx, center.y + dy);
                     if (!board.IsInside(pos))
                     {
                         continue;

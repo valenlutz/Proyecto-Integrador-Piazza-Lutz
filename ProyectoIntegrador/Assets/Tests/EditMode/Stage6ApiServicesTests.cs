@@ -202,12 +202,12 @@ namespace IncrementalExplosions.Tests
 
             public void Show() { }
             public void Hide() { }
-            public void RenderBoard(Board board, Player player) { }
+            public void RenderBoard(IReadOnlyBoard board, IReadOnlyPlayerState player) { }
             public void UpdateHud(int round, float timeRemaining, int balance, int roundEarnings, int totalDamageDealt) { }
-            public void ShowExplosionEffect(IReadOnlyList<Vector2Int> cells, bool isCritical) { }
-            public void ShowImmolatorDetonationEffect(IReadOnlyList<Vector2Int> cells) { }
-            public void ShowCoinCollectedEffect(Vector2Int position, int value) { }
-            public void ShowDamagePopup(Vector2Int position, int damage) { }
+            public void ShowExplosionEffect(IReadOnlyList<GridPos> cells, bool isCritical) { }
+            public void ShowImmolatorDetonationEffect(IReadOnlyList<GridPos> cells) { }
+            public void ShowCoinCollectedEffect(GridPos position, int value) { }
+            public void ShowDamagePopup(GridPos position, int damage) { }
             public void UpdateTexts(Func<string, string> translate) { }
 
             public void ClickPause() => OnPauseClicked?.Invoke();
@@ -695,12 +695,12 @@ namespace IncrementalExplosions.Tests
             float remainingBefore = gm.RoundTimeRemaining;
             float explosionCdBefore = gm.Player.ExplosionCooldownRemaining;
             int pendingBefore = gm.PendingWaveSpawnCount;
-            Vector2Int playerPosBefore = gm.Player.Position;
-            Vector2Int enemyPosBefore = gm.Enemies[0].Position;
+            GridPos playerPosBefore = gm.Player.Position;
+            GridPos enemyPosBefore = gm.Enemies[0].Position;
 
             // Tick and TryMovePlayer are frozen while paused
             gm.Tick(2.5f);
-            Assert.IsFalse(gm.TryMovePlayer(Vector2Int.right));
+            Assert.IsFalse(gm.TryMovePlayer(GridPos.right));
             Assert.AreEqual(remainingBefore, gm.RoundTimeRemaining, 0.0001f);
             Assert.AreEqual(explosionCdBefore, gm.Player.ExplosionCooldownRemaining, 0.0001f);
             Assert.AreEqual(pendingBefore, gm.PendingWaveSpawnCount);
@@ -712,7 +712,7 @@ namespace IncrementalExplosions.Tests
             Assert.IsFalse(gm.IsPaused);
             gm.Tick(0.5f);
             Assert.Less(gm.RoundTimeRemaining, remainingBefore);
-            Assert.IsTrue(gm.TryMovePlayer(Vector2Int.right));
+            Assert.IsTrue(gm.TryMovePlayer(GridPos.right));
 
             // StopRound resets state and clears board/enemies/pending spawns
             gm.StopRound();
