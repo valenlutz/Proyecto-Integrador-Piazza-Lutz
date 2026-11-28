@@ -328,7 +328,7 @@ namespace IncrementalExplosions.Tests
         [Test]
         public void RoundHubPresenter_NormalRoundStoreAndUpgradePurchase_AdvancesToNextRound()
         {
-            var gm = new GameManager(rng: new System.Random(10));
+            var gm = new GameManager(rng: new System.Random(10), roundEndBehavior: RoundEndBehavior.WaitAndSettle);
             var gameView = new MockGameView();
             var storeView = new MockStoreView();
             var taxView = new MockTaxView();
@@ -346,7 +346,7 @@ namespace IncrementalExplosions.Tests
                 taxView,
                 gameOverPresenter);
 
-            Assert.IsFalse(gm.AutoAdvanceOnRoundEnd);
+            Assert.AreEqual(RoundEndBehavior.WaitAndSettle, gm.RoundEndBehavior);
 
             gm.StartRound(1, spawnTestCoins: false, spawnEnemies: true);
             Assert.IsTrue(gameView.IsVisible);
@@ -395,7 +395,7 @@ namespace IncrementalExplosions.Tests
         public void RoundHubPresenter_TaxRoundPaidAndBankruptcy_TransitionAccurately()
         {
             // Case A: Round 5 tax paid -> Round 6 starts
-            var gm = new GameManager(rng: new System.Random(20));
+            var gm = new GameManager(rng: new System.Random(20), roundEndBehavior: RoundEndBehavior.WaitAndSettle);
             var gameView = new MockGameView();
             var storeView = new MockStoreView();
             var taxView = new MockTaxView();
@@ -451,7 +451,7 @@ namespace IncrementalExplosions.Tests
         [Test]
         public void RoundHubPresenter_Round50VictoryAndRestart_ResetRunCleanly()
         {
-            var gm = new GameManager(rng: new System.Random(30));
+            var gm = new GameManager(rng: new System.Random(30), roundEndBehavior: RoundEndBehavior.WaitAndSettle);
             var gameView = new MockGameView();
             var storeView = new MockStoreView();
             var taxView = new MockTaxView();
@@ -521,7 +521,7 @@ namespace IncrementalExplosions.Tests
             customPresenter.Dispose();
 
             // Custom baseRoundDuration callback is respected when buying Time in RoundHubPresenter
-            var gm = new GameManager(rng: new System.Random(40));
+            var gm = new GameManager(rng: new System.Random(40), roundEndBehavior: RoundEndBehavior.WaitAndSettle);
             var gameView = new MockGameView();
             var storeView = new MockStoreView();
             var taxView = new MockTaxView();

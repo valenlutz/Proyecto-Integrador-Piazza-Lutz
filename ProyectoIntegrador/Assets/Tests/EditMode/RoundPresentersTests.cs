@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using IncrementalExplosions.Model;
@@ -170,6 +171,40 @@ namespace IncrementalExplosions.Tests.EditMode
             Assert.AreEqual(200, player.Balance);
 
             presenter.Dispose();
+        }
+
+        private sealed class StubStoreView : IStoreView
+        {
+            public event Action<UpgradeType> OnBuyUpgradeClicked { add { } remove { } }
+            public event Action OnNextRoundClicked { add { } remove { } }
+
+            public void Show() { }
+            public void Hide() { }
+            public void RenderStore(int balance, IReadOnlyList<StoreItemDto> items, int nextTaxAmount, int roundsUntilTax, int currentRound) { }
+            public void UpdateTexts(Func<string, string> translate) { }
+        }
+
+        [Test]
+        public void RoundHubPresenter_MismatchedRoundEndBehavior_ThrowsInvalidOperationException()
+        {
+            var gm = new GameManager(roundEndBehavior: RoundEndBehavior.AutoAdvance);
+            var storePresenter = new StorePresenter(new StubStoreView(), gm.Store, gm.Tax, gm.Player, _ => { });
+            var taxPresenter = new TaxPresenter(new StubTaxView(), gm.Tax, gm.Player);
+
+            Assert.Throws<InvalidOperationException>(() => new RoundHubPresenter(
+                gm,
+                storePresenter,
+                taxPresenter,
+                triviaPresenter: null,
+                showGame: () => { },
+                hideGame: () => { },
+                refreshGame: () => { },
+                showGameOver: (_, __, ___) => { },
+                hideGameOver: () => { },
+                ownsChildPresenters: true));
+
+            taxPresenter.Dispose();
+            storePresenter.Dispose();
         }
     }
 }

@@ -363,7 +363,7 @@ namespace IncrementalExplosions.Tests
             var triviaService = new LocalJsonTriviaService(triviaJson, new System.Random(42));
             var translationService = new LocalTranslationService(i18nJson);
 
-            var gm = new GameManager(rng: new System.Random(42));
+            var gm = new GameManager(rng: new System.Random(42), roundEndBehavior: RoundEndBehavior.WaitAndDeferSettlement);
             var menuView = new MockMenuView();
             var gameView = new MockGameView();
             var triviaView = new MockTriviaView();
@@ -395,7 +395,7 @@ namespace IncrementalExplosions.Tests
                 triviaService: triviaService,
                 translationService: translationService);
 
-            Assert.IsTrue(gm.DeferEarningsSettlement);
+            Assert.AreEqual(RoundEndBehavior.WaitAndDeferSettlement, gm.RoundEndBehavior);
 
             // Start from Menu -> New Game
             menuPresenter.Show();
