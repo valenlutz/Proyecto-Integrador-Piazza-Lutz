@@ -449,7 +449,7 @@ MonoBehaviour:
   coinSilverSprite: {fileID: 0}
   coinGoldSprite: {fileID: 0}
   goldenTicketSprite: {fileID: 0}
-  basicEnemySprite: {fileID: 0}
+  basicEnemySprite: {fileID: 21300000, guid: 26ef84a09c17731438797cc3c3421841, type: 3}
   evasiveEnemySprite: {fileID: 0}
   greedyEnemySprite: {fileID: 0}
   tankEnemySprite: {fileID: 0}
