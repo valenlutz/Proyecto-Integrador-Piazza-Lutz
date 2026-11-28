@@ -15,7 +15,13 @@ namespace IncrementalExplosions.Model
         public int CalculateTaxForRound(int round)
         {
             int k = Math.Max(1, (int)Math.Ceiling(round / (double)RoundsPerTax));
-            return (int)Math.Round(BaseTaxAmount * Math.Pow(TaxGrowthMultiplier, k - 1));
+            double rawTax = BaseTaxAmount * Math.Pow(TaxGrowthMultiplier, k - 1);
+            if (double.IsNaN(rawTax) || double.IsInfinity(rawTax) || rawTax >= int.MaxValue)
+            {
+                return int.MaxValue;
+            }
+
+            return Math.Max(1, (int)Math.Round(rawTax));
         }
 
         public bool IsTaxRound(int round)

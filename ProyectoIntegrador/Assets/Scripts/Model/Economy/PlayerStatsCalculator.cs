@@ -43,8 +43,10 @@ namespace IncrementalExplosions.Model
             int luckLevel = store.GetLevel(UpgradeType.Luck);
 
             float roundDuration = Math.Max(1f, baseRoundDuration + timeLevel * GameBalanceConfig.TimePerLevel);
-            int explosionRadius = GameBalanceConfig.BaseExplosionRadius + radiusLevel * GameBalanceConfig.RadiusPerLevel;
-            int explosionDamage = GameBalanceConfig.BaseExplosionDamage + damageLevel * GameBalanceConfig.DamagePerLevel;
+            long rawRadius = GameBalanceConfig.BaseExplosionRadius + (long)Math.Max(0, radiusLevel) * GameBalanceConfig.RadiusPerLevel;
+            int explosionRadius = (int)Math.Min(int.MaxValue, Math.Max(1L, rawRadius));
+            long rawDamage = GameBalanceConfig.BaseExplosionDamage + (long)Math.Max(0, damageLevel) * GameBalanceConfig.DamagePerLevel;
+            int explosionDamage = (int)Math.Min(int.MaxValue, Math.Max(1L, rawDamage));
             float scaledCooldown = GameBalanceConfig.BaseExplosionCooldown
                 * (float)Math.Pow(GameBalanceConfig.SpeedCooldownMultiplier, speedLevel);
             float explosionCooldown = Math.Max(GameBalanceConfig.MinExplosionCooldown, scaledCooldown);

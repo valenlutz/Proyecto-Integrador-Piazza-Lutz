@@ -43,7 +43,12 @@ namespace IncrementalExplosions.Model
 
         public bool TryDebit(int amount)
         {
-            if (amount <= 0)
+            if (amount < 0)
+            {
+                return false;
+            }
+
+            if (amount == 0)
             {
                 return true;
             }

@@ -44,13 +44,25 @@ namespace IncrementalExplosions.Model
         public int GetCost(UpgradeType type)
         {
             int baseCost = GetBaseCost(type);
-            int level = GetLevel(type);
-            return (int)Math.Round(baseCost * Math.Pow(CostGrowthMultiplier, level));
+            int level = Math.Max(0, GetLevel(type));
+            double rawCost = baseCost * Math.Pow(CostGrowthMultiplier, level);
+            if (double.IsNaN(rawCost) || double.IsInfinity(rawCost) || rawCost >= int.MaxValue)
+            {
+                return int.MaxValue;
+            }
+
+            return Math.Max(1, (int)Math.Round(rawCost));
         }
 
         public bool CanAfford(UpgradeType type, Player player)
         {
-            return player != null && player.Balance >= GetCost(type);
+            if (player == null)
+            {
+                return false;
+            }
+
+            int cost = GetCost(type);
+            return cost > 0 && player.Balance >= cost;
         }
 
         public bool BuyUpgrade(UpgradeType type, Player player)
@@ -60,13 +72,19 @@ namespace IncrementalExplosions.Model
                 return false;
             }
 
-            int cost = GetCost(type);
-            if (!player.TryDebit(cost))
+            int currentLevel = GetLevel(type);
+            if (currentLevel >= int.MaxValue)
             {
                 return false;
             }
 
-            levels[type] = GetLevel(type) + 1;
+            int cost = GetCost(type);
+            if (cost <= 0 || !player.TryDebit(cost))
+            {
+                return false;
+            }
+
+            levels[type] = currentLevel + 1;
             return true;
         }
 
