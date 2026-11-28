@@ -29,6 +29,7 @@ namespace IncrementalExplosions.Presenters
         private readonly Func<float> _getBaseRoundDuration;
         private readonly ITranslationService _translationService;
         private readonly LocalizationSubscription _localization;
+        private readonly IAudioService _audio;
 
         private int _completedRound;
         private bool _disposed;
@@ -42,7 +43,8 @@ namespace IncrementalExplosions.Presenters
             Player player,
             Action<float> applyUpgrades,
             Func<float> getBaseRoundDuration = null,
-            ITranslationService translationService = null)
+            ITranslationService translationService = null,
+            IAudioService audioService = null)
         {
             _view = view ?? throw new ArgumentNullException(nameof(view));
             _store = store ?? throw new ArgumentNullException(nameof(store));
@@ -51,6 +53,7 @@ namespace IncrementalExplosions.Presenters
             _applyUpgrades = applyUpgrades ?? throw new ArgumentNullException(nameof(applyUpgrades));
             _getBaseRoundDuration = getBaseRoundDuration;
             _translationService = translationService;
+            _audio = audioService ?? NullAudioService.Instance;
 
             _view.OnBuyUpgradeClicked += HandleBuyUpgradeClicked;
             _view.OnNextRoundClicked += HandleNextRoundClicked;
@@ -102,6 +105,7 @@ namespace IncrementalExplosions.Presenters
 
             if (_store.BuyUpgrade(type, _player))
             {
+                _audio.PlayStorePurchase();
                 float baseDuration = _getBaseRoundDuration != null
                     ? _getBaseRoundDuration()
                     : GameBalanceConfig.BaseRoundDuration;
@@ -117,6 +121,7 @@ namespace IncrementalExplosions.Presenters
                 return;
             }
 
+            _audio.PlayUiClick();
             _view.Hide();
             OnNextRoundRequested?.Invoke();
         }

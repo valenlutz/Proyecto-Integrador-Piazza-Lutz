@@ -15,6 +15,7 @@ namespace IncrementalExplosions.Presenters
         private readonly Action _onNewGameRequested;
         private readonly Action _onContinueRequested;
         private readonly Func<bool> _hasSaveProvider;
+        private readonly IAudioService _audio;
         private bool _disposed;
         private bool _isSwitchingLanguage;
 
@@ -23,17 +24,21 @@ namespace IncrementalExplosions.Presenters
             ITranslationService translationService,
             Action onNewGameRequested,
             Action onContinueRequested = null,
-            Func<bool> hasSaveProvider = null)
+            Func<bool> hasSaveProvider = null,
+            IAudioService audioService = null)
         {
             _view = view ?? throw new ArgumentNullException(nameof(view));
             _translationService = translationService ?? throw new ArgumentNullException(nameof(translationService));
             _onNewGameRequested = onNewGameRequested ?? throw new ArgumentNullException(nameof(onNewGameRequested));
             _onContinueRequested = onContinueRequested;
             _hasSaveProvider = hasSaveProvider;
+            _audio = audioService ?? NullAudioService.Instance;
 
             _view.OnNewGameClicked += HandleNewGameClicked;
             _view.OnContinueClicked += HandleContinueClicked;
             _view.OnLanguageChanged += HandleViewLanguageChanged;
+            _view.OnMusicVolumeChanged += HandleMusicVolumeChanged;
+            _view.OnSfxVolumeChanged += HandleSfxVolumeChanged;
             _localization = new LocalizationSubscription(
                 _translationService,
                 ts => _view.UpdateTexts(ts.GetText, ts.CurrentLanguage),
@@ -50,6 +55,9 @@ namespace IncrementalExplosions.Presenters
             bool canContinue = _hasSaveProvider != null && _hasSaveProvider();
             _view.SetContinueEnabled(canContinue);
             _view.SetLanguageLoading(_isSwitchingLanguage);
+            _view.SetAudioVolumes(_audio.MusicVolume, _audio.SfxVolume);
+            _audio.SetMusicDucked(false);
+            _audio.SetMusicContext(MusicContext.Menu);
             _localization.Apply();
             _view.Show();
         }
@@ -99,6 +107,8 @@ namespace IncrementalExplosions.Presenters
             _view.OnNewGameClicked -= HandleNewGameClicked;
             _view.OnContinueClicked -= HandleContinueClicked;
             _view.OnLanguageChanged -= HandleViewLanguageChanged;
+            _view.OnMusicVolumeChanged -= HandleMusicVolumeChanged;
+            _view.OnSfxVolumeChanged -= HandleSfxVolumeChanged;
             _localization.Dispose();
         }
 
@@ -109,6 +119,8 @@ namespace IncrementalExplosions.Presenters
                 return;
             }
 
+            _audio.UnlockAudio();
+            _audio.PlayUiClick();
             _view.Hide();
             _onNewGameRequested();
         }
@@ -125,12 +137,21 @@ namespace IncrementalExplosions.Presenters
                 return;
             }
 
+            _audio.UnlockAudio();
+            _audio.PlayUiClick();
             _view.Hide();
             _onContinueRequested();
         }
 
         private async void HandleViewLanguageChanged(string lang)
         {
+            if (_disposed || _isSwitchingLanguage)
+            {
+                return;
+            }
+
+            _audio.UnlockAudio();
+            _audio.PlayUiClick();
             try
             {
                 await SwitchLanguageAsync(lang);
@@ -139,6 +160,26 @@ namespace IncrementalExplosions.Presenters
             {
                 // Keep UI responsive even if an external translation backend fails.
             }
+        }
+
+        private void HandleMusicVolumeChanged(float volume)
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            _audio.SetMusicVolume(volume);
+        }
+
+        private void HandleSfxVolumeChanged(float volume)
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            _audio.SetSfxVolume(volume);
         }
     }
 }

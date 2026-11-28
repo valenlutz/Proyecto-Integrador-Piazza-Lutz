@@ -67,8 +67,8 @@
     },
     {
       "key": "hud.crit",
-      "es": "¡CRÍTICO! x2",
-      "en": "CRIT! x2"
+      "es": "¡CRÍTICO!",
+      "en": "CRIT!"
     },
     {
       "key": "hud.debug_hint",
@@ -364,6 +364,16 @@
       "key": "pause.main_menu",
       "es": "MENÚ PRINCIPAL",
       "en": "MAIN MENU"
+    },
+    {
+      "key": "audio.music_volume",
+      "es": "MÚSICA",
+      "en": "MUSIC"
+    },
+    {
+      "key": "audio.sfx_volume",
+      "es": "EFECTOS",
+      "en": "SFX"
     }
   ]
 }

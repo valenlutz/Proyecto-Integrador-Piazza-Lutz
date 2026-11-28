@@ -16,7 +16,7 @@ namespace IncrementalExplosions.Presenters
         void ShowExplosionEffect(IReadOnlyList<GridPos> cells, bool isCritical);
         void ShowImmolatorDetonationEffect(IReadOnlyList<GridPos> cells);
         void ShowCoinCollectedEffect(GridPos position, int value);
-        void ShowDamagePopup(GridPos position, int damage);
+        void ShowDamagePopup(GridPos position, int damage, bool isCritical);
         void UpdateTexts(Func<string, string> translate);
 
         event Action OnPauseClicked;

@@ -22,6 +22,7 @@ namespace IncrementalExplosions.Presenters
         private readonly Func<int, int> _settleEarnings;
         private readonly ITranslationService _translationService;
         private readonly LocalizationSubscription _localization;
+        private readonly IAudioService _audio;
 
         private int _completedRound;
         private int _pendingRoundEarnings;
@@ -37,13 +38,15 @@ namespace IncrementalExplosions.Presenters
             ITriviaService triviaService,
             Func<int, int> settleEarnings,
             TriviaRewardCalculator rewardCalculator = null,
-            ITranslationService translationService = null)
+            ITranslationService translationService = null,
+            IAudioService audioService = null)
         {
             _view = view ?? throw new ArgumentNullException(nameof(view));
             _triviaService = triviaService ?? throw new ArgumentNullException(nameof(triviaService));
             _settleEarnings = settleEarnings ?? throw new ArgumentNullException(nameof(settleEarnings));
             _rewardCalculator = rewardCalculator ?? new TriviaRewardCalculator();
             _translationService = translationService;
+            _audio = audioService ?? NullAudioService.Instance;
 
             _view.OnParticipateClicked += HandleParticipateClicked;
             _view.OnAbstainClicked += HandleAbstainClicked;
@@ -133,6 +136,7 @@ namespace IncrementalExplosions.Presenters
                 return;
             }
 
+            _audio.PlayUiClick();
             Phase = TriviaPhase.Loading;
             try
             {
@@ -154,6 +158,7 @@ namespace IncrementalExplosions.Presenters
                 return;
             }
 
+            _audio.PlayUiClick();
             AbstainInternal();
         }
 
@@ -175,6 +180,7 @@ namespace IncrementalExplosions.Presenters
 
             Phase = TriviaPhase.Result;
             bool isCorrect = _currentQuestion != null && index == _currentQuestion.CorrectIndex;
+            _audio.PlayTriviaResult(isCorrect);
             int delta = _rewardCalculator.ApplyChoice(_pendingRoundEarnings, participated: true, isCorrect: isCorrect);
             int newBalance = _settleEarnings(delta);
             bool usedFallback = _currentQuestion != null && _currentQuestion.IsFromFallback;
@@ -188,6 +194,7 @@ namespace IncrementalExplosions.Presenters
                 return;
             }
 
+            _audio.PlayUiClick();
             Phase = TriviaPhase.Idle;
             _view.Hide();
             OnCompleted?.Invoke();

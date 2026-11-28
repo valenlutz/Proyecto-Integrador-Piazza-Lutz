@@ -14,23 +14,29 @@ namespace IncrementalExplosions.Presenters
         private readonly IGameView _view;
         private readonly LocalizationSubscription _localization;
         private readonly Action _onPauseRequested;
+        private readonly IAudioService _audio;
+        private int _pendingCritHitsInBlast;
         private bool _disposed;
 
         public GamePresenter(
             GameManager gameManager,
             IGameView view,
             ITranslationService translationService = null,
-            Action onPauseRequested = null)
+            Action onPauseRequested = null,
+            IAudioService audioService = null)
         {
             _gameManager = gameManager ?? throw new ArgumentNullException(nameof(gameManager));
             _view = view ?? throw new ArgumentNullException(nameof(view));
             _onPauseRequested = onPauseRequested;
+            _audio = audioService ?? NullAudioService.Instance;
 
             _gameManager.OnStateChanged += HandleStateChanged;
             _gameManager.OnExplosionTriggeredWithCrit += HandleExplosionTriggered;
             _gameManager.OnImmolatorDetonated += HandleImmolatorDetonated;
             _gameManager.OnCoinCollectedEvent += HandleCoinCollected;
+            _gameManager.OnCoinDestroyedEvent += HandleCoinDestroyed;
             _gameManager.OnEnemyDamaged += HandleEnemyDamaged;
+            _gameManager.OnEnemyKilledEvent += HandleEnemyKilled;
             _gameManager.OnRoundEnded += HandleRoundEnded;
             _view.OnPauseClicked += HandlePauseClicked;
             _localization = new LocalizationSubscription(translationService, ts => _view.UpdateTexts(ts.GetText));
@@ -81,11 +87,14 @@ namespace IncrementalExplosions.Presenters
             }
 
             _disposed = true;
+            _pendingCritHitsInBlast = 0;
             _gameManager.OnStateChanged -= HandleStateChanged;
             _gameManager.OnExplosionTriggeredWithCrit -= HandleExplosionTriggered;
             _gameManager.OnImmolatorDetonated -= HandleImmolatorDetonated;
             _gameManager.OnCoinCollectedEvent -= HandleCoinCollected;
+            _gameManager.OnCoinDestroyedEvent -= HandleCoinDestroyed;
             _gameManager.OnEnemyDamaged -= HandleEnemyDamaged;
+            _gameManager.OnEnemyKilledEvent -= HandleEnemyKilled;
             _gameManager.OnRoundEnded -= HandleRoundEnded;
             _view.OnPauseClicked -= HandlePauseClicked;
             _localization.Dispose();
@@ -104,6 +113,13 @@ namespace IncrementalExplosions.Presenters
             }
 
             _view.ShowExplosionEffect(cells, isCritical);
+            _audio.PlayExplosion(isCritical);
+            if (_pendingCritHitsInBlast > 0)
+            {
+                int critHits = _pendingCritHitsInBlast;
+                _pendingCritHitsInBlast = 0;
+                _audio.PlayCriticalHitImpact(critHits);
+            }
         }
 
         private void HandleImmolatorDetonated(IReadOnlyList<GridPos> cells)
@@ -114,6 +130,7 @@ namespace IncrementalExplosions.Presenters
             }
 
             _view.ShowImmolatorDetonationEffect(cells);
+            _audio.PlayImmolatorDetonation();
         }
 
         private void HandleCoinCollected(Coin coin)
@@ -124,20 +141,47 @@ namespace IncrementalExplosions.Presenters
             }
 
             _view.ShowCoinCollectedEffect(coin.Position, coin.Value);
+            _audio.PlayCoinCollected(coin.Value);
         }
 
-        private void HandleEnemyDamaged(GridPos position, int damage)
+        private void HandleCoinDestroyed(Coin coin)
+        {
+            if (_disposed || coin == null)
+            {
+                return;
+            }
+
+            _audio.PlayCoinDestroyed();
+        }
+
+        private void HandleEnemyDamaged(GridPos position, int damage, bool isCritical)
         {
             if (_disposed || damage <= 0)
             {
                 return;
             }
 
-            _view.ShowDamagePopup(position, damage);
+            if (isCritical)
+            {
+                _pendingCritHitsInBlast++;
+            }
+
+            _view.ShowDamagePopup(position, damage, isCritical);
+        }
+
+        private void HandleEnemyKilled(Enemy enemy, bool dropCoins)
+        {
+            if (_disposed || enemy == null)
+            {
+                return;
+            }
+
+            _audio.PlayEnemyKilled(enemy.Type);
         }
 
         private void HandleRoundEnded(int round)
         {
+            _pendingCritHitsInBlast = 0;
             RefreshView();
         }
 

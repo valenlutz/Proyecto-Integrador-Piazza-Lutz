@@ -40,7 +40,7 @@ namespace IncrementalExplosions.Model
         public event Action<IReadOnlyList<GridPos>> OnImmolatorDetonated;
         public event Action<Coin> OnCoinCollectedEvent;
         public event Action<Coin> OnCoinDestroyedEvent;
-        public event Action<GridPos, int> OnEnemyDamaged;
+        public event Action<GridPos, int, bool> OnEnemyDamaged;
         public event Action<Enemy, bool> OnEnemyKilledEvent;
         public event Action<int> OnRoundEnded;
 
@@ -364,11 +364,11 @@ namespace IncrementalExplosions.Model
             OnImmolatorDetonated?.Invoke(cells);
         }
 
-        public void NotifyEnemyDamaged(GridPos position, int damage)
+        public void NotifyEnemyDamaged(GridPos position, int damage, bool isCritical)
         {
             if (damage > 0)
             {
-                OnEnemyDamaged?.Invoke(position, damage);
+                OnEnemyDamaged?.Invoke(position, damage, isCritical);
             }
         }
 

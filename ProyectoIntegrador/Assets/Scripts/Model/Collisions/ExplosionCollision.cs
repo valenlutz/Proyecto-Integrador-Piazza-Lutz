@@ -26,7 +26,7 @@ namespace IncrementalExplosions.Model
                 eventSink?.RecordDamageDealt(dealt);
                 if (dealt > 0)
                 {
-                    eventSink?.NotifyEnemyDamaged(currentCell.Coordinates, explosion.Damage);
+                    eventSink?.NotifyEnemyDamaged(currentCell.Coordinates, explosion.Damage, explosion.IsCritical);
                 }
             }
 

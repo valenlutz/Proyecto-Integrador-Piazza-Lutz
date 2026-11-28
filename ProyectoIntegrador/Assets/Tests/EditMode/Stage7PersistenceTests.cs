@@ -22,11 +22,14 @@ namespace IncrementalExplosions.Tests
             public event Action OnNewGameClicked;
             public event Action OnContinueClicked;
             public event Action<string> OnLanguageChanged;
+            public event Action<float> OnMusicVolumeChanged { add { } remove { } }
+            public event Action<float> OnSfxVolumeChanged { add { } remove { } }
 
             public void Show() => IsVisible = true;
             public void Hide() => IsVisible = false;
             public void SetContinueEnabled(bool enabled) => ContinueEnabled = enabled;
             public void SetLanguageLoading(bool isLoading) { }
+            public void SetAudioVolumes(float musicVolume, float sfxVolume) { }
             public void UpdateTexts(Func<string, string> translate, string currentLanguage) => CurrentLanguage = currentLanguage;
             public void ClickNewGame() => OnNewGameClicked?.Invoke();
             public void ClickContinue() => OnContinueClicked?.Invoke();
@@ -44,7 +47,7 @@ namespace IncrementalExplosions.Tests
             public void ShowExplosionEffect(IReadOnlyList<GridPos> cells, bool isCritical) { }
             public void ShowImmolatorDetonationEffect(IReadOnlyList<GridPos> cells) { }
             public void ShowCoinCollectedEffect(GridPos position, int value) { }
-            public void ShowDamagePopup(GridPos position, int damage) { }
+            public void ShowDamagePopup(GridPos position, int damage, bool isCritical) { }
             public void UpdateTexts(Func<string, string> translate) { }
             public void ClickPause() => OnPauseClicked?.Invoke();
         }
@@ -113,8 +116,11 @@ namespace IncrementalExplosions.Tests
             public event Action OnResumeClicked;
             public event Action OnRestartClicked;
             public event Action OnMainMenuClicked;
+            public event Action<float> OnMusicVolumeChanged { add { } remove { } }
+            public event Action<float> OnSfxVolumeChanged { add { } remove { } }
             public void Show() => IsVisible = true;
             public void Hide() => IsVisible = false;
+            public void SetAudioVolumes(float musicVolume, float sfxVolume) { }
             public void UpdateTexts(Func<string, string> translate) { }
             public void ClickResume() => OnResumeClicked?.Invoke();
             public void ClickRestart() => OnRestartClicked?.Invoke();
