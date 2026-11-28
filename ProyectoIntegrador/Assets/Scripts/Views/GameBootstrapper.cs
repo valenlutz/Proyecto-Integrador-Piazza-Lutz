@@ -114,7 +114,10 @@ namespace IncrementalExplosions.Views
 
             ResolvedApiSettings apiSettings = ResolveApiSettings();
             string initialLanguage = InitializeServices(apiSettings);
-            _gameManager = new GameManager(GameBalanceConfig.BoardWidth, GameBalanceConfig.BoardHeight);
+            _gameManager = new GameManager(
+                GameBalanceConfig.BoardWidth,
+                GameBalanceConfig.BoardHeight,
+                roundEndBehavior: RoundEndBehavior.WaitAndDeferSettlement);
 
             SceneViews views = InitializeViews();
             InitializePresenters(views);

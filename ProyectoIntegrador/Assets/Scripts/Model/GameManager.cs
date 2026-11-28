@@ -28,8 +28,7 @@ namespace IncrementalExplosions.Model
         public bool IsRoundActive { get; private set; }
         public bool IsPaused { get; private set; }
         public int TotalDamageDealtThisRound { get; private set; }
-        public bool AutoAdvanceOnRoundEnd { get; set; } = true;
-        public bool DeferEarningsSettlement { get; set; }
+        public RoundEndBehavior RoundEndBehavior { get; }
 
         public IReadOnlyList<Explosion> ActiveExplosions => explosionSystem.ActiveExplosions;
         public IReadOnlyList<Enemy> Enemies => enemies;
@@ -44,8 +43,12 @@ namespace IncrementalExplosions.Model
         public event Action<Enemy, bool> OnEnemyKilledEvent;
         public event Action<int> OnRoundEnded;
 
-        public GameManager(int width = Board.DefaultWidth, int height = Board.DefaultHeight, System.Random rng = null)
-            : this(CreateDefaultDependencies(width, height, rng))
+        public GameManager(
+            int width = Board.DefaultWidth,
+            int height = Board.DefaultHeight,
+            System.Random rng = null,
+            RoundEndBehavior roundEndBehavior = RoundEndBehavior.AutoAdvance)
+            : this(CreateDefaultDependencies(width, height, rng), roundEndBehavior)
         {
         }
 
@@ -58,7 +61,8 @@ namespace IncrementalExplosions.Model
             IEnemyFactory enemyFactory,
             IWaveSpawner waveSpawner,
             IExplosionSystem explosionSystem,
-            System.Random rng = null)
+            System.Random rng = null,
+            RoundEndBehavior roundEndBehavior = RoundEndBehavior.AutoAdvance)
         {
             Board = board ?? throw new ArgumentNullException(nameof(board));
             Player = player ?? throw new ArgumentNullException(nameof(player));
@@ -69,6 +73,7 @@ namespace IncrementalExplosions.Model
             this.waveSpawner = waveSpawner ?? throw new ArgumentNullException(nameof(waveSpawner));
             this.explosionSystem = explosionSystem ?? throw new ArgumentNullException(nameof(explosionSystem));
             this.rng = rng ?? new System.Random();
+            RoundEndBehavior = roundEndBehavior;
         }
 
         private GameManager((
@@ -80,7 +85,8 @@ namespace IncrementalExplosions.Model
             IEnemyFactory enemyFactory,
             IWaveSpawner waveSpawner,
             IExplosionSystem explosionSystem,
-            System.Random rng) deps)
+            System.Random rng) deps,
+            RoundEndBehavior roundEndBehavior)
             : this(
                 deps.board,
                 deps.player,
@@ -90,7 +96,8 @@ namespace IncrementalExplosions.Model
                 deps.enemyFactory,
                 deps.waveSpawner,
                 deps.explosionSystem,
-                deps.rng)
+                deps.rng,
+                roundEndBehavior)
         {
         }
 
@@ -427,9 +434,9 @@ namespace IncrementalExplosions.Model
             int endedRound = CurrentRound;
             IsRoundActive = false;
 
-            if (!AutoAdvanceOnRoundEnd)
+            if (RoundEndBehavior != RoundEndBehavior.AutoAdvance)
             {
-                if (spawnEnemiesEnabled && !DeferEarningsSettlement)
+                if (spawnEnemiesEnabled && RoundEndBehavior == RoundEndBehavior.WaitAndSettle)
                 {
                     Player.SettleRoundEarningsToBalance();
                 }

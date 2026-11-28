@@ -112,8 +112,15 @@ namespace IncrementalExplosions.Presenters
             _translationService = translationService;
             _saveStorage = saveStorage;
 
-            _gameManager.AutoAdvanceOnRoundEnd = false;
-            _gameManager.DeferEarningsSettlement = _triviaPresenter != null;
+            RoundEndBehavior expectedBehavior = _triviaPresenter != null
+                ? RoundEndBehavior.WaitAndDeferSettlement
+                : RoundEndBehavior.WaitAndSettle;
+            if (_gameManager.RoundEndBehavior != expectedBehavior)
+            {
+                throw new InvalidOperationException(
+                    $"RoundHubPresenter requires GameManager with RoundEndBehavior.{expectedBehavior}, " +
+                    $"but got RoundEndBehavior.{_gameManager.RoundEndBehavior}.");
+            }
 
             _gameManager.OnRoundEnded += HandleRoundEnded;
             _gameManager.OnRoundStarted += HandleRoundStarted;
