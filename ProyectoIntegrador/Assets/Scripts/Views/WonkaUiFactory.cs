@@ -211,11 +211,11 @@ namespace IncrementalExplosions.Views
                 text.verticalOverflow = VerticalWrapMode.Overflow;
             }
 
-            if (withOutline)
+            if (withOutline && color.grayscale >= 0.35f)
             {
                 var outline = go.AddComponent<Outline>();
                 outline.effectColor = new Color(0.08f, 0.03f, 0.10f, 0.95f);
-                outline.effectDistance = new Vector2(2f, -2f);
+                outline.effectDistance = new Vector2(1f, -1f);
             }
 
             return text;
