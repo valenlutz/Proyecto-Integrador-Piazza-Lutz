@@ -23,7 +23,7 @@ namespace IncrementalExplosions.Tests.EditMode
             public void ShowExplosionEffect(IReadOnlyList<GridPos> cells, bool isCritical) { }
             public void ShowImmolatorDetonationEffect(IReadOnlyList<GridPos> cells) { }
             public void ShowCoinCollectedEffect(GridPos position, int value) { }
-            public void ShowDamagePopup(GridPos position, int damage) { }
+            public void ShowDamagePopup(GridPos position, int damage, bool isCritical) { }
             public void UpdateTexts(Func<string, string> translate) { }
         }
 

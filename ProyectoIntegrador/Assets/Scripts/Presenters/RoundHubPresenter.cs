@@ -31,6 +31,7 @@ namespace IncrementalExplosions.Presenters
         private readonly bool _ownsChildPresenters;
         private readonly ITranslationService _translationService;
         private readonly ISaveStorage _saveStorage;
+        private readonly IAudioService _audio;
 
         private int _completedRound;
         private bool _disposed;
@@ -47,7 +48,8 @@ namespace IncrementalExplosions.Presenters
             ITriviaView triviaView = null,
             ITriviaService triviaService = null,
             ITranslationService translationService = null,
-            ISaveStorage saveStorage = null)
+            ISaveStorage saveStorage = null,
+            IAudioService audioService = null)
             : this(
                 gameManager ?? throw new ArgumentNullException(nameof(gameManager)),
                 new StorePresenter(
@@ -57,12 +59,14 @@ namespace IncrementalExplosions.Presenters
                     gameManager.Player,
                     baseDuration => gameManager.ApplyUpgradesFromStore(baseDuration),
                     getBaseRoundDuration,
-                    translationService),
+                    translationService,
+                    audioService),
                 new TaxPresenter(
                     taxView ?? throw new ArgumentNullException(nameof(taxView)),
                     gameManager.Tax,
                     gameManager.Player,
-                    translationService),
+                    translationService,
+                    audioService),
                 triviaView != null && triviaService != null
                     ? new TriviaPresenter(
                         triviaView,
@@ -72,7 +76,8 @@ namespace IncrementalExplosions.Presenters
                             gameManager.SettleRoundEarnings(delta);
                             return gameManager.Player.Balance;
                         },
-                        translationService: translationService)
+                        translationService: translationService,
+                        audioService: audioService)
                     : null,
                 (gamePresenter ?? throw new ArgumentNullException(nameof(gamePresenter))).Show,
                 gamePresenter.Hide,
@@ -81,7 +86,8 @@ namespace IncrementalExplosions.Presenters
                 gameOverPresenter.Hide,
                 ownsChildPresenters: true,
                 translationService: translationService,
-                saveStorage: saveStorage)
+                saveStorage: saveStorage,
+                audioService: audioService)
         {
         }
 
@@ -97,7 +103,8 @@ namespace IncrementalExplosions.Presenters
             Action hideGameOver,
             bool ownsChildPresenters = false,
             ITranslationService translationService = null,
-            ISaveStorage saveStorage = null)
+            ISaveStorage saveStorage = null,
+            IAudioService audioService = null)
         {
             _gameManager = gameManager ?? throw new ArgumentNullException(nameof(gameManager));
             _storePresenter = storePresenter ?? throw new ArgumentNullException(nameof(storePresenter));
@@ -111,6 +118,7 @@ namespace IncrementalExplosions.Presenters
             _ownsChildPresenters = ownsChildPresenters;
             _translationService = translationService;
             _saveStorage = saveStorage;
+            _audio = audioService ?? NullAudioService.Instance;
 
             RoundEndBehavior expectedBehavior = _triviaPresenter != null
                 ? RoundEndBehavior.WaitAndDeferSettlement
@@ -183,6 +191,7 @@ namespace IncrementalExplosions.Presenters
                 return;
             }
 
+            _audio.SetMusicDucked(true);
             _completedRound = completedRound;
             _hideGame();
             _storePresenter.Hide();
@@ -214,6 +223,8 @@ namespace IncrementalExplosions.Presenters
                 _saveStorage.Save(_gameManager.ExportSaveData(activeLang));
             }
 
+            _audio.SetMusicDucked(false);
+            _audio.SetMusicContext(MusicContext.Gameplay);
             Phase = RoundHubPhase.Combat;
             _triviaPresenter?.Hide();
             _storePresenter.Hide();

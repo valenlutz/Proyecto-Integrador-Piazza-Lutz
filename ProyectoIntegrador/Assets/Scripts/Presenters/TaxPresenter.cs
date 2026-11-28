@@ -10,6 +10,7 @@ namespace IncrementalExplosions.Presenters
         private readonly TaxManager _tax;
         private readonly Player _player;
         private readonly LocalizationSubscription _localization;
+        private readonly IAudioService _audio;
 
         private bool _awaitingConfirmation;
         private bool _disposed;
@@ -20,11 +21,13 @@ namespace IncrementalExplosions.Presenters
             ITaxView view,
             TaxManager tax,
             Player player,
-            ITranslationService translationService = null)
+            ITranslationService translationService = null,
+            IAudioService audioService = null)
         {
             _view = view ?? throw new ArgumentNullException(nameof(view));
             _tax = tax ?? throw new ArgumentNullException(nameof(tax));
             _player = player ?? throw new ArgumentNullException(nameof(player));
+            _audio = audioService ?? NullAudioService.Instance;
 
             _view.OnConfirmTaxClicked += HandleConfirmTaxClicked;
             _localization = new LocalizationSubscription(translationService, ts => _view.UpdateTexts(ts.GetText));
@@ -81,6 +84,11 @@ namespace IncrementalExplosions.Presenters
             _awaitingConfirmation = false;
             _view.Hide();
             bool paid = _tax.TryPayTax(_player);
+            if (paid)
+            {
+                _audio.PlayTaxPaid();
+            }
+
             OnTaxResolved?.Invoke(paid);
         }
     }

@@ -12,17 +12,20 @@ namespace IncrementalExplosions.Presenters
         private readonly Action _onRestartRequested;
         private readonly Action _onMainMenuRequested;
         private readonly LocalizationSubscription _localization;
+        private readonly IAudioService _audio;
         private bool _disposed;
 
         public GameOverPresenter(
             IGameOverView view,
             Action onRestartRequested,
             Action onMainMenuRequested = null,
-            ITranslationService translationService = null)
+            ITranslationService translationService = null,
+            IAudioService audioService = null)
         {
             _view = view ?? throw new ArgumentNullException(nameof(view));
             _onRestartRequested = onRestartRequested ?? throw new ArgumentNullException(nameof(onRestartRequested));
             _onMainMenuRequested = onMainMenuRequested ?? _onRestartRequested;
+            _audio = audioService ?? NullAudioService.Instance;
 
             _view.OnRestartClicked += HandleRestartClicked;
             _view.OnMainMenuClicked += HandleMainMenuClicked;
@@ -36,6 +39,8 @@ namespace IncrementalExplosions.Presenters
                 return;
             }
 
+            _audio.SetMusicContext(MusicContext.GameOver);
+            _audio.PlayGameOver(isVictory);
             _localization.Apply();
             _view.RenderOutcome(isVictory, finalRound, finalBalance);
             _view.Show();
@@ -71,6 +76,7 @@ namespace IncrementalExplosions.Presenters
                 return;
             }
 
+            _audio.PlayUiClick();
             _view.Hide();
             _onRestartRequested();
         }
@@ -82,6 +88,7 @@ namespace IncrementalExplosions.Presenters
                 return;
             }
 
+            _audio.PlayUiClick();
             _view.Hide();
             _onMainMenuRequested();
         }

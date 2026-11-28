@@ -18,7 +18,7 @@ namespace IncrementalExplosions.Tests.EditMode
 
             public FakeCombatEventSink(Board board) => Board = board;
             public void RecordDamageDealt(int amount) => TotalDamageRecorded += amount;
-            public void NotifyEnemyDamaged(GridPos position, int damage) => EnemyDamagedNotifications++;
+            public void NotifyEnemyDamaged(GridPos position, int damage, bool isCritical) => EnemyDamagedNotifications++;
             public void OnCoinCollected(Coin coin) => CollectedCoins.Add(coin);
             public void OnCoinDestroyed(Coin coin) => DestroyedCoins.Add(coin);
             public void OnEnemyKilled(Enemy enemy, bool dropCoins) => KilledEnemies.Add(enemy);

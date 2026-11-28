@@ -91,7 +91,7 @@ namespace IncrementalExplosions.Tests
                 LastCollectedValue = value;
             }
 
-            public void ShowDamagePopup(GridPos position, int damage) { }
+            public void ShowDamagePopup(GridPos position, int damage, bool isCritical) { }
             public void UpdateTexts(Func<string, string> translate) { }
             public event Action OnPauseClicked { add { } remove { } }
         }

@@ -32,16 +32,26 @@ namespace IncrementalExplosions.Views
         private Text _dropdownTriggerLabel;
         private GameObject _dropdownOverlay;
         private Text _languageStatusText;
+        private Slider _musicVolumeSlider;
+        private Text _musicVolumeLabel;
+        private Text _musicVolumeValueText;
+        private Slider _sfxVolumeSlider;
+        private Text _sfxVolumeLabel;
+        private Text _sfxVolumeValueText;
 
         private Func<string, string> _translate;
         private string _currentLanguage = SupportedLanguages.Spanish;
         private bool _continueEnabled;
         private bool _isLanguageLoading;
         private bool _isDropdownOpen;
+        private float _musicVolume = 0.65f;
+        private float _sfxVolume = 0.85f;
 
         public event Action OnNewGameClicked;
         public event Action OnContinueClicked;
         public event Action<string> OnLanguageChanged;
+        public event Action<float> OnMusicVolumeChanged;
+        public event Action<float> OnSfxVolumeChanged;
 
         /// <summary>
         /// Builds the Main Menu UI inside the shared UI Canvas and starts hidden. Idempotent.
@@ -61,15 +71,15 @@ namespace IncrementalExplosions.Views
             RectTransform card = WonkaUiFactory.CreateModalBackdropAndCard(
                 parentCanvas,
                 "WonkaMainMenuModal",
-                new Vector2(0.14f, 0.10f),
-                new Vector2(0.86f, 0.90f),
+                new Vector2(0.14f, 0.06f),
+                new Vector2(0.86f, 0.94f),
                 out _modalRoot);
 
             GameObject header = WonkaUiFactory.CreatePanel(
                 "Header",
                 card,
                 WonkaUiFactory.WonkaHeaderColor,
-                new Vector2(0f, 0.74f),
+                new Vector2(0f, 0.78f),
                 new Vector2(1f, 1f),
                 Vector2.zero,
                 Vector2.zero);
@@ -104,8 +114,8 @@ namespace IncrementalExplosions.Views
                 32,
                 WonkaUiFactory.ActionGoldColor,
                 new Color(0.14f, 0.05f, 0.08f, 1f),
-                new Vector2(0.20f, 0.55f),
-                new Vector2(0.80f, 0.68f),
+                new Vector2(0.20f, 0.64f),
+                new Vector2(0.80f, 0.75f),
                 out _newGameLabel);
             _newGameButton.onClick.AddListener(HandleNewGameClicked);
 
@@ -117,8 +127,8 @@ namespace IncrementalExplosions.Views
                 26,
                 WonkaUiFactory.ActionPurpleColor,
                 WonkaUiFactory.CreamTextColor,
-                new Vector2(0.20f, 0.40f),
-                new Vector2(0.80f, 0.52f),
+                new Vector2(0.20f, 0.52f),
+                new Vector2(0.80f, 0.62f),
                 out _continueLabel);
             _continueButtonImage = _continueButton.GetComponent<Image>();
             _continueButton.onClick.AddListener(HandleContinueClicked);
@@ -131,8 +141,8 @@ namespace IncrementalExplosions.Views
                 22,
                 TextAnchor.MiddleCenter,
                 WonkaUiFactory.MutedCreamColor,
-                new Vector2(0.22f, 0.27f),
-                new Vector2(0.78f, 0.35f));
+                new Vector2(0.22f, 0.445f),
+                new Vector2(0.78f, 0.495f));
 
             _dropdownTriggerButton = WonkaUiFactory.CreateButton(
                 "LanguageDropdownButton",
@@ -142,8 +152,8 @@ namespace IncrementalExplosions.Views
                 26,
                 WonkaUiFactory.ActionPurpleColor,
                 WonkaUiFactory.GoldAccentColor,
-                new Vector2(0.22f, 0.14f),
-                new Vector2(0.78f, 0.25f),
+                new Vector2(0.22f, 0.345f),
+                new Vector2(0.78f, 0.435f),
                 out _dropdownTriggerLabel);
             _dropdownTriggerButton.onClick.AddListener(ToggleDropdown);
 
@@ -155,15 +165,40 @@ namespace IncrementalExplosions.Views
                 20,
                 TextAnchor.MiddleCenter,
                 new Color(0.42f, 0.96f, 1f, 1f),
-                new Vector2(0.15f, 0.04f),
-                new Vector2(0.85f, 0.11f));
+                new Vector2(0.15f, 0.29f),
+                new Vector2(0.85f, 0.335f));
             _languageStatusText.gameObject.SetActive(false);
+
+            _musicVolumeSlider = WonkaUiFactory.CreateVolumeSlider(
+                "MusicVolumeSlider",
+                card,
+                _uiFont,
+                WonkaUiFactory.TranslateOrFallback(_translate, "audio.music_volume", "MÚSICA"),
+                _musicVolume,
+                new Vector2(0.18f, 0.175f),
+                new Vector2(0.82f, 0.27f),
+                out _musicVolumeLabel,
+                out _musicVolumeValueText,
+                HandleMusicVolumeChanged);
+
+            _sfxVolumeSlider = WonkaUiFactory.CreateVolumeSlider(
+                "SfxVolumeSlider",
+                card,
+                _uiFont,
+                WonkaUiFactory.TranslateOrFallback(_translate, "audio.sfx_volume", "EFECTOS"),
+                _sfxVolume,
+                new Vector2(0.18f, 0.06f),
+                new Vector2(0.82f, 0.155f),
+                out _sfxVolumeLabel,
+                out _sfxVolumeValueText,
+                HandleSfxVolumeChanged);
 
             // Created last so the dropdown overlay always renders on top of all card elements.
             BuildLanguageDropdownOverlay(card);
 
             SetContinueEnabled(_continueEnabled);
             SetLanguageLoading(_isLanguageLoading);
+            SetAudioVolumes(_musicVolume, _sfxVolume);
             RefreshLanguageVisuals();
             _modalRoot.SetActive(false);
         }
@@ -234,6 +269,19 @@ namespace IncrementalExplosions.Views
             }
         }
 
+        public void SetAudioVolumes(float musicVolume, float sfxVolume)
+        {
+            _musicVolume = Mathf.Clamp01(musicVolume);
+            _sfxVolume = Mathf.Clamp01(sfxVolume);
+            if (_modalRoot == null)
+            {
+                return;
+            }
+
+            WonkaUiFactory.UpdateVolumeSliderDisplay(_musicVolumeSlider, _musicVolumeValueText, _musicVolume);
+            WonkaUiFactory.UpdateVolumeSliderDisplay(_sfxVolumeSlider, _sfxVolumeValueText, _sfxVolume);
+        }
+
         public void UpdateTexts(Func<string, string> translate, string currentLanguage)
         {
             _translate = translate;
@@ -255,6 +303,16 @@ namespace IncrementalExplosions.Views
             if (_languageStatusText != null)
             {
                 _languageStatusText.text = WonkaUiFactory.TranslateOrFallback(_translate, "menu.translating", "Traduciendo...");
+            }
+
+            if (_musicVolumeLabel != null)
+            {
+                _musicVolumeLabel.text = WonkaUiFactory.TranslateOrFallback(_translate, "audio.music_volume", "MÚSICA");
+            }
+
+            if (_sfxVolumeLabel != null)
+            {
+                _sfxVolumeLabel.text = WonkaUiFactory.TranslateOrFallback(_translate, "audio.sfx_volume", "EFECTOS");
             }
 
             RefreshContinueLabel();
@@ -436,6 +494,18 @@ namespace IncrementalExplosions.Views
         private void HandleContinueClicked()
         {
             OnContinueClicked?.Invoke();
+        }
+
+        private void HandleMusicVolumeChanged(float volume)
+        {
+            _musicVolume = Mathf.Clamp01(volume);
+            OnMusicVolumeChanged?.Invoke(_musicVolume);
+        }
+
+        private void HandleSfxVolumeChanged(float volume)
+        {
+            _sfxVolume = Mathf.Clamp01(volume);
+            OnSfxVolumeChanged?.Invoke(_sfxVolume);
         }
     }
 }

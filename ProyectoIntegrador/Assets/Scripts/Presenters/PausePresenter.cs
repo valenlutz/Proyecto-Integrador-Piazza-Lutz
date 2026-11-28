@@ -14,6 +14,7 @@ namespace IncrementalExplosions.Presenters
         private readonly Action _onRestartRequested;
         private readonly Action _onMainMenuRequested;
         private readonly LocalizationSubscription _localization;
+        private readonly IAudioService _audio;
         private bool _disposed;
 
         public bool IsPaused => _gameManager.IsPaused;
@@ -23,16 +24,20 @@ namespace IncrementalExplosions.Presenters
             IPauseView view,
             Action onRestartRequested,
             Action onMainMenuRequested,
-            ITranslationService translationService = null)
+            ITranslationService translationService = null,
+            IAudioService audioService = null)
         {
             _gameManager = gameManager ?? throw new ArgumentNullException(nameof(gameManager));
             _view = view ?? throw new ArgumentNullException(nameof(view));
             _onRestartRequested = onRestartRequested ?? throw new ArgumentNullException(nameof(onRestartRequested));
             _onMainMenuRequested = onMainMenuRequested ?? throw new ArgumentNullException(nameof(onMainMenuRequested));
+            _audio = audioService ?? NullAudioService.Instance;
 
             _view.OnResumeClicked += HandleResumeClicked;
             _view.OnRestartClicked += HandleRestartClicked;
             _view.OnMainMenuClicked += HandleMainMenuClicked;
+            _view.OnMusicVolumeChanged += HandleMusicVolumeChanged;
+            _view.OnSfxVolumeChanged += HandleSfxVolumeChanged;
             _gameManager.OnRoundEnded += HandleRoundLifecycleChanged;
             _gameManager.OnRoundStarted += HandleRoundLifecycleChanged;
             _localization = new LocalizationSubscription(translationService, ts => _view.UpdateTexts(ts.GetText));
@@ -63,6 +68,9 @@ namespace IncrementalExplosions.Presenters
             }
 
             _gameManager.SetPaused(true);
+            _view.SetAudioVolumes(_audio.MusicVolume, _audio.SfxVolume);
+            _audio.SetMusicDucked(true);
+            _audio.PlayUiClick();
             _localization.Apply();
             _view.Show();
         }
@@ -75,6 +83,8 @@ namespace IncrementalExplosions.Presenters
             }
 
             _gameManager.SetPaused(false);
+            _audio.SetMusicDucked(false);
+            _audio.PlayUiClick();
             _view.Hide();
         }
 
@@ -99,6 +109,8 @@ namespace IncrementalExplosions.Presenters
             _view.OnResumeClicked -= HandleResumeClicked;
             _view.OnRestartClicked -= HandleRestartClicked;
             _view.OnMainMenuClicked -= HandleMainMenuClicked;
+            _view.OnMusicVolumeChanged -= HandleMusicVolumeChanged;
+            _view.OnSfxVolumeChanged -= HandleSfxVolumeChanged;
             _gameManager.OnRoundEnded -= HandleRoundLifecycleChanged;
             _gameManager.OnRoundStarted -= HandleRoundLifecycleChanged;
             _localization.Dispose();
@@ -126,6 +138,8 @@ namespace IncrementalExplosions.Presenters
                 return;
             }
 
+            _audio.SetMusicDucked(false);
+            _audio.PlayUiClick();
             _view.Hide();
             _gameManager.SetPaused(false);
             _onRestartRequested();
@@ -138,9 +152,31 @@ namespace IncrementalExplosions.Presenters
                 return;
             }
 
+            _audio.SetMusicDucked(false);
+            _audio.PlayUiClick();
             _view.Hide();
             _gameManager.StopRound();
             _onMainMenuRequested();
+        }
+
+        private void HandleMusicVolumeChanged(float volume)
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            _audio.SetMusicVolume(volume);
+        }
+
+        private void HandleSfxVolumeChanged(float volume)
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            _audio.SetSfxVolume(volume);
         }
     }
 }

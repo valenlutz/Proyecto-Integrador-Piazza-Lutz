@@ -15,8 +15,6 @@ namespace IncrementalExplosions.Views
     public class UnityGameView : MonoBehaviour, IGameView
     {
         private const float DefaultOrthographicSize = 11.5f;
-        private const float FeedbackDisplayDuration = 1.2f;
-        private const float CritFeedbackDisplayDuration = 0.85f;
         private const float DetonationFlashDuration = 0.35f;
 
         [Header("Entity Sprites (Optional - procedural fallback if empty)")]
@@ -46,18 +44,17 @@ namespace IncrementalExplosions.Views
         private Camera _mainCamera;
         private Canvas _uiCanvas;
         private GameObject _hudPanelRoot;
+        private RectTransform _worldPopupsRoot;
+        private WorldPopupController _worldPopupController;
         private Font _uiFont;
         private InputView _inputView;
         private WonkaProceduralSpriteCatalog _proceduralSprites;
-        private DamagePopupController _damagePopups;
 
         private Text _roundText;
         private Text _timerText;
         private Text _balanceText;
         private Text _earningsText;
         private Text _pauseButtonLabel;
-        private Text _feedbackText;
-        private Text _critFeedbackText;
         private Text _debugHintText;
 
         public event Action OnPauseClicked;
@@ -73,11 +70,15 @@ namespace IncrementalExplosions.Views
         private int _lastRoundEarnings;
         private int _lastScreenWidth;
         private int _lastScreenHeight;
-        private float _feedbackTimer;
-        private float _critFeedbackTimer;
         private float _explosionFlashTimer;
         private float _detonationFlashTimer;
         private int _activeDetonationOverlayCount;
+        private Vector3 _cameraBasePosition;
+        private float _shakeTimer;
+        private float _shakeDuration;
+        private float _shakeIntensity;
+        private int _critShakeHitsInWindow;
+        private float _critShakeWindowTimer;
 
         /// <summary>
         /// Gets the root transform of the HUD Canvas so input controls and modal views can share it.
@@ -112,16 +113,14 @@ namespace IncrementalExplosions.Views
                 UpdateCameraProjection();
             }
 
-            UpdateFadingBanner(_feedbackText, ref _feedbackTimer, FeedbackDisplayDuration);
-            UpdateFadingBanner(_critFeedbackText, ref _critFeedbackTimer, CritFeedbackDisplayDuration);
-
             if (_explosionFlashTimer > 0f)
             {
                 _explosionFlashTimer = Mathf.Max(0f, _explosionFlashTimer - Time.deltaTime);
             }
 
             UpdateDetonationOverlays();
-            _damagePopups?.Tick(Time.deltaTime, _mainCamera);
+            UpdateCameraShake(Time.deltaTime);
+            _worldPopupController?.Tick(Time.deltaTime, ResolveCamera());
         }
 
         private void OnDestroy()
@@ -153,6 +152,7 @@ namespace IncrementalExplosions.Views
                 _isInitialized = true;
             }
 
+            _worldPopupController?.SetBoardWidth(_boardWidth);
             RebuildStaticBoard(_boardWidth, _boardHeight);
             ConfigureCamera(_boardWidth, _boardHeight);
         }
@@ -190,7 +190,8 @@ namespace IncrementalExplosions.Views
                 _hudPanelRoot.SetActive(false);
             }
 
-            _damagePopups?.Clear();
+            _worldPopupController?.Clear();
+            ResetCameraShake();
             ResolveInputView()?.SetControlsVisible(false);
         }
 
@@ -263,10 +264,8 @@ namespace IncrementalExplosions.Views
 
             ApplyHudTexts();
 
-            if (_critFeedbackText != null)
-            {
-                _critFeedbackText.text = WonkaUiFactory.TranslateOrFallback(_translate, "hud.crit", "CRIT! x2");
-            }
+            _worldPopupController?.SetCritLabel(
+                WonkaUiFactory.TranslateOrFallback(_translate, "hud.crit", "¡CRÍTICO!"));
 
             if (_debugHintText != null)
             {
@@ -286,14 +285,6 @@ namespace IncrementalExplosions.Views
         {
             EnsureInitialized(_boardWidth, _boardHeight);
             _explosionFlashTimer = GameBalanceConfig.ExplosionDuration;
-
-            if (isCritical && _critFeedbackText != null)
-            {
-                _critFeedbackText.text = WonkaUiFactory.TranslateOrFallback(_translate, "hud.crit", "CRIT! x2");
-                _critFeedbackText.color = new Color(1f, 0.94f, 0.22f, 1f);
-                _critFeedbackText.gameObject.SetActive(true);
-                _critFeedbackTimer = CritFeedbackDisplayDuration;
-            }
         }
 
         public void ShowImmolatorDetonationEffect(IReadOnlyList<GridPos> cells)
@@ -330,22 +321,16 @@ namespace IncrementalExplosions.Views
 
         public void ShowCoinCollectedEffect(GridPos position, int value)
         {
-            EnsureInitialized(_boardWidth, _boardHeight);
-
-            if (_feedbackText == null)
+            if (value <= 0)
             {
                 return;
             }
 
-            _feedbackText.text = $"+{value} {WonkaUiFactory.CurrencySymbol}!";
-            _feedbackText.color = value >= (int)CoinType.GoldenTicket
-                ? new Color(1f, 0.92f, 0.25f, 1f)
-                : new Color(1f, 0.85f, 0.45f, 1f);
-            _feedbackText.gameObject.SetActive(true);
-            _feedbackTimer = FeedbackDisplayDuration;
+            EnsureInitialized(_boardWidth, _boardHeight);
+            _worldPopupController?.SpawnCoinPopup(position, value, ResolveCamera());
         }
 
-        public void ShowDamagePopup(GridPos position, int damage)
+        public void ShowDamagePopup(GridPos position, int damage, bool isCritical)
         {
             if (damage <= 0)
             {
@@ -353,7 +338,12 @@ namespace IncrementalExplosions.Views
             }
 
             EnsureInitialized(_boardWidth, _boardHeight);
-            _damagePopups?.Show(position, damage, _mainCamera);
+            _worldPopupController?.SpawnDamagePopup(position, damage, isCritical, ResolveCamera());
+
+            if (isCritical)
+            {
+                TriggerCritCameraShake();
+            }
         }
 
         private void ApplyHudTexts()
@@ -413,22 +403,74 @@ namespace IncrementalExplosions.Views
             return _inputView;
         }
 
-        private static void UpdateFadingBanner(Text banner, ref float timer, float duration)
+        private Camera ResolveCamera()
         {
-            if (timer <= 0f || banner == null)
+            return _mainCamera != null ? _mainCamera : Camera.main;
+        }
+
+        private void TriggerCritCameraShake()
+        {
+            if (_critShakeWindowTimer > 0f)
+            {
+                _critShakeHitsInWindow++;
+            }
+            else
+            {
+                _critShakeHitsInWindow = 1;
+            }
+
+            _critShakeWindowTimer = WorldPopupMath.BurstWindowSeconds;
+            _shakeIntensity = WorldPopupMath.ComputeCritShakeIntensity(_critShakeHitsInWindow);
+            _shakeDuration = WorldPopupMath.ComputeCritShakeDuration(_critShakeHitsInWindow);
+            _shakeTimer = _shakeDuration;
+        }
+
+        private void UpdateCameraShake(float dt)
+        {
+            if (_critShakeWindowTimer > 0f)
+            {
+                _critShakeWindowTimer = Mathf.Max(0f, _critShakeWindowTimer - dt);
+                if (_critShakeWindowTimer <= 0f)
+                {
+                    _critShakeHitsInWindow = 0;
+                }
+            }
+
+            if (_shakeTimer <= 0f)
             {
                 return;
             }
 
-            timer -= Time.deltaTime;
-            float alpha = Mathf.Clamp01(timer / duration);
-            Color color = banner.color;
-            color.a = alpha;
-            banner.color = color;
-
-            if (timer <= 0f)
+            _shakeTimer = Mathf.Max(0f, _shakeTimer - dt);
+            if (_mainCamera == null)
             {
-                banner.gameObject.SetActive(false);
+                return;
+            }
+
+            if (_shakeTimer <= 0f || _shakeDuration <= 0f)
+            {
+                _mainCamera.transform.position = _cameraBasePosition;
+                _shakeDuration = 0f;
+                _shakeIntensity = 0f;
+                return;
+            }
+
+            float damping = _shakeTimer / _shakeDuration;
+            Vector2 offset = UnityEngine.Random.insideUnitCircle * (_shakeIntensity * damping);
+            _mainCamera.transform.position = _cameraBasePosition + new Vector3(offset.x, offset.y, 0f);
+        }
+
+        private void ResetCameraShake()
+        {
+            _shakeTimer = 0f;
+            _shakeDuration = 0f;
+            _shakeIntensity = 0f;
+            _critShakeHitsInWindow = 0;
+            _critShakeWindowTimer = 0f;
+
+            if (_mainCamera != null)
+            {
+                _mainCamera.transform.position = _cameraBasePosition;
             }
         }
 
@@ -674,8 +716,10 @@ namespace IncrementalExplosions.Views
             _mainCamera.orthographic = true;
             _mainCamera.clearFlags = CameraClearFlags.SolidColor;
             _mainCamera.backgroundColor = new Color(0.14f, 0.07f, 0.06f, 1f);
-            _mainCamera.transform.position = new Vector3((width - 1) * 0.5f, (height - 1) * 0.5f, -10f);
+            _cameraBasePosition = new Vector3((width - 1) * 0.5f, (height - 1) * 0.5f, -10f);
+            _mainCamera.transform.position = _cameraBasePosition;
             _mainCamera.transform.rotation = Quaternion.identity;
+            ResetCameraShake();
 
             UpdateCameraProjection();
         }
@@ -743,14 +787,17 @@ namespace IncrementalExplosions.Views
             hudRect.offsetMin = Vector2.zero;
             hudRect.offsetMax = Vector2.zero;
 
-            var popupsGo = new GameObject("DamagePopupsRoot", typeof(RectTransform));
-            var popupsRoot = popupsGo.GetComponent<RectTransform>();
-            popupsRoot.SetParent(hudRect, false);
-            popupsRoot.anchorMin = Vector2.zero;
-            popupsRoot.anchorMax = Vector2.one;
-            popupsRoot.offsetMin = Vector2.zero;
-            popupsRoot.offsetMax = Vector2.zero;
-            _damagePopups = new DamagePopupController(popupsRoot, _uiFont);
+            var popupsGo = new GameObject("WorldPopupsRoot", typeof(RectTransform));
+            _worldPopupsRoot = popupsGo.GetComponent<RectTransform>();
+            _worldPopupsRoot.SetParent(hudRect, false);
+            _worldPopupsRoot.anchorMin = Vector2.zero;
+            _worldPopupsRoot.anchorMax = Vector2.one;
+            _worldPopupsRoot.offsetMin = Vector2.zero;
+            _worldPopupsRoot.offsetMax = Vector2.zero;
+
+            _worldPopupController = new WorldPopupController(_worldPopupsRoot, _uiFont, _boardWidth);
+            _worldPopupController.SetCritLabel(
+                WonkaUiFactory.TranslateOrFallback(_translate, "hud.crit", "¡CRÍTICO!"));
 
             // Left HUD panel: Round & Timer
             GameObject leftPanelGo = WonkaUiFactory.CreatePanel(
@@ -848,30 +895,6 @@ namespace IncrementalExplosions.Views
                 new Color(0.62f, 0.96f, 0.65f, 1f),
                 new Vector2(0.06f, 0.08f),
                 new Vector2(0.92f, 0.50f));
-
-            _critFeedbackText = WonkaUiFactory.CreateText(
-                "CritFeedbackText",
-                _hudPanelRoot.transform,
-                _uiFont,
-                "¡CRÍTICO! x2",
-                44,
-                TextAnchor.MiddleCenter,
-                new Color(1f, 0.94f, 0.22f, 1f),
-                new Vector2(0.35f, 0.84f),
-                new Vector2(0.65f, 0.91f));
-            _critFeedbackText.gameObject.SetActive(false);
-
-            _feedbackText = WonkaUiFactory.CreateText(
-                "CoinFeedbackText",
-                _hudPanelRoot.transform,
-                _uiFont,
-                string.Empty,
-                40,
-                TextAnchor.MiddleCenter,
-                new Color(1f, 0.90f, 0.30f, 1f),
-                new Vector2(0.35f, 0.76f),
-                new Vector2(0.65f, 0.84f));
-            _feedbackText.gameObject.SetActive(false);
 
             _debugHintText = WonkaUiFactory.CreateText(
                 "DebugHintText",

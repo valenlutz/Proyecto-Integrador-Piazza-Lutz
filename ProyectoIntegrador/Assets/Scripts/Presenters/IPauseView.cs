@@ -9,10 +9,13 @@ namespace IncrementalExplosions.Presenters
     {
         void Show();
         void Hide();
+        void SetAudioVolumes(float musicVolume, float sfxVolume);
         void UpdateTexts(Func<string, string> translate);
 
         event Action OnResumeClicked;
         event Action OnRestartClicked;
         event Action OnMainMenuClicked;
+        event Action<float> OnMusicVolumeChanged;
+        event Action<float> OnSfxVolumeChanged;
     }
 }

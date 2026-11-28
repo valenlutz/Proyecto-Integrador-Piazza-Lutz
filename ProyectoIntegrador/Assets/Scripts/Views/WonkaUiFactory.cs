@@ -268,5 +268,167 @@ namespace IncrementalExplosions.Views
 
             return button;
         }
+
+        public static Slider CreateVolumeSlider(
+            string objectName,
+            Transform parent,
+            Font font,
+            string labelText,
+            float initialValue,
+            Vector2 anchorMin,
+            Vector2 anchorMax,
+            out Text labelOut,
+            out Text valueTextOut,
+            Action<float> onValueChanged)
+        {
+            var rowGo = new GameObject(objectName, typeof(RectTransform));
+            var rowRect = rowGo.GetComponent<RectTransform>();
+            rowRect.SetParent(parent, false);
+            rowRect.anchorMin = anchorMin;
+            rowRect.anchorMax = anchorMax;
+            rowRect.offsetMin = Vector2.zero;
+            rowRect.offsetMax = Vector2.zero;
+
+            var rowBg = rowGo.AddComponent<Image>();
+            rowBg.color = new Color(0.14f, 0.05f, 0.11f, 0.72f);
+            rowBg.raycastTarget = false;
+
+            labelOut = CreateText(
+                "Label",
+                rowRect,
+                font,
+                labelText,
+                20,
+                TextAnchor.MiddleLeft,
+                CreamTextColor,
+                new Vector2(0.03f, 0.08f),
+                new Vector2(0.28f, 0.92f),
+                bestFit: true,
+                withOutline: true);
+
+            var sliderGo = new GameObject("Slider", typeof(RectTransform));
+            var sliderRect = sliderGo.GetComponent<RectTransform>();
+            sliderRect.SetParent(rowRect, false);
+            sliderRect.anchorMin = new Vector2(0.30f, 0.12f);
+            sliderRect.anchorMax = new Vector2(0.84f, 0.88f);
+            sliderRect.offsetMin = Vector2.zero;
+            sliderRect.offsetMax = Vector2.zero;
+
+            var hitArea = sliderGo.AddComponent<Image>();
+            hitArea.color = Color.clear;
+            hitArea.raycastTarget = true;
+
+            var trackGo = new GameObject("Background", typeof(RectTransform));
+            var trackRect = trackGo.GetComponent<RectTransform>();
+            trackRect.SetParent(sliderRect, false);
+            trackRect.anchorMin = new Vector2(0f, 0.32f);
+            trackRect.anchorMax = new Vector2(1f, 0.68f);
+            trackRect.offsetMin = Vector2.zero;
+            trackRect.offsetMax = Vector2.zero;
+            var trackImg = trackGo.AddComponent<Image>();
+            trackImg.color = new Color(0.09f, 0.03f, 0.07f, 0.96f);
+
+            var fillAreaGo = new GameObject("FillArea", typeof(RectTransform));
+            var fillAreaRect = fillAreaGo.GetComponent<RectTransform>();
+            fillAreaRect.SetParent(sliderRect, false);
+            fillAreaRect.anchorMin = new Vector2(0f, 0.32f);
+            fillAreaRect.anchorMax = new Vector2(1f, 0.68f);
+            fillAreaRect.offsetMin = new Vector2(4f, 0f);
+            fillAreaRect.offsetMax = new Vector2(-4f, 0f);
+
+            var fillGo = new GameObject("Fill", typeof(RectTransform));
+            var fillRect = fillGo.GetComponent<RectTransform>();
+            fillRect.SetParent(fillAreaRect, false);
+            fillRect.anchorMin = Vector2.zero;
+            fillRect.anchorMax = Vector2.one;
+            fillRect.offsetMin = Vector2.zero;
+            fillRect.offsetMax = Vector2.zero;
+            var fillImg = fillGo.AddComponent<Image>();
+            fillImg.color = GoldAccentColor;
+            fillImg.raycastTarget = false;
+
+            var handleAreaGo = new GameObject("HandleSlideArea", typeof(RectTransform));
+            var handleAreaRect = handleAreaGo.GetComponent<RectTransform>();
+            handleAreaRect.SetParent(sliderRect, false);
+            handleAreaRect.anchorMin = Vector2.zero;
+            handleAreaRect.anchorMax = Vector2.one;
+            handleAreaRect.offsetMin = new Vector2(10f, 0f);
+            handleAreaRect.offsetMax = new Vector2(-10f, 0f);
+
+            var handleGo = new GameObject("Handle", typeof(RectTransform));
+            var handleRect = handleGo.GetComponent<RectTransform>();
+            handleRect.SetParent(handleAreaRect, false);
+            handleRect.anchorMin = new Vector2(0f, 0.14f);
+            handleRect.anchorMax = new Vector2(0f, 0.86f);
+            handleRect.anchoredPosition = Vector2.zero;
+            handleRect.sizeDelta = new Vector2(20f, 0f);
+            var handleImg = handleGo.AddComponent<Image>();
+            handleImg.color = CreamTextColor;
+
+            var slider = sliderGo.AddComponent<Slider>();
+            slider.direction = Slider.Direction.LeftToRight;
+            slider.minValue = 0f;
+            slider.maxValue = 1f;
+            slider.wholeNumbers = false;
+            slider.fillRect = fillRect;
+            slider.handleRect = handleRect;
+            slider.targetGraphic = handleImg;
+
+            ColorBlock colors = slider.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color(1.12f, 1.12f, 1.12f, 1f);
+            colors.pressedColor = GoldAccentColor;
+            colors.disabledColor = new Color(0.55f, 0.55f, 0.55f, 0.65f);
+            slider.colors = colors;
+
+            float clampedInitial = Mathf.Clamp01(initialValue);
+            valueTextOut = CreateText(
+                "ValueText",
+                rowRect,
+                font,
+                FormatVolumePercent(clampedInitial),
+                20,
+                TextAnchor.MiddleRight,
+                GoldAccentColor,
+                new Vector2(0.85f, 0.08f),
+                new Vector2(0.97f, 0.92f),
+                bestFit: true,
+                withOutline: true);
+
+            UpdateVolumeSliderDisplay(slider, valueTextOut, clampedInitial);
+
+            Text capturedValueText = valueTextOut;
+            slider.onValueChanged.AddListener(rawValue =>
+            {
+                float clamped = Mathf.Clamp01(rawValue);
+                if (capturedValueText != null)
+                {
+                    capturedValueText.text = FormatVolumePercent(clamped);
+                }
+
+                onValueChanged?.Invoke(clamped);
+            });
+
+            return slider;
+        }
+
+        public static void UpdateVolumeSliderDisplay(Slider slider, Text valueText, float volume)
+        {
+            float clamped = Mathf.Clamp01(volume);
+            if (slider != null)
+            {
+                slider.SetValueWithoutNotify(clamped);
+            }
+
+            if (valueText != null)
+            {
+                valueText.text = FormatVolumePercent(clamped);
+            }
+        }
+
+        private static string FormatVolumePercent(float volume)
+        {
+            return $"{Mathf.RoundToInt(Mathf.Clamp01(volume) * 100f)}%";
+        }
     }
 }
