@@ -574,5 +574,47 @@ namespace IncrementalExplosions.Tests
             gm.Board.SpawnEntity(new Explosion(20), tankPos, gm);
             Assert.AreEqual(1, view.DamagePopupCalls);
         }
+
+        [Test]
+        public void StoreManager_HighLevels_SaturateCostAndBlockNegativeDebit()
+        {
+            var store = new StoreManager();
+            var player = new Player(1000);
+
+            Assert.IsFalse(player.TryDebit(-1));
+            Assert.IsFalse(player.TryDebit(int.MinValue));
+            Assert.AreEqual(1000, player.Balance);
+
+            int[] extremeLevels = { 44, 45, 46, 100, 1000 };
+            foreach (int level in extremeLevels)
+            {
+                store.LoadLevels(new Dictionary<UpgradeType, int>
+                {
+                    { UpgradeType.Radius, level },
+                    { UpgradeType.Time, level },
+                    { UpgradeType.Speed, level },
+                    { UpgradeType.Damage, level },
+                    { UpgradeType.Luck, level }
+                });
+
+                foreach (UpgradeType type in Enum.GetValues(typeof(UpgradeType)))
+                {
+                    int cost = store.GetCost(type);
+                    Assert.Greater(cost, 0, $"{type} at level {level} overflowed to non-positive cost");
+                    if (level >= 100)
+                    {
+                        Assert.AreEqual(int.MaxValue, cost);
+                    }
+
+                    Assert.IsFalse(store.CanAfford(type, player));
+                    Assert.IsFalse(store.BuyUpgrade(type, player));
+                    Assert.AreEqual(level, store.GetLevel(type));
+                    Assert.AreEqual(1000, player.Balance);
+                }
+            }
+
+            var tax = new TaxManager();
+            Assert.AreEqual(int.MaxValue, tax.CalculateTaxForRound(250));
+        }
     }
 }
