@@ -91,11 +91,15 @@ namespace IncrementalExplosions.Views
         [SerializeField, Min(1f)] private float translationTimeoutSecondsOverride = GameConfig.DefaultTranslationTimeoutSeconds;
         [SerializeField] private bool simulateOffline = false;
 
+        [Header("Audio (Optional)")]
+        [SerializeField] private WonkaAudioLibrary audioLibrary = null;
+
         private GameConfig _resolvedAssetConfig;
         private ISaveStorage _saveStorage;
         private GameManager _gameManager;
         private ITranslationService _translationService;
         private ITriviaService _triviaService;
+        private IAudioService _audioService;
         private MenuPresenter _menuPresenter;
         private PausePresenter _pausePresenter;
         private GamePresenter _gamePresenter;
@@ -185,6 +189,11 @@ namespace IncrementalExplosions.Views
                 IsOfflineSimulated);
             _triviaService = new FallbackTriviaService(geminiTrivia, localTrivia, _translationService);
 
+            IAudioPreferencesStorage audioPreferencesStorage = new PlayerPrefsAudioPreferencesStorage();
+            UnityAudioService audioService = GetOrAddComponent<UnityAudioService>();
+            audioService.Initialize(audioPreferencesStorage, audioLibrary);
+            _audioService = audioService;
+
             return initialLanguage;
         }
 
@@ -222,12 +231,14 @@ namespace IncrementalExplosions.Views
                 views.Pause,
                 HandleRestartRequested,
                 HandleReturnToMainMenuRequested,
-                _translationService);
+                _translationService,
+                _audioService);
             _gamePresenter = new GamePresenter(
                 _gameManager,
                 views.Game,
                 _translationService,
-                HandleTogglePauseRequested);
+                HandleTogglePauseRequested,
+                _audioService);
             _executePresenter = new ExecutePresenter(_gameManager);
             _inputPresenter = new InputPresenter(_gameManager, HandleTogglePauseRequested);
             _menuPresenter = new MenuPresenter(
@@ -235,12 +246,14 @@ namespace IncrementalExplosions.Views
                 _translationService,
                 HandleNewGameRequested,
                 HandleContinueRequested,
-                () => _saveStorage != null && _saveStorage.HasSave());
+                () => _saveStorage != null && _saveStorage.HasSave(),
+                _audioService);
             _gameOverPresenter = new GameOverPresenter(
                 views.GameOver,
                 HandleRestartRequested,
                 HandleReturnToMainMenuRequested,
-                _translationService);
+                _translationService,
+                _audioService);
             _roundHubPresenter = new RoundHubPresenter(
                 _gameManager,
                 _gamePresenter,
@@ -251,7 +264,8 @@ namespace IncrementalExplosions.Views
                 views.Trivia,
                 _triviaService,
                 _translationService,
-                _saveStorage);
+                _saveStorage,
+                _audioService);
 
             views.Input.Initialize(_inputPresenter, views.Game.UiCanvasTransform);
             views.GameLoop.Initialize(_executePresenter);

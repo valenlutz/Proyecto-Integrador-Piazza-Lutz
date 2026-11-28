@@ -17,12 +17,22 @@ namespace IncrementalExplosions.Views
         private Text _resumeLabel;
         private Text _restartLabel;
         private Text _mainMenuLabel;
+        private Slider _musicVolumeSlider;
+        private Text _musicVolumeLabel;
+        private Text _musicVolumeValueText;
+        private Slider _sfxVolumeSlider;
+        private Text _sfxVolumeLabel;
+        private Text _sfxVolumeValueText;
 
         private Func<string, string> _translate;
+        private float _musicVolume = 0.65f;
+        private float _sfxVolume = 0.85f;
 
         public event Action OnResumeClicked;
         public event Action OnRestartClicked;
         public event Action OnMainMenuClicked;
+        public event Action<float> OnMusicVolumeChanged;
+        public event Action<float> OnSfxVolumeChanged;
 
         /// <summary>
         /// Builds the Pause modal inside the shared UI Canvas and starts hidden. Idempotent.
@@ -42,15 +52,15 @@ namespace IncrementalExplosions.Views
             RectTransform card = WonkaUiFactory.CreateModalBackdropAndCard(
                 parentCanvas,
                 "WonkaPauseModal",
-                new Vector2(0.20f, 0.20f),
-                new Vector2(0.80f, 0.80f),
+                new Vector2(0.20f, 0.12f),
+                new Vector2(0.80f, 0.88f),
                 out _modalRoot);
 
             GameObject header = WonkaUiFactory.CreatePanel(
                 "Header",
                 card,
                 WonkaUiFactory.WonkaHeaderColor,
-                new Vector2(0f, 0.72f),
+                new Vector2(0f, 0.76f),
                 new Vector2(1f, 1f),
                 Vector2.zero,
                 Vector2.zero);
@@ -85,8 +95,8 @@ namespace IncrementalExplosions.Views
                 28,
                 WonkaUiFactory.SuccessGreenColor,
                 WonkaUiFactory.CreamTextColor,
-                new Vector2(0.18f, 0.50f),
-                new Vector2(0.82f, 0.65f),
+                new Vector2(0.18f, 0.62f),
+                new Vector2(0.82f, 0.73f),
                 out _resumeLabel);
             resumeButton.onClick.AddListener(() => OnResumeClicked?.Invoke());
 
@@ -98,8 +108,8 @@ namespace IncrementalExplosions.Views
                 26,
                 WonkaUiFactory.ActionPurpleColor,
                 WonkaUiFactory.CreamTextColor,
-                new Vector2(0.18f, 0.30f),
-                new Vector2(0.82f, 0.45f),
+                new Vector2(0.18f, 0.485f),
+                new Vector2(0.82f, 0.595f),
                 out _restartLabel);
             restartButton.onClick.AddListener(() => OnRestartClicked?.Invoke());
 
@@ -111,11 +121,36 @@ namespace IncrementalExplosions.Views
                 26,
                 new Color(0.55f, 0.14f, 0.24f, 1f),
                 WonkaUiFactory.CreamTextColor,
-                new Vector2(0.18f, 0.10f),
-                new Vector2(0.82f, 0.25f),
+                new Vector2(0.18f, 0.35f),
+                new Vector2(0.82f, 0.46f),
                 out _mainMenuLabel);
             mainMenuButton.onClick.AddListener(() => OnMainMenuClicked?.Invoke());
 
+            _musicVolumeSlider = WonkaUiFactory.CreateVolumeSlider(
+                "MusicVolumeSlider",
+                card,
+                _uiFont,
+                WonkaUiFactory.TranslateOrFallback(_translate, "audio.music_volume", "MÚSICA"),
+                _musicVolume,
+                new Vector2(0.14f, 0.205f),
+                new Vector2(0.86f, 0.315f),
+                out _musicVolumeLabel,
+                out _musicVolumeValueText,
+                HandleMusicVolumeChanged);
+
+            _sfxVolumeSlider = WonkaUiFactory.CreateVolumeSlider(
+                "SfxVolumeSlider",
+                card,
+                _uiFont,
+                WonkaUiFactory.TranslateOrFallback(_translate, "audio.sfx_volume", "EFECTOS"),
+                _sfxVolume,
+                new Vector2(0.14f, 0.07f),
+                new Vector2(0.86f, 0.18f),
+                out _sfxVolumeLabel,
+                out _sfxVolumeValueText,
+                HandleSfxVolumeChanged);
+
+            SetAudioVolumes(_musicVolume, _sfxVolume);
             _modalRoot.SetActive(false);
         }
 
@@ -137,6 +172,19 @@ namespace IncrementalExplosions.Views
             }
         }
 
+        public void SetAudioVolumes(float musicVolume, float sfxVolume)
+        {
+            _musicVolume = Mathf.Clamp01(musicVolume);
+            _sfxVolume = Mathf.Clamp01(sfxVolume);
+            if (_modalRoot == null)
+            {
+                return;
+            }
+
+            WonkaUiFactory.UpdateVolumeSliderDisplay(_musicVolumeSlider, _musicVolumeValueText, _musicVolume);
+            WonkaUiFactory.UpdateVolumeSliderDisplay(_sfxVolumeSlider, _sfxVolumeValueText, _sfxVolume);
+        }
+
         public void UpdateTexts(Func<string, string> translate)
         {
             _translate = translate;
@@ -150,6 +198,28 @@ namespace IncrementalExplosions.Views
             _resumeLabel.text = WonkaUiFactory.TranslateOrFallback(_translate, "pause.resume", "CONTINUAR");
             _restartLabel.text = WonkaUiFactory.TranslateOrFallback(_translate, "pause.restart", "REINICIAR (RONDA 1)");
             _mainMenuLabel.text = WonkaUiFactory.TranslateOrFallback(_translate, "pause.main_menu", "MENÚ PRINCIPAL");
+
+            if (_musicVolumeLabel != null)
+            {
+                _musicVolumeLabel.text = WonkaUiFactory.TranslateOrFallback(_translate, "audio.music_volume", "MÚSICA");
+            }
+
+            if (_sfxVolumeLabel != null)
+            {
+                _sfxVolumeLabel.text = WonkaUiFactory.TranslateOrFallback(_translate, "audio.sfx_volume", "EFECTOS");
+            }
+        }
+
+        private void HandleMusicVolumeChanged(float volume)
+        {
+            _musicVolume = Mathf.Clamp01(volume);
+            OnMusicVolumeChanged?.Invoke(_musicVolume);
+        }
+
+        private void HandleSfxVolumeChanged(float volume)
+        {
+            _sfxVolume = Mathf.Clamp01(volume);
+            OnSfxVolumeChanged?.Invoke(_sfxVolume);
         }
     }
 }
