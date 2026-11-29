@@ -4,9 +4,15 @@ namespace IncrementalExplosions.Model
 {
     public class FastEnemy : Enemy
     {
-        public override EnemyType Type => EnemyType.Fast;
+        public const int DefaultHealth = 20;
 
-        public FastEnemy(int health = 20, System.Random rng = null) : base(health, 3.2f, rng) { }
+        public override EnemyType Type => EnemyType.Fast;
+        public override int BaseHealth => DefaultHealth;
+        public override int UnlockRound => 26;
+
+        public FastEnemy(int health = DefaultHealth, System.Random rng = null) : base(health, 3.2f, rng) { }
+
+        public override Enemy Create(int health, System.Random rng = null) => new FastEnemy(health, rng);
 
         public override void Behaviour(GameManager gameManager)
         {

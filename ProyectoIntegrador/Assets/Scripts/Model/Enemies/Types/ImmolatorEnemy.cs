@@ -5,13 +5,18 @@ namespace IncrementalExplosions.Model
 {
     public class ImmolatorEnemy : Enemy
     {
+        public const int DefaultHealth = 40;
         public const float DefaultDetonationTime = 5.0f;
         public const int DetonationRadius = 2;
 
         public override EnemyType Type => EnemyType.Immolator;
+        public override int BaseHealth => DefaultHealth;
+        public override int UnlockRound => 36;
         public float DetonationTimeRemaining { get; private set; } = DefaultDetonationTime;
 
-        public ImmolatorEnemy(int health = 40, System.Random rng = null) : base(health, 1.5f, rng) { }
+        public ImmolatorEnemy(int health = DefaultHealth, System.Random rng = null) : base(health, 1.5f, rng) { }
+
+        public override Enemy Create(int health, System.Random rng = null) => new ImmolatorEnemy(health, rng);
 
         public override void ApplySpawnVariation(System.Random rng = null)
         {

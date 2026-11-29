@@ -4,11 +4,16 @@ namespace IncrementalExplosions.Model
 {
     public class TeleporterEnemy : Enemy
     {
+        public const int DefaultHealth = 55;
         public const int EvasiveDistanceThreshold = 4;
 
         public override EnemyType Type => EnemyType.Teleporter;
+        public override int BaseHealth => DefaultHealth;
+        public override int UnlockRound => 46;
 
-        public TeleporterEnemy(int health = 55, System.Random rng = null) : base(health, 1.7f, rng) { }
+        public TeleporterEnemy(int health = DefaultHealth, System.Random rng = null) : base(health, 1.7f, rng) { }
+
+        public override Enemy Create(int health, System.Random rng = null) => new TeleporterEnemy(health, rng);
 
         public override void Behaviour(GameManager gameManager)
         {

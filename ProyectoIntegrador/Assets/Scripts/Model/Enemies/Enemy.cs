@@ -19,6 +19,8 @@ namespace IncrementalExplosions.Model
         protected virtual float BaseGoldChance => 0.05f;
 
         public abstract EnemyType Type { get; }
+        public abstract int BaseHealth { get; }
+        public abstract int UnlockRound { get; }
         public int Health { get; protected set; }
         public int MaxHealth { get; protected set; }
         public float Speed { get; protected set; }
@@ -139,6 +141,7 @@ namespace IncrementalExplosions.Model
         }
 
         public abstract void Behaviour(GameManager gameManager);
+        public abstract Enemy Create(int health, System.Random rng = null);
 
         protected List<GridPos> GetValidCardinalMoves(Board board)
         {

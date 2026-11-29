@@ -4,10 +4,16 @@ namespace IncrementalExplosions.Model
 {
     public class GreedyEnemy : Enemy
     {
+        public const int DefaultHealth = 30;
+
         public override EnemyType Type => EnemyType.Greedy;
+        public override int BaseHealth => DefaultHealth;
+        public override int UnlockRound => 11;
         public override bool CanConsumeCoins => true;
 
-        public GreedyEnemy(int health = 30, System.Random rng = null) : base(health, 1.8f, rng) { }
+        public GreedyEnemy(int health = DefaultHealth, System.Random rng = null) : base(health, 1.8f, rng) { }
+
+        public override Enemy Create(int health, System.Random rng = null) => new GreedyEnemy(health, rng);
 
         public override void Behaviour(GameManager gameManager)
         {

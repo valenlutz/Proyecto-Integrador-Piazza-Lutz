@@ -4,12 +4,18 @@ namespace IncrementalExplosions.Model
 {
     public class TankEnemy : Enemy
     {
+        public const int DefaultHealth = 90;
+
         protected override float BaseSilverChance => 0.45f;
         protected override float BaseGoldChance => 0.30f;
 
         public override EnemyType Type => EnemyType.Tank;
+        public override int BaseHealth => DefaultHealth;
+        public override int UnlockRound => 16;
 
-        public TankEnemy(int health = 90, System.Random rng = null) : base(health, 0.7f, rng) { }
+        public TankEnemy(int health = DefaultHealth, System.Random rng = null) : base(health, 0.7f, rng) { }
+
+        public override Enemy Create(int health, System.Random rng = null) => new TankEnemy(health, rng);
 
         public override void Behaviour(GameManager gameManager)
         {

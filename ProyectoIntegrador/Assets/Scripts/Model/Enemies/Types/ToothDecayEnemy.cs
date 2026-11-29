@@ -4,9 +4,15 @@ namespace IncrementalExplosions.Model
 {
     public class ToothDecayEnemy : Enemy
     {
-        public override EnemyType Type => EnemyType.ToothDecay;
+        public const int DefaultHealth = 50;
 
-        public ToothDecayEnemy(int health = 50, System.Random rng = null) : base(health, 1.3f, rng) { }
+        public override EnemyType Type => EnemyType.ToothDecay;
+        public override int BaseHealth => DefaultHealth;
+        public override int UnlockRound => 41;
+
+        public ToothDecayEnemy(int health = DefaultHealth, System.Random rng = null) : base(health, 1.3f, rng) { }
+
+        public override Enemy Create(int health, System.Random rng = null) => new ToothDecayEnemy(health, rng);
 
         public override void OnSpawned(GameManager gameManager)
         {

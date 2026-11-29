@@ -4,14 +4,19 @@ namespace IncrementalExplosions.Model
 {
     public class GhostEnemy : Enemy
     {
+        public const int DefaultHealth = 40;
         public const float VisibleDuration = 3.0f;
         public const float InvisibleDuration = 2.0f;
 
         private float phaseTimer = VisibleDuration;
 
         public override EnemyType Type => EnemyType.Ghost;
+        public override int BaseHealth => DefaultHealth;
+        public override int UnlockRound => 21;
 
-        public GhostEnemy(int health = 40, System.Random rng = null) : base(health, 1.6f, rng) { }
+        public GhostEnemy(int health = DefaultHealth, System.Random rng = null) : base(health, 1.6f, rng) { }
+
+        public override Enemy Create(int health, System.Random rng = null) => new GhostEnemy(health, rng);
 
         public override void ApplySpawnVariation(System.Random rng = null)
         {

@@ -4,9 +4,15 @@ namespace IncrementalExplosions.Model
 {
     public class MimicEnemy : Enemy
     {
-        public override EnemyType Type => EnemyType.Mimic;
+        public const int DefaultHealth = 45;
 
-        public MimicEnemy(int health = 45, System.Random rng = null) : base(health, 0f, rng) { }
+        public override EnemyType Type => EnemyType.Mimic;
+        public override int BaseHealth => DefaultHealth;
+        public override int UnlockRound => 31;
+
+        public MimicEnemy(int health = DefaultHealth, System.Random rng = null) : base(health, 0f, rng) { }
+
+        public override Enemy Create(int health, System.Random rng = null) => new MimicEnemy(health, rng);
 
         public override void Tick(float deltaTime, GameManager gameManager) { }
 
