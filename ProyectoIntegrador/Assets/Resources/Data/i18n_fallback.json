@@ -2,13 +2,13 @@
   "entries": [
     {
       "key": "menu.title",
-      "es": "INCREMENTAL EXPLOSIONS",
-      "en": "INCREMENTAL EXPLOSIONS"
+      "es": "EL IMPERIO DEL CACAO",
+      "en": "CACAO EMPIRE"
     },
     {
       "key": "menu.subtitle",
-      "es": "Fábrica de Chocolate Wonka — Edición Explosiva",
-      "en": "Wonka Chocolate Factory — Explosive Edition"
+      "es": "¡Ayuda a Wonka a salvar su fábrica!",
+      "en": "Help Wonka save his fadition"
     },
     {
       "key": "menu.new_game",
@@ -52,8 +52,8 @@
     },
     {
       "key": "menu.offline_languages_only",
-      "es": "Sin conexión a internet — solo idiomas locales disponibles",
-      "en": "No internet connection — only local languages available"
+      "es": "Sin conexión a internet | solo idiomas locales disponibles",
+      "en": "No internet connection | only local languages available"
     },
     {
       "key": "hud.round",
@@ -384,6 +384,206 @@
       "key": "audio.sfx_volume",
       "es": "EFECTOS",
       "en": "SFX"
+    },
+    {
+      "key": "tutorial.title",
+      "es": "GUÍA Y ENCICLOPEDIA DE LA FÁBRICA",
+      "en": "FACTORY GUIDE & ENCYCLOPEDIA"
+    },
+    {
+      "key": "tutorial.controls_title",
+      "es": "CONTROLES",
+      "en": "CONTROLS"
+    },
+    {
+      "key": "tutorial.controls_move",
+      "es": "Moverse",
+      "en": "Move"
+    },
+    {
+      "key": "tutorial.controls_pause",
+      "es": "Pausa",
+      "en": "Pause"
+    },
+    {
+      "key": "tutorial.controls_hint",
+      "es": "Las explosiones en cruz se disparan automáticamente.",
+      "en": "Cross explosions fire automatically."
+    },
+    {
+      "key": "tutorial.dont_show_again",
+      "es": "No volver a mostrar al iniciar partida",
+      "en": "Do not show again on new game"
+    },
+    {
+      "key": "tutorial.close_start",
+      "es": "¡EMPEZAR!",
+      "en": "START!"
+    },
+    {
+      "key": "tutorial.close_back",
+      "es": "VOLVER",
+      "en": "BACK"
+    },
+    {
+      "key": "game.new_enemy_title",
+      "es": "¡NUEVO ENEMIGO!",
+      "en": "NEW ENEMY!"
+    },
+    {
+      "key": "game.new_enemy_subtitle",
+      "es": "¡Ha entrado a la fábrica!",
+      "en": "Entered the factory!"
+    },
+    {
+      "key": "enemy.basic.name",
+      "es": "Básico",
+      "en": "Basic"
+    },
+    {
+      "key": "enemy.basic.desc",
+      "es": "Patrulla al azar por la fábrica (HP 20).",
+      "en": "Patrols randomly through the factory (HP 20)."
+    },
+    {
+      "key": "enemy.basic.reward",
+      "es": "1 moneda (5–50 ₩)",
+      "en": "1 coin (5–50 ₩)"
+    },
+    {
+      "key": "enemy.evasive.name",
+      "es": "Evasivo",
+      "en": "Evasive"
+    },
+    {
+      "key": "enemy.evasive.desc",
+      "es": "Huye del jugador cuando se acerca a 6 celdas o menos (HP 30).",
+      "en": "Flees from the player within 6 cells (HP 30)."
+    },
+    {
+      "key": "enemy.evasive.reward",
+      "es": "1–2 monedas (5–100 ₩)",
+      "en": "1–2 coins (5–100 ₩)"
+    },
+    {
+      "key": "enemy.greedy.name",
+      "es": "Codicioso",
+      "en": "Greedy"
+    },
+    {
+      "key": "enemy.greedy.desc",
+      "es": "Persigue y devora monedas del tablero antes de que las recojas (HP 30).",
+      "en": "Chases and devours coins on the board before you collect them (HP 30)."
+    },
+    {
+      "key": "enemy.greedy.reward",
+      "es": "1–2 monedas (5–100 ₩)",
+      "en": "1–2 coins (5–100 ₩)"
+    },
+    {
+      "key": "enemy.tank.name",
+      "es": "Tanque",
+      "en": "Tank"
+    },
+    {
+      "key": "enemy.tank.desc",
+      "es": "Lento y muy resistente (HP 90); avanza hacia el centro.",
+      "en": "Slow and heavily armored (HP 90); marches toward the center."
+    },
+    {
+      "key": "enemy.tank.reward",
+      "es": "3–4 monedas (15–200 ₩, más Plata/Oro)",
+      "en": "3–4 coins (15–200 ₩, higher Silver/Gold)"
+    },
+    {
+      "key": "enemy.ghost.name",
+      "es": "Fantasma",
+      "en": "Ghost"
+    },
+    {
+      "key": "enemy.ghost.desc",
+      "es": "Alterna 3s visible y 2s invisible, volviéndose invulnerable al daño (HP 40).",
+      "en": "Cycles 3s visible and 2s invisible, becoming invulnerable (HP 40)."
+    },
+    {
+      "key": "enemy.ghost.reward",
+      "es": "2 monedas (10–100 ₩)",
+      "en": "2 coins (10–100 ₩)"
+    },
+    {
+      "key": "enemy.fast.name",
+      "es": "Veloz",
+      "en": "Fast"
+    },
+    {
+      "key": "enemy.fast.desc",
+      "es": "Se mueve a gran velocidad cambiando de dirección al azar (HP 20).",
+      "en": "Moves at high speed changing direction randomly (HP 20)."
+    },
+    {
+      "key": "enemy.fast.reward",
+      "es": "1–2 monedas (5–100 ₩)",
+      "en": "1–2 coins (5–100 ₩)"
+    },
+    {
+      "key": "enemy.mimic.name",
+      "es": "Mímico",
+      "en": "Mimic"
+    },
+    {
+      "key": "enemy.mimic.desc",
+      "es": "Solo se mueve cuando tú te mueves, en dirección opuesta (HP 45).",
+      "en": "Moves only when you move, in the opposite direction (HP 45)."
+    },
+    {
+      "key": "enemy.mimic.reward",
+      "es": "2 monedas (10–100 ₩)",
+      "en": "2 coins (10–100 ₩)"
+    },
+    {
+      "key": "enemy.immolator.name",
+      "es": "Inmolador",
+      "en": "Immolator"
+    },
+    {
+      "key": "enemy.immolator.desc",
+      "es": "Explota en cruz tras 5s eliminando enemigos cercanos sin dejar monedas (HP 40).",
+      "en": "Detonates in a cross after 5s, killing nearby enemies with no coin drops (HP 40)."
+    },
+    {
+      "key": "enemy.immolator.reward",
+      "es": "2 monedas al abatirlo (10–100 ₩) / 0 si detona",
+      "en": "2 coins if slain (10–100 ₩) / 0 if it detonates"
+    },
+    {
+      "key": "enemy.toothdecay.name",
+      "es": "Caries",
+      "en": "Tooth Decay"
+    },
+    {
+      "key": "enemy.toothdecay.desc",
+      "es": "Busca monedas y vuelve quebradizas las adyacentes para que se rompan con explosiones (HP 50).",
+      "en": "Seeks coins and turns adjacent ones brittle so blasts destroy them (HP 50)."
+    },
+    {
+      "key": "enemy.toothdecay.reward",
+      "es": "2–3 monedas (10–150 ₩)",
+      "en": "2–3 coins (10–150 ₩)"
+    },
+    {
+      "key": "enemy.teleporter.name",
+      "es": "Teletransportador",
+      "en": "Teleporter"
+    },
+    {
+      "key": "enemy.teleporter.desc",
+      "es": "Huye de cerca y se teletransporta a otra celda al recibir daño (HP 55).",
+      "en": "Flees at close range and teleports when damaged (HP 55)."
+    },
+    {
+      "key": "enemy.teleporter.reward",
+      "es": "3 monedas (15–150 ₩)",
+      "en": "3 coins (15–150 ₩)"
     }
   ]
 }

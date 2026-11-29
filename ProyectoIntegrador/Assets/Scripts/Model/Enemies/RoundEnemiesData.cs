@@ -12,6 +12,8 @@ namespace IncrementalExplosions.Model
         private readonly Dictionary<EnemyType, Enemy> prototypesByType;
         private readonly Enemy fallbackPrototype;
 
+        public IReadOnlyList<Enemy> OrderedPrototypes => orderedPrototypes;
+
         public RoundEnemiesData(System.Random rng = null, IEnumerable<Enemy> enemyPrototypes = null)
         {
             defaultRng = rng ?? new System.Random();
@@ -39,6 +41,22 @@ namespace IncrementalExplosions.Model
             }
 
             return unlocked;
+        }
+
+        public List<EnemyType> GetNewlyUnlockedTypes(int round)
+        {
+            int clampedRound = Math.Max(1, round);
+            var newlyUnlocked = new List<EnemyType>();
+
+            foreach (Enemy prototype in orderedPrototypes)
+            {
+                if (prototype.UnlockRound == clampedRound)
+                {
+                    newlyUnlocked.Add(prototype.Type);
+                }
+            }
+
+            return newlyUnlocked;
         }
 
         public int GetWaveEnemyCount(int round, int waveIndex)
