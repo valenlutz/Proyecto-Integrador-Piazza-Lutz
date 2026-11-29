@@ -221,6 +221,8 @@ namespace IncrementalExplosions.Tests
 
         private sealed class UnwiredTriviaFallback : ITriviaService
         {
+            public bool HandlesTranslation => false;
+
             public Task<TriviaQuestion> GetQuestionAsync(int difficulty, string languageCode, CancellationToken ct = default)
             {
                 return Task.FromResult(new TriviaQuestion

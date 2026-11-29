@@ -281,6 +281,8 @@ namespace IncrementalExplosions.Tests.EditMode
         {
             private readonly int _correctIndex;
 
+            public bool HandlesTranslation => false;
+
             public StubTriviaService(int correctIndex = 1)
             {
                 _correctIndex = correctIndex;

@@ -40,6 +40,8 @@ namespace IncrementalExplosions.Tests.EditMode
         {
             private readonly TriviaQuestion _question;
 
+            public bool HandlesTranslation => false;
+
             public StubTriviaService(TriviaQuestion question)
             {
                 _question = question;
