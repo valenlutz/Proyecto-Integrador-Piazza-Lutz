@@ -25,6 +25,7 @@ namespace IncrementalExplosions.Tests.EditMode
             public void ShowImmolatorDetonationEffect(IReadOnlyList<GridPos> cells) { }
             public void ShowCoinCollectedEffect(GridPos position, int value) { }
             public void ShowDamagePopup(GridPos position, int damage, bool isCritical) { }
+            public void ShowNewEnemyPopup(EnemyType enemyType, string enemyName, string description, float durationSeconds) { }
             public void UpdateTexts(Func<string, string> translate) { }
         }
 

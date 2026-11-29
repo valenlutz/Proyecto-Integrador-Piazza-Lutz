@@ -46,6 +46,7 @@ namespace IncrementalExplosions.Tests
             public void ShowCoinCollectedEffect(GridPos position, int value) { }
 
             public void ShowDamagePopup(GridPos position, int damage, bool isCritical) { }
+            public void ShowNewEnemyPopup(EnemyType enemyType, string enemyName, string description, float durationSeconds) { }
             public void UpdateTexts(Func<string, string> translate) { }
             public event Action OnPauseClicked { add { } remove { } }
         }
@@ -383,15 +384,22 @@ namespace IncrementalExplosions.Tests
             var teleporter = new TeleporterEnemy(health: 55, rng: new System.Random(55));
             var startPos = new GridPos(5, 5);
             gm.SpawnEnemy(teleporter, startPos);
+            Assert.AreEqual(0f, teleporter.TeleportAppearRemaining, 0.001f);
 
             gm.Board.SpawnEntity(new Explosion(20), startPos, gm);
 
             Assert.IsTrue(teleporter.IsAlive);
             Assert.AreEqual(35, teleporter.Health);
             Assert.AreNotEqual(startPos, teleporter.Position);
+            Assert.AreEqual(TeleporterEnemy.TeleportAppearDuration, teleporter.TeleportAppearRemaining, 0.001f);
             Assert.IsNull(gm.Board.GetCell(startPos).GetEntity<TeleporterEnemy>());
             Assert.AreSame(teleporter, gm.Board.GetCell(teleporter.Position).GetEntity<TeleporterEnemy>());
             Assert.AreNotEqual(gm.Player.Position, teleporter.Position);
+
+            teleporter.Tick(0.2f, gm);
+            Assert.AreEqual(TeleporterEnemy.TeleportAppearDuration - 0.2f, teleporter.TeleportAppearRemaining, 0.001f);
+            teleporter.Tick(0.3f, gm);
+            Assert.AreEqual(0f, teleporter.TeleportAppearRemaining, 0.001f);
 
             // Lethal damage kills instead of teleporting
             GridPos preLethalPos = teleporter.Position;

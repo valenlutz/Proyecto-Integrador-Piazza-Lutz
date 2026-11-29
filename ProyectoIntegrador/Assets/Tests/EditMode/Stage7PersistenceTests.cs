@@ -52,6 +52,7 @@ namespace IncrementalExplosions.Tests
             public void ShowImmolatorDetonationEffect(IReadOnlyList<GridPos> cells) { }
             public void ShowCoinCollectedEffect(GridPos position, int value) { }
             public void ShowDamagePopup(GridPos position, int damage, bool isCritical) { }
+            public void ShowNewEnemyPopup(EnemyType enemyType, string enemyName, string description, float durationSeconds) { }
             public void UpdateTexts(Func<string, string> translate) { }
             public void ClickPause() => OnPauseClicked?.Invoke();
         }
@@ -120,6 +121,7 @@ namespace IncrementalExplosions.Tests
             public event Action OnResumeClicked;
             public event Action OnRestartClicked;
             public event Action OnMainMenuClicked;
+            public event Action OnTutorialClicked { add { } remove { } }
             public event Action<float> OnMusicVolumeChanged { add { } remove { } }
             public event Action<float> OnSfxVolumeChanged { add { } remove { } }
             public void Show() => IsVisible = true;

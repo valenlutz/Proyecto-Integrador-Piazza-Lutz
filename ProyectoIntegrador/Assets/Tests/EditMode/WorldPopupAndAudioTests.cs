@@ -112,6 +112,7 @@ namespace IncrementalExplosions.Tests.EditMode
                 DamagePopups.Add((position, damage, isCritical));
             }
 
+            public void ShowNewEnemyPopup(EnemyType enemyType, string enemyName, string description, float durationSeconds) { }
             public void UpdateTexts(Func<string, string> translate) { }
         }
 
@@ -162,6 +163,7 @@ namespace IncrementalExplosions.Tests.EditMode
             public event Action OnResumeClicked;
             public event Action OnRestartClicked;
             public event Action OnMainMenuClicked;
+            public event Action OnTutorialClicked { add { } remove { } }
             public event Action<float> OnMusicVolumeChanged;
             public event Action<float> OnSfxVolumeChanged;
 

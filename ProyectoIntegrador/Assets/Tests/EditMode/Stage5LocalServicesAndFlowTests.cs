@@ -54,6 +54,8 @@ namespace IncrementalExplosions.Tests
             public bool IsVisible { get; private set; }
             public int UpdateTextsCalls { get; private set; }
             public string LastHudBalanceTemplate { get; private set; }
+            public List<(EnemyType Type, string Name, string Description, float Duration)> NewEnemyPopups { get; } =
+                new List<(EnemyType Type, string Name, string Description, float Duration)>();
 
             public void Show() => IsVisible = true;
             public void Hide() => IsVisible = false;
@@ -63,6 +65,10 @@ namespace IncrementalExplosions.Tests
             public void ShowImmolatorDetonationEffect(IReadOnlyList<GridPos> cells) { }
             public void ShowCoinCollectedEffect(GridPos position, int value) { }
             public void ShowDamagePopup(GridPos position, int damage, bool isCritical) { }
+            public void ShowNewEnemyPopup(EnemyType enemyType, string enemyName, string description, float durationSeconds)
+            {
+                NewEnemyPopups.Add((enemyType, enemyName, description, durationSeconds));
+            }
             public event Action OnPauseClicked { add { } remove { } }
 
             public void UpdateTexts(Func<string, string> translate)
@@ -500,6 +506,178 @@ namespace IncrementalExplosions.Tests
             gameOverPresenter.Dispose();
             gamePresenter.Dispose();
             menuPresenter.Dispose();
+        }
+
+        private sealed class MockTutorialView : ITutorialView
+        {
+            public bool IsVisible { get; private set; }
+            public bool LastShowDontShowAgain { get; private set; }
+            public bool LastDontShowAgainChecked { get; private set; }
+            public bool LastIsNewGameIntro { get; private set; }
+            public IReadOnlyList<TutorialEnemyEntryDto> LastEnemies { get; private set; }
+            public string LastTitle { get; private set; }
+
+            public event Action<bool> OnDontShowAgainChanged;
+            public event Action OnCloseClicked;
+
+            public void Show(bool showDontShowAgainOption, bool dontShowAgainChecked, bool isNewGameIntro)
+            {
+                IsVisible = true;
+                LastShowDontShowAgain = showDontShowAgainOption;
+                LastDontShowAgainChecked = dontShowAgainChecked;
+                LastIsNewGameIntro = isNewGameIntro;
+            }
+
+            public void Hide() => IsVisible = false;
+            public void RenderEnemies(IReadOnlyList<TutorialEnemyEntryDto> enemies) => LastEnemies = enemies;
+            public void UpdateTexts(Func<string, string> translate) => LastTitle = translate?.Invoke("tutorial.title");
+            public void ToggleDontShowAgain(bool skip) => OnDontShowAgainChanged?.Invoke(skip);
+            public void ClickClose() => OnCloseClicked?.Invoke();
+        }
+
+        private sealed class InMemoryTutorialPreferencesStorage : ITutorialPreferencesStorage
+        {
+            public bool SkipTutorial { get; set; }
+            public bool LoadSkipTutorialOnNewGame() => SkipTutorial;
+            public void SaveSkipTutorialOnNewGame(bool skip) => SkipTutorial = skip;
+        }
+
+        private sealed class StubPauseView : IPauseView
+        {
+            public bool IsVisible { get; private set; }
+
+            public event Action OnResumeClicked { add { } remove { } }
+            public event Action OnRestartClicked { add { } remove { } }
+            public event Action OnMainMenuClicked { add { } remove { } }
+            public event Action OnTutorialClicked;
+            public event Action<float> OnMusicVolumeChanged { add { } remove { } }
+            public event Action<float> OnSfxVolumeChanged { add { } remove { } }
+
+            public void Show() => IsVisible = true;
+            public void Hide() => IsVisible = false;
+            public void SetAudioVolumes(float musicVolume, float sfxVolume) { }
+            public void UpdateTexts(Func<string, string> translate) { }
+            public void ClickTutorial() => OnTutorialClicked?.Invoke();
+        }
+
+        [Test]
+        public void RoundEnemiesData_GetNewlyUnlockedTypes_ReturnsOnlyTypesUnlockedOnExactRound()
+        {
+            var data = new RoundEnemiesData(new System.Random(1));
+
+            CollectionAssert.AreEqual(new[] { EnemyType.Basic }, data.GetNewlyUnlockedTypes(1));
+            CollectionAssert.IsEmpty(data.GetNewlyUnlockedTypes(2));
+            CollectionAssert.IsEmpty(data.GetNewlyUnlockedTypes(5));
+            CollectionAssert.AreEqual(new[] { EnemyType.Evasive }, data.GetNewlyUnlockedTypes(6));
+            CollectionAssert.AreEqual(new[] { EnemyType.Teleporter }, data.GetNewlyUnlockedTypes(46));
+            CollectionAssert.IsEmpty(data.GetNewlyUnlockedTypes(50));
+        }
+
+        [Test]
+        public void TutorialPresenter_RendersAll10Enemies_PersistsSkipPreference_AndIntegratesWithPause()
+        {
+            string i18nJson = LoadResourceDataJson("i18n_fallback.json");
+            var translation = new LocalTranslationService(i18nJson, "es");
+            var roundData = new RoundEnemiesData(new System.Random(2));
+            var storage = new InMemoryTutorialPreferencesStorage();
+            var tutorialView = new MockTutorialView();
+            var tutorialPresenter = new TutorialPresenter(tutorialView, roundData, storage, translation);
+
+            Assert.IsFalse(tutorialPresenter.ShouldSkipOnNewGame);
+
+            bool startCallbackInvoked = false;
+            tutorialPresenter.ShowForNewGame(() => startCallbackInvoked = true);
+
+            Assert.IsTrue(tutorialPresenter.IsOpen);
+            Assert.IsTrue(tutorialView.IsVisible);
+            Assert.IsTrue(tutorialView.LastShowDontShowAgain);
+            Assert.IsFalse(tutorialView.LastDontShowAgainChecked);
+            Assert.IsTrue(tutorialView.LastIsNewGameIntro);
+            Assert.AreEqual("GUÍA Y ENCICLOPEDIA DE LA FÁBRICA", tutorialView.LastTitle);
+            Assert.IsNotNull(tutorialView.LastEnemies);
+            Assert.AreEqual(10, tutorialView.LastEnemies.Count);
+            Assert.AreEqual(EnemyType.Basic, tutorialView.LastEnemies[0].Type);
+            Assert.AreEqual("Básico", tutorialView.LastEnemies[0].Name);
+            Assert.IsFalse(string.IsNullOrWhiteSpace(tutorialView.LastEnemies[0].Description));
+            Assert.IsFalse(string.IsNullOrWhiteSpace(tutorialView.LastEnemies[0].RewardText));
+
+            tutorialView.ToggleDontShowAgain(true);
+            Assert.IsTrue(tutorialPresenter.ShouldSkipOnNewGame);
+
+            // Language switch updates tutorial texts and enemy table dynamically
+            translation.SetLanguageAsync("en").GetAwaiter().GetResult();
+            Assert.AreEqual("FACTORY GUIDE & ENCYCLOPEDIA", tutorialView.LastTitle);
+            Assert.AreEqual("Basic", tutorialView.LastEnemies[0].Name);
+
+            tutorialView.ClickClose();
+            Assert.IsFalse(tutorialPresenter.IsOpen);
+            Assert.IsFalse(tutorialView.IsVisible);
+            Assert.IsTrue(startCallbackInvoked);
+
+            // Opening from Pause hides pause modal, keeps game paused, and returns to Pause on close
+            var gm = new GameManager(rng: new System.Random(3));
+            gm.StartRound(1, spawnTestCoins: false, spawnEnemies: false);
+            var pauseView = new StubPauseView();
+            PausePresenter pausePresenter = null;
+            pausePresenter = new PausePresenter(
+                gm,
+                pauseView,
+                onRestartRequested: () => { },
+                onMainMenuRequested: () => { },
+                translationService: translation,
+                onTutorialRequested: () => tutorialPresenter.ShowFromPause(() => pausePresenter.Pause()));
+
+            pausePresenter.Pause();
+            Assert.IsTrue(gm.IsPaused);
+            Assert.IsTrue(pauseView.IsVisible);
+
+            pauseView.ClickTutorial();
+            Assert.IsFalse(pauseView.IsVisible);
+            Assert.IsTrue(gm.IsPaused);
+            Assert.IsTrue(tutorialView.IsVisible);
+            Assert.IsFalse(tutorialView.LastShowDontShowAgain);
+            Assert.IsFalse(tutorialView.LastIsNewGameIntro);
+
+            tutorialView.ClickClose();
+            Assert.IsFalse(tutorialView.IsVisible);
+            Assert.IsTrue(pauseView.IsVisible);
+            Assert.IsTrue(gm.IsPaused);
+
+            pausePresenter.Dispose();
+            tutorialPresenter.Dispose();
+        }
+
+        [Test]
+        public void GamePresenter_ShowsTwoSecondNewEnemyPopup_OnlyOnEnemyUnlockRounds()
+        {
+            string i18nJson = LoadResourceDataJson("i18n_fallback.json");
+            var translation = new LocalTranslationService(i18nJson, "es");
+            var gm = new GameManager(rng: new System.Random(11));
+            var gameView = new MockGameView();
+            var presenter = new GamePresenter(gm, gameView, translation);
+
+            gm.StartRound(1, spawnTestCoins: false, spawnEnemies: false);
+            Assert.AreEqual(1, gameView.NewEnemyPopups.Count);
+            Assert.AreEqual(EnemyType.Basic, gameView.NewEnemyPopups[0].Type);
+            Assert.AreEqual("Básico", gameView.NewEnemyPopups[0].Name);
+            Assert.AreEqual(GamePresenter.NewEnemyPopupDurationSeconds, gameView.NewEnemyPopups[0].Duration, 0.001f);
+
+            gm.StartRound(2, spawnTestCoins: false, spawnEnemies: false);
+            gm.StartRound(5, spawnTestCoins: false, spawnEnemies: false);
+            Assert.AreEqual(1, gameView.NewEnemyPopups.Count);
+
+            gm.StartRound(6, spawnTestCoins: false, spawnEnemies: false);
+            Assert.AreEqual(2, gameView.NewEnemyPopups.Count);
+            Assert.AreEqual(EnemyType.Evasive, gameView.NewEnemyPopups[1].Type);
+            Assert.AreEqual("Evasivo", gameView.NewEnemyPopups[1].Name);
+            Assert.AreEqual(2.0f, gameView.NewEnemyPopups[1].Duration, 0.001f);
+
+            gm.StartRound(46, spawnTestCoins: false, spawnEnemies: false);
+            Assert.AreEqual(3, gameView.NewEnemyPopups.Count);
+            Assert.AreEqual(EnemyType.Teleporter, gameView.NewEnemyPopups[2].Type);
+            Assert.AreEqual("Teletransportador", gameView.NewEnemyPopups[2].Name);
+
+            presenter.Dispose();
         }
 
         private static string LoadResourceDataJson(string fileName)

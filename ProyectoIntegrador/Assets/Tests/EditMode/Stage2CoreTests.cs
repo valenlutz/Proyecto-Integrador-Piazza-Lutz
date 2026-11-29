@@ -99,6 +99,7 @@ namespace IncrementalExplosions.Tests
             }
 
             public void ShowDamagePopup(GridPos position, int damage, bool isCritical) { }
+            public void ShowNewEnemyPopup(EnemyType enemyType, string enemyName, string description, float durationSeconds) { }
             public void UpdateTexts(Func<string, string> translate) { }
             public event Action OnPauseClicked { add { } remove { } }
         }
