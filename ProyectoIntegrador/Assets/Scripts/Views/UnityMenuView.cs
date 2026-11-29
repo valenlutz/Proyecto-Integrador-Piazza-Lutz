@@ -13,6 +13,11 @@ namespace IncrementalExplosions.Views
     /// </summary>
     public class UnityMenuView : MonoBehaviour, IMenuView
     {
+        private static readonly Color InfoStatusColor = new Color(0.42f, 0.96f, 1f, 1f);
+        private static readonly Color WarningStatusColor = new Color(1f, 0.72f, 0.30f, 1f);
+        private static readonly Color DisabledRowColor = new Color(0.16f, 0.11f, 0.17f, 0.65f);
+        private static readonly Color DisabledLabelColor = new Color(0.55f, 0.50f, 0.58f, 0.65f);
+
         private readonly List<Button> _dropdownOptionButtons = new List<Button>();
         private readonly List<Image> _dropdownOptionImages = new List<Image>();
         private readonly List<Text> _dropdownOptionLabels = new List<Text>();
@@ -41,6 +46,9 @@ namespace IncrementalExplosions.Views
 
         private Func<string, string> _translate;
         private string _currentLanguage = SupportedLanguages.Spanish;
+        private HashSet<string> _enabledLanguages;
+        private string _statusMessage;
+        private bool _isStatusWarning;
         private bool _continueEnabled;
         private bool _isLanguageLoading;
         private bool _isDropdownOpen;
@@ -49,6 +57,7 @@ namespace IncrementalExplosions.Views
 
         public event Action OnNewGameClicked;
         public event Action OnContinueClicked;
+        public event Action OnLanguageDropdownRequested;
         public event Action<string> OnLanguageChanged;
         public event Action<float> OnMusicVolumeChanged;
         public event Action<float> OnSfxVolumeChanged;
@@ -199,6 +208,7 @@ namespace IncrementalExplosions.Views
             SetContinueEnabled(_continueEnabled);
             SetLanguageLoading(_isLanguageLoading);
             SetAudioVolumes(_musicVolume, _sfxVolume);
+            RefreshLanguageStatus();
             RefreshLanguageVisuals();
             _modalRoot.SetActive(false);
         }
@@ -259,13 +269,29 @@ namespace IncrementalExplosions.Views
 
             for (int i = 0; i < _dropdownOptionButtons.Count; i++)
             {
-                _dropdownOptionButtons[i].interactable = !isLoading;
+                _dropdownOptionButtons[i].interactable = !isLoading && IsLanguageEnabled(_languageCodes[i]);
             }
 
-            if (_languageStatusText != null)
+            RefreshLanguageStatus();
+        }
+
+        public void SetLanguageStatusMessage(string message, bool isWarning = false)
+        {
+            _statusMessage = message;
+            _isStatusWarning = isWarning;
+            RefreshLanguageStatus();
+        }
+
+        public void OpenLanguageDropdown(IReadOnlyCollection<string> enabledLanguages)
+        {
+            _enabledLanguages = enabledLanguages == null
+                ? null
+                : new HashSet<string>(enabledLanguages, StringComparer.OrdinalIgnoreCase);
+
+            RefreshLanguageVisuals();
+            if (_modalRoot != null && !_isLanguageLoading)
             {
-                _languageStatusText.text = WonkaUiFactory.TranslateOrFallback(_translate, "menu.translating", "Traduciendo...");
-                _languageStatusText.gameObject.SetActive(isLoading);
+                SetDropdownOpen(true);
             }
         }
 
@@ -300,11 +326,6 @@ namespace IncrementalExplosions.Views
             _newGameLabel.text = WonkaUiFactory.TranslateOrFallback(_translate, "menu.new_game", "NUEVA PARTIDA");
             _languageHeadingText.text = WonkaUiFactory.TranslateOrFallback(_translate, "menu.language", "IDIOMA");
 
-            if (_languageStatusText != null)
-            {
-                _languageStatusText.text = WonkaUiFactory.TranslateOrFallback(_translate, "menu.translating", "Traduciendo...");
-            }
-
             if (_musicVolumeLabel != null)
             {
                 _musicVolumeLabel.text = WonkaUiFactory.TranslateOrFallback(_translate, "audio.music_volume", "MÚSICA");
@@ -316,6 +337,7 @@ namespace IncrementalExplosions.Views
             }
 
             RefreshContinueLabel();
+            RefreshLanguageStatus();
             RefreshLanguageVisuals();
         }
 
@@ -410,7 +432,13 @@ namespace IncrementalExplosions.Views
                 return;
             }
 
-            SetDropdownOpen(!_isDropdownOpen);
+            if (_isDropdownOpen)
+            {
+                SetDropdownOpen(false);
+                return;
+            }
+
+            OnLanguageDropdownRequested?.Invoke();
         }
 
         private void SetDropdownOpen(bool open)
@@ -426,6 +454,11 @@ namespace IncrementalExplosions.Views
 
         private void HandleLanguageOptionSelected(string code)
         {
+            if (!IsLanguageEnabled(code))
+            {
+                return;
+            }
+
             SetDropdownOpen(false);
             OnLanguageChanged?.Invoke(code);
         }
@@ -469,18 +502,63 @@ namespace IncrementalExplosions.Views
             _dropdownTriggerLabel.text = $"{display}  {arrow}";
         }
 
+        private bool IsLanguageEnabled(string code)
+        {
+            return _enabledLanguages == null || _enabledLanguages.Contains(code);
+        }
+
+        private void RefreshLanguageStatus()
+        {
+            if (_languageStatusText == null)
+            {
+                return;
+            }
+
+            if (!string.IsNullOrEmpty(_statusMessage))
+            {
+                _languageStatusText.text = _statusMessage;
+                _languageStatusText.color = _isStatusWarning ? WarningStatusColor : InfoStatusColor;
+                _languageStatusText.gameObject.SetActive(true);
+            }
+            else if (_isLanguageLoading)
+            {
+                _languageStatusText.text = WonkaUiFactory.TranslateOrFallback(_translate, "menu.translating", "Traduciendo...");
+                _languageStatusText.color = InfoStatusColor;
+                _languageStatusText.gameObject.SetActive(true);
+            }
+            else
+            {
+                _languageStatusText.gameObject.SetActive(false);
+            }
+        }
+
         private void RefreshLanguageVisuals()
         {
             string activeCode = SupportedLanguages.NormalizeLanguageCode(_currentLanguage);
             for (int i = 0; i < _languageCodes.Count; i++)
             {
+                bool isEnabled = IsLanguageEnabled(_languageCodes[i]);
                 bool isSelected = string.Equals(activeCode, _languageCodes[i], StringComparison.OrdinalIgnoreCase);
-                _dropdownOptionImages[i].color = isSelected
-                    ? WonkaUiFactory.ActionGoldColor
-                    : WonkaUiFactory.WonkaRowColor;
-                _dropdownOptionLabels[i].color = isSelected
-                    ? new Color(0.14f, 0.05f, 0.08f, 1f)
-                    : WonkaUiFactory.CreamTextColor;
+
+                if (i < _dropdownOptionButtons.Count && _dropdownOptionButtons[i] != null)
+                {
+                    _dropdownOptionButtons[i].interactable = !_isLanguageLoading && isEnabled;
+                }
+
+                if (!isEnabled)
+                {
+                    _dropdownOptionImages[i].color = DisabledRowColor;
+                    _dropdownOptionLabels[i].color = DisabledLabelColor;
+                }
+                else
+                {
+                    _dropdownOptionImages[i].color = isSelected
+                        ? WonkaUiFactory.ActionGoldColor
+                        : WonkaUiFactory.WonkaRowColor;
+                    _dropdownOptionLabels[i].color = isSelected
+                        ? new Color(0.14f, 0.05f, 0.08f, 1f)
+                        : WonkaUiFactory.CreamTextColor;
+                }
             }
 
             RefreshTriggerLabel();
