@@ -47,6 +47,7 @@ namespace IncrementalExplosions.Views
             public readonly UnityStoreView Store;
             public readonly UnityTaxView Tax;
             public readonly UnityGameOverView GameOver;
+            public readonly UnityTutorialView Tutorial;
 
             public SceneViews(
                 UnityGameView game,
@@ -57,7 +58,8 @@ namespace IncrementalExplosions.Views
                 UnityTriviaView trivia,
                 UnityStoreView store,
                 UnityTaxView tax,
-                UnityGameOverView gameOver)
+                UnityGameOverView gameOver,
+                UnityTutorialView tutorial)
             {
                 Game = game;
                 Input = input;
@@ -68,6 +70,7 @@ namespace IncrementalExplosions.Views
                 Store = store;
                 Tax = tax;
                 GameOver = gameOver;
+                Tutorial = tutorial;
             }
         }
 
@@ -96,11 +99,13 @@ namespace IncrementalExplosions.Views
 
         private GameConfig _resolvedAssetConfig;
         private ISaveStorage _saveStorage;
+        private ITutorialPreferencesStorage _tutorialPreferencesStorage;
         private GameManager _gameManager;
         private ITranslationService _translationService;
         private ITriviaService _triviaService;
         private IAudioService _audioService;
         private MenuPresenter _menuPresenter;
+        private TutorialPresenter _tutorialPresenter;
         private PausePresenter _pausePresenter;
         private GamePresenter _gamePresenter;
         private ExecutePresenter _executePresenter;
@@ -167,6 +172,7 @@ namespace IncrementalExplosions.Views
             ITextResourceLoader resourceLoader = new UnityTextResourceLoader();
 
             _saveStorage = new LocalStorage();
+            _tutorialPreferencesStorage = new PlayerPrefsTutorialPreferencesStorage();
             string initialLanguage = _saveStorage.LoadLanguagePreference(SupportedLanguages.Spanish);
 
             var localTranslation = new LocalTranslationService(
@@ -211,31 +217,40 @@ namespace IncrementalExplosions.Views
                 GetOrAddComponent<UnityTriviaView>(),
                 GetOrAddComponent<UnityStoreView>(),
                 GetOrAddComponent<UnityTaxView>(),
-                GetOrAddComponent<UnityGameOverView>());
+                GetOrAddComponent<UnityGameOverView>(),
+                GetOrAddComponent<UnityTutorialView>());
 
             views.Game.EnsureInitialized(_gameManager.Board.Width, _gameManager.Board.Height);
             views.Game.SetInputView(views.Input);
 
             Transform sharedCanvas = views.Game.UiCanvasTransform;
             views.Menu.Initialize(sharedCanvas);
-            views.Pause.Initialize(sharedCanvas);
+            views.Pause.Initialize(sharedCanvas, views.Game.BookIconSprite);
             views.Trivia.Initialize(sharedCanvas);
             views.Store.Initialize(sharedCanvas);
             views.Tax.Initialize(sharedCanvas);
             views.GameOver.Initialize(sharedCanvas);
+            views.Tutorial.Initialize(sharedCanvas, views.Game.GetEnemySprite);
 
             return views;
         }
 
         private void InitializePresenters(SceneViews views)
         {
+            _tutorialPresenter = new TutorialPresenter(
+                views.Tutorial,
+                _gameManager.RoundEnemiesData,
+                _tutorialPreferencesStorage,
+                _translationService,
+                _audioService);
             _pausePresenter = new PausePresenter(
                 _gameManager,
                 views.Pause,
                 HandleRestartRequested,
                 HandleReturnToMainMenuRequested,
                 _translationService,
-                _audioService);
+                _audioService,
+                HandlePauseTutorialRequested);
             _gamePresenter = new GamePresenter(
                 _gameManager,
                 views.Game,
@@ -278,6 +293,7 @@ namespace IncrementalExplosions.Views
         {
             _gamePresenter.Hide();
             _pausePresenter.Hide();
+            _tutorialPresenter.Hide();
             views.Trivia.Hide();
             views.Store.Hide();
             views.Tax.Hide();
@@ -306,6 +322,7 @@ namespace IncrementalExplosions.Views
         private void OnDestroy()
         {
             _roundHubPresenter?.Dispose();
+            _tutorialPresenter?.Dispose();
             _pausePresenter?.Dispose();
             _gameOverPresenter?.Dispose();
             _menuPresenter?.Dispose();
@@ -319,10 +336,32 @@ namespace IncrementalExplosions.Views
 
         private void HandleTogglePauseRequested()
         {
+            if (_tutorialPresenter != null && _tutorialPresenter.IsOpen)
+            {
+                _tutorialPresenter.Close();
+                return;
+            }
+
             _pausePresenter?.TogglePause();
         }
 
+        private void HandlePauseTutorialRequested()
+        {
+            _tutorialPresenter?.ShowFromPause(() => _pausePresenter?.Pause());
+        }
+
         private void HandleNewGameRequested()
+        {
+            if (_tutorialPresenter != null && !_tutorialPresenter.ShouldSkipOnNewGame)
+            {
+                _tutorialPresenter.ShowForNewGame(StartNewGameRun);
+                return;
+            }
+
+            StartNewGameRun();
+        }
+
+        private void StartNewGameRun()
         {
             _hasStartedRun = true;
             _saveStorage?.ClearSave();
@@ -353,6 +392,7 @@ namespace IncrementalExplosions.Views
         private void HandleReturnToMainMenuRequested()
         {
             _hasStartedRun = false;
+            _tutorialPresenter?.Hide();
             _pausePresenter?.Hide();
             _gamePresenter.Hide();
             _menuPresenter.Show();

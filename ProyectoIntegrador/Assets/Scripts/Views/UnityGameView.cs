@@ -58,6 +58,15 @@ namespace IncrementalExplosions.Views
         private Text _pauseButtonLabel;
         private Text _debugHintText;
 
+        private GameObject _newEnemyBannerRoot;
+        private CanvasGroup _newEnemyBannerCanvasGroup;
+        private Image _newEnemyBannerIcon;
+        private Text _newEnemyBannerTitle;
+        private Text _newEnemyBannerName;
+        private Text _newEnemyBannerDesc;
+        private float _newEnemyBannerTimer;
+        private float _newEnemyBannerDuration;
+
         public event Action OnPauseClicked;
 
         private Func<string, string> _translate;
@@ -93,6 +102,21 @@ namespace IncrementalExplosions.Views
             }
         }
 
+        public Sprite BookIconSprite
+        {
+            get
+            {
+                EnsureInitialized(_boardWidth, _boardHeight);
+                return _proceduralSprites?.BookIcon;
+            }
+        }
+
+        public Sprite GetEnemySprite(EnemyType enemyType)
+        {
+            EnsureInitialized(_boardWidth, _boardHeight);
+            return _visualVisitor?.GetEnemySprite(enemyType);
+        }
+
         /// <summary>
         /// Links the scene <see cref="InputView"/> so showing/hiding gameplay automatically toggles controls.
         /// </summary>
@@ -121,6 +145,7 @@ namespace IncrementalExplosions.Views
 
             UpdateDetonationOverlays();
             UpdateCameraShake(Time.deltaTime);
+            UpdateNewEnemyBanner(Time.deltaTime);
             _worldPopupController?.Tick(Time.deltaTime, ResolveCamera());
         }
 
@@ -193,6 +218,7 @@ namespace IncrementalExplosions.Views
             }
 
             _worldPopupController?.Clear();
+            HideNewEnemyBanner();
             ResetCameraShake();
             ResolveInputView()?.SetControlsVisible(false);
         }
@@ -345,6 +371,187 @@ namespace IncrementalExplosions.Views
             if (isCritical)
             {
                 TriggerCritCameraShake();
+            }
+        }
+
+        public void ShowNewEnemyPopup(EnemyType enemyType, string enemyName, string description, float durationSeconds)
+        {
+            EnsureInitialized(_boardWidth, _boardHeight);
+            EnsureNewEnemyBannerCreated();
+            if (_newEnemyBannerRoot == null)
+            {
+                return;
+            }
+
+            Sprite sprite = _visualVisitor?.GetEnemySprite(enemyType);
+            if (_newEnemyBannerIcon != null)
+            {
+                _newEnemyBannerIcon.sprite = sprite;
+                _newEnemyBannerIcon.enabled = sprite != null;
+            }
+
+            if (_newEnemyBannerTitle != null)
+            {
+                _newEnemyBannerTitle.text = WonkaUiFactory.TranslateOrFallback(
+                    _translate,
+                    "game.new_enemy_title",
+                    "¡NUEVO ENEMIGO!");
+            }
+
+            if (_newEnemyBannerName != null)
+            {
+                _newEnemyBannerName.text = enemyName ?? string.Empty;
+            }
+
+            if (_newEnemyBannerDesc != null)
+            {
+                _newEnemyBannerDesc.text = description ?? string.Empty;
+            }
+
+            _newEnemyBannerDuration = Mathf.Max(0.5f, durationSeconds);
+            _newEnemyBannerTimer = _newEnemyBannerDuration;
+            _newEnemyBannerCanvasGroup.alpha = 1f;
+            _newEnemyBannerRoot.SetActive(true);
+        }
+
+        private void EnsureNewEnemyBannerCreated()
+        {
+            if (_newEnemyBannerRoot != null || _uiCanvas == null)
+            {
+                return;
+            }
+
+            var borderGo = new GameObject("NewEnemyBanner", typeof(RectTransform));
+            var borderRect = borderGo.GetComponent<RectTransform>();
+            borderRect.SetParent(_uiCanvas.transform, false);
+            borderRect.anchorMin = new Vector2(0.20f, 0.56f);
+            borderRect.anchorMax = new Vector2(0.80f, 0.84f);
+            borderRect.offsetMin = Vector2.zero;
+            borderRect.offsetMax = Vector2.zero;
+
+            _newEnemyBannerCanvasGroup = borderGo.AddComponent<CanvasGroup>();
+            _newEnemyBannerCanvasGroup.blocksRaycasts = false;
+            _newEnemyBannerCanvasGroup.interactable = false;
+
+            var cardGo = new GameObject("NewEnemyBannerCard", typeof(RectTransform));
+            var cardRect = cardGo.GetComponent<RectTransform>();
+            cardRect.SetParent(borderRect, false);
+            cardRect.anchorMin = Vector2.zero;
+            cardRect.anchorMax = Vector2.one;
+            cardRect.offsetMin = Vector2.zero;
+            cardRect.offsetMax = Vector2.zero;
+
+            var cardImg = cardGo.AddComponent<Image>();
+            cardImg.color = new Color(0.16f, 0.05f, 0.14f, 0.52f);
+            cardImg.raycastTarget = false;
+
+            const float borderThickness = 4f;
+            CreateBannerBorderStrip("BorderTop", borderRect, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -borderThickness), Vector2.zero);
+            CreateBannerBorderStrip("BorderBottom", borderRect, Vector2.zero, new Vector2(1f, 0f), Vector2.zero, new Vector2(0f, borderThickness));
+            CreateBannerBorderStrip("BorderLeft", borderRect, Vector2.zero, new Vector2(0f, 1f), new Vector2(0f, borderThickness), new Vector2(borderThickness, -borderThickness));
+            CreateBannerBorderStrip("BorderRight", borderRect, new Vector2(1f, 0f), Vector2.one, new Vector2(-borderThickness, borderThickness), new Vector2(0f, -borderThickness));
+
+            var iconGo = new GameObject("EnemyIcon", typeof(RectTransform));
+            var iconRect = iconGo.GetComponent<RectTransform>();
+            iconRect.SetParent(cardRect, false);
+            iconRect.anchorMin = new Vector2(0.04f, 0.14f);
+            iconRect.anchorMax = new Vector2(0.24f, 0.86f);
+            iconRect.offsetMin = Vector2.zero;
+            iconRect.offsetMax = Vector2.zero;
+            _newEnemyBannerIcon = iconGo.AddComponent<Image>();
+            _newEnemyBannerIcon.preserveAspect = true;
+            _newEnemyBannerIcon.raycastTarget = false;
+
+            _newEnemyBannerTitle = WonkaUiFactory.CreateText(
+                "NewEnemyTitle",
+                cardRect,
+                _uiFont,
+                "¡NUEVO ENEMIGO!",
+                26,
+                TextAnchor.MiddleLeft,
+                WonkaUiFactory.GoldAccentColor,
+                new Vector2(0.27f, 0.64f),
+                new Vector2(0.96f, 0.92f));
+            _newEnemyBannerTitle.raycastTarget = false;
+
+            _newEnemyBannerName = WonkaUiFactory.CreateText(
+                "NewEnemyName",
+                cardRect,
+                _uiFont,
+                string.Empty,
+                32,
+                TextAnchor.MiddleLeft,
+                WonkaUiFactory.CreamTextColor,
+                new Vector2(0.27f, 0.36f),
+                new Vector2(0.96f, 0.66f));
+            _newEnemyBannerName.raycastTarget = false;
+
+            _newEnemyBannerDesc = WonkaUiFactory.CreateText(
+                "NewEnemyDesc",
+                cardRect,
+                _uiFont,
+                string.Empty,
+                20,
+                TextAnchor.UpperLeft,
+                WonkaUiFactory.MutedCreamColor,
+                new Vector2(0.27f, 0.06f),
+                new Vector2(0.96f, 0.36f));
+            _newEnemyBannerDesc.raycastTarget = false;
+
+            _newEnemyBannerRoot = borderGo;
+            _newEnemyBannerRoot.SetActive(false);
+        }
+
+        private static void CreateBannerBorderStrip(
+            string name,
+            RectTransform parent,
+            Vector2 anchorMin,
+            Vector2 anchorMax,
+            Vector2 offsetMin,
+            Vector2 offsetMax)
+        {
+            var stripGo = new GameObject(name, typeof(RectTransform));
+            var stripRect = stripGo.GetComponent<RectTransform>();
+            stripRect.SetParent(parent, false);
+            stripRect.anchorMin = anchorMin;
+            stripRect.anchorMax = anchorMax;
+            stripRect.offsetMin = offsetMin;
+            stripRect.offsetMax = offsetMax;
+
+            var img = stripGo.AddComponent<Image>();
+            img.color = WonkaUiFactory.GoldAccentColor;
+            img.raycastTarget = false;
+        }
+
+        private void UpdateNewEnemyBanner(float dt)
+        {
+            if (_newEnemyBannerRoot == null || !_newEnemyBannerRoot.activeSelf)
+            {
+                return;
+            }
+
+            _newEnemyBannerTimer -= dt;
+            if (_newEnemyBannerTimer <= 0f)
+            {
+                HideNewEnemyBanner();
+                return;
+            }
+
+            const float fadeWindow = 0.35f;
+            if (_newEnemyBannerCanvasGroup != null)
+            {
+                _newEnemyBannerCanvasGroup.alpha = _newEnemyBannerTimer < fadeWindow
+                    ? Mathf.Clamp01(_newEnemyBannerTimer / fadeWindow)
+                    : 1f;
+            }
+        }
+
+        private void HideNewEnemyBanner()
+        {
+            _newEnemyBannerTimer = 0f;
+            if (_newEnemyBannerRoot != null)
+            {
+                _newEnemyBannerRoot.SetActive(false);
             }
         }
 
@@ -512,16 +719,6 @@ namespace IncrementalExplosions.Views
             return (4 - Mathf.Clamp(entity.Precedence, 1, 3)) * 10;
         }
 
-        private Sprite GetEnemySprite(EnemyType enemyType)
-        {
-            if (_visualVisitor != null)
-            {
-                return _visualVisitor.GetEnemySprite(enemyType);
-            }
-
-            return _proceduralSprites?.GetEnemySprite(enemyType);
-        }
-
         private readonly struct EntityVisual
         {
             public Sprite Sprite { get; }
@@ -637,6 +834,23 @@ namespace IncrementalExplosions.Views
                 }
 
                 return new EntityVisual(GetEnemySprite(immolator.Type), color, scale);
+            }
+
+            public EntityVisual VisitTeleporterEnemy(TeleporterEnemy teleporter)
+            {
+                Color color = Color.white;
+                Vector3 scale = Vector3.one;
+                if (teleporter.TeleportAppearRemaining > 0f)
+                {
+                    float progress = 1f - Mathf.Clamp01(teleporter.TeleportAppearRemaining / TeleporterEnemy.TeleportAppearDuration);
+                    float blink = 0.5f + 0.5f * Mathf.Sin(Time.time * 36f);
+                    float alpha = Mathf.Clamp01(Mathf.Lerp(0.18f, 1f, progress) * Mathf.Lerp(0.55f, 1f, blink));
+                    float scaleValue = Mathf.Lerp(1.22f, 1f, progress);
+                    color = new Color(0.82f + 0.18f * progress, 0.72f + 0.28f * progress, 1f, alpha);
+                    scale = new Vector3(scaleValue, scaleValue, 1f);
+                }
+
+                return new EntityVisual(GetEnemySprite(teleporter.Type), color, scale);
             }
         }
 

@@ -28,6 +28,7 @@ namespace IncrementalExplosions.Views
         public Sprite GoldenTicket { get; }
         public Sprite Explosion { get; }
         public Sprite DetonationFlash { get; }
+        public Sprite BookIcon { get; }
 
         public WonkaProceduralSpriteCatalog()
         {
@@ -49,6 +50,7 @@ namespace IncrementalExplosions.Views
             GoldenTicket = CreateGoldenTicketSprite();
             Explosion = CreateExplosionSprite();
             DetonationFlash = CreateDetonationFlashSprite();
+            BookIcon = CreateBookIconSprite();
 
             _coinSprites[CoinType.Bronze] = CoinBronze;
             _coinSprites[CoinType.Silver] = CoinSilver;
@@ -458,6 +460,32 @@ namespace IncrementalExplosions.Views
         private Texture2D CreateBlankTexture()
         {
             return CreateBlankTexture(Color.black);
+        }
+
+        private Sprite CreateBookIconSprite()
+        {
+            Texture2D tex = CreateBlankTexture(Color.clear);
+            Color cover = new Color(0.95f, 0.77f, 0.24f, 1f);
+            Color spine = new Color(0.55f, 0.34f, 0.08f, 1f);
+            Color page = new Color(1f, 0.95f, 0.84f, 1f);
+            Color ink = new Color(0.32f, 0.14f, 0.24f, 1f);
+
+            // Outer gold cover
+            FillRect(tex, 1, 2, 14, 13, cover);
+            // Spine shadow
+            FillRect(tex, 7, 2, 8, 13, spine);
+            // Left and right cream pages
+            FillRect(tex, 2, 3, 6, 12, page);
+            FillRect(tex, 9, 3, 13, 12, page);
+            // Text lines on both pages
+            FillRect(tex, 3, 10, 5, 10, ink);
+            FillRect(tex, 3, 8, 5, 8, ink);
+            FillRect(tex, 3, 6, 5, 6, ink);
+            FillRect(tex, 10, 10, 12, 10, ink);
+            FillRect(tex, 10, 8, 12, 8, ink);
+            FillRect(tex, 10, 6, 12, 6, ink);
+
+            return FinalizeSprite(tex);
         }
 
         private Texture2D CreateBlankTexture(Color fillColor)

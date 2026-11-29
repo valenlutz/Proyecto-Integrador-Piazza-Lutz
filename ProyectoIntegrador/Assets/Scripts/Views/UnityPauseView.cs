@@ -31,13 +31,14 @@ namespace IncrementalExplosions.Views
         public event Action OnResumeClicked;
         public event Action OnRestartClicked;
         public event Action OnMainMenuClicked;
+        public event Action OnTutorialClicked;
         public event Action<float> OnMusicVolumeChanged;
         public event Action<float> OnSfxVolumeChanged;
 
         /// <summary>
         /// Builds the Pause modal inside the shared UI Canvas and starts hidden. Idempotent.
         /// </summary>
-        public void Initialize(Transform canvasTransform)
+        public void Initialize(Transform canvasTransform, Sprite bookIcon = null)
         {
             if (_modalRoot != null)
             {
@@ -86,6 +87,8 @@ namespace IncrementalExplosions.Views
                 WonkaUiFactory.CreamTextColor,
                 new Vector2(0.06f, 0.06f),
                 new Vector2(0.94f, 0.38f));
+
+            CreateBookTutorialButton(header.transform, bookIcon);
 
             Button resumeButton = WonkaUiFactory.CreateButton(
                 "ResumeButton",
@@ -220,6 +223,63 @@ namespace IncrementalExplosions.Views
         {
             _sfxVolume = Mathf.Clamp01(volume);
             OnSfxVolumeChanged?.Invoke(_sfxVolume);
+        }
+
+        private void CreateBookTutorialButton(Transform headerTransform, Sprite bookIcon)
+        {
+            var borderGo = new GameObject("TutorialBookBorder", typeof(RectTransform));
+            var borderRect = borderGo.GetComponent<RectTransform>();
+            borderRect.SetParent(headerTransform, false);
+            borderRect.anchorMin = new Vector2(0.85f, 0.18f);
+            borderRect.anchorMax = new Vector2(0.97f, 0.82f);
+            borderRect.offsetMin = Vector2.zero;
+            borderRect.offsetMax = Vector2.zero;
+            var borderImg = borderGo.AddComponent<Image>();
+            borderImg.color = WonkaUiFactory.GoldAccentColor;
+
+            var btnGo = new GameObject("TutorialBookButton", typeof(RectTransform));
+            var btnRect = btnGo.GetComponent<RectTransform>();
+            btnRect.SetParent(borderRect, false);
+            btnRect.anchorMin = Vector2.zero;
+            btnRect.anchorMax = Vector2.one;
+            btnRect.offsetMin = new Vector2(2f, 2f);
+            btnRect.offsetMax = new Vector2(-2f, -2f);
+
+            var bg = btnGo.AddComponent<Image>();
+            bg.color = WonkaUiFactory.ActionPurpleColor;
+
+            var button = btnGo.AddComponent<Button>();
+            button.targetGraphic = bg;
+            button.onClick.AddListener(() => OnTutorialClicked?.Invoke());
+
+            if (bookIcon != null)
+            {
+                var iconGo = new GameObject("BookIcon", typeof(RectTransform));
+                var iconRect = iconGo.GetComponent<RectTransform>();
+                iconRect.SetParent(btnRect, false);
+                iconRect.anchorMin = new Vector2(0.16f, 0.16f);
+                iconRect.anchorMax = new Vector2(0.84f, 0.84f);
+                iconRect.offsetMin = Vector2.zero;
+                iconRect.offsetMax = Vector2.zero;
+
+                var iconImg = iconGo.AddComponent<Image>();
+                iconImg.sprite = bookIcon;
+                iconImg.preserveAspect = true;
+                iconImg.raycastTarget = false;
+            }
+            else
+            {
+                WonkaUiFactory.CreateText(
+                    "BookFallbackLabel",
+                    btnRect,
+                    _uiFont,
+                    "?",
+                    28,
+                    TextAnchor.MiddleCenter,
+                    WonkaUiFactory.GoldAccentColor,
+                    Vector2.zero,
+                    Vector2.one);
+            }
         }
     }
 }
