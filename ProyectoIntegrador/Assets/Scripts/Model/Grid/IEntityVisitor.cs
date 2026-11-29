@@ -12,5 +12,6 @@ namespace IncrementalExplosions.Model
         TResult VisitEnemy(Enemy enemy);
         TResult VisitGhostEnemy(GhostEnemy ghost);
         TResult VisitImmolatorEnemy(ImmolatorEnemy immolator);
+        TResult VisitTeleporterEnemy(TeleporterEnemy teleporter);
     }
 }
