@@ -13,6 +13,12 @@ namespace IncrementalExplosions.Model
         public virtual bool CanConsumeCoins => false;
         public virtual bool IsDestructibleByExplosion => false;
 
+        public virtual bool TryMergeInto(Cell cell) => false;
+
+        public virtual void MarkBrittle() { }
+
+        public abstract TResult Accept<TResult>(IEntityVisitor<TResult> visitor);
+
         public virtual bool CanEnterCell(Cell targetCell)
         {
             return entryRule == null || entryRule.CanEnter(this, targetCell);

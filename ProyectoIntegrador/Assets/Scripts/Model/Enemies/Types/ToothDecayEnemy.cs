@@ -66,10 +66,7 @@ namespace IncrementalExplosions.Model
 
             foreach (Entity entity in board.GetCell(pos).Entities)
             {
-                if (entity is Coin coin)
-                {
-                    coin.IsBrittle = true;
-                }
+                entity.MarkBrittle();
             }
         }
     }

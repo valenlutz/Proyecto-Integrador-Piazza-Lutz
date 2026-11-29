@@ -47,6 +47,8 @@ namespace IncrementalExplosions.Model
 
         public override int GetCoinDropCount(System.Random rng) => 2;
 
+        public override TResult Accept<TResult>(IEntityVisitor<TResult> visitor) => visitor.VisitImmolatorEnemy(this);
+
         private void Detonate(GameManager gameManager)
         {
             if (gameManager == null)

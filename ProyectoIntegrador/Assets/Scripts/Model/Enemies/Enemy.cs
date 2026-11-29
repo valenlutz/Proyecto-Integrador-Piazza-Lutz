@@ -33,6 +33,8 @@ namespace IncrementalExplosions.Model
         public override int Precedence => 2;
         public override bool BlocksMovement => true;
 
+        public override TResult Accept<TResult>(IEntityVisitor<TResult> visitor) => visitor.VisitEnemy(this);
+
         protected Enemy(int health, float speed, System.Random rng = null)
         {
             Health = health;

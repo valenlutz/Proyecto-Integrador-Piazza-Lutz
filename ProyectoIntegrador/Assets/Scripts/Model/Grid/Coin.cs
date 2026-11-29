@@ -17,5 +17,24 @@ namespace IncrementalExplosions.Model
         }
 
         public void AddValue(int extraValue) => Value += extraValue;
+
+        public override bool TryMergeInto(Cell cell)
+        {
+            Coin existingCoin = cell?.GetEntity<Coin>();
+            if (existingCoin == null)
+            {
+                return false;
+            }
+
+            existingCoin.AddValue(Value);
+            return true;
+        }
+
+        public override void MarkBrittle()
+        {
+            IsBrittle = true;
+        }
+
+        public override TResult Accept<TResult>(IEntityVisitor<TResult> visitor) => visitor.VisitCoin(this);
     }
 }

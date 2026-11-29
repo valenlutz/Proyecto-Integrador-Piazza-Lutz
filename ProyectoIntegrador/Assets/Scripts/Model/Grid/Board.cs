@@ -85,14 +85,9 @@ namespace IncrementalExplosions.Model
 
             Cell cell = GetCell(pos);
 
-            if (entity is Coin newCoin)
+            if (entity.TryMergeInto(cell))
             {
-                Coin existingCoin = cell.GetEntity<Coin>();
-                if (existingCoin != null)
-                {
-                    existingCoin.AddValue(newCoin.Value);
-                    return;
-                }
+                return;
             }
 
             cell.AddEntity(entity, eventSink);
@@ -105,7 +100,7 @@ namespace IncrementalExplosions.Model
             {
                 affected.Add(center);
             }
-
+            // L104: esto podria ser un enum general? 
             GridPos[] dirs = { GridPos.up, GridPos.down, GridPos.left, GridPos.right };
             foreach (GridPos dir in dirs)
             {

@@ -117,5 +117,7 @@ namespace IncrementalExplosions.Model
             MoveCooldownRemaining = 0f;
             ExplosionCooldownRemaining = ExplosionCooldown;
         }
+
+        public override TResult Accept<TResult>(IEntityVisitor<TResult> visitor) => visitor.VisitPlayer(this);
     }
 }

@@ -26,5 +26,7 @@ namespace IncrementalExplosions.Model
         public bool HasAlreadyHit(Enemy enemy) => hitEnemies.Contains(enemy);
 
         public void MarkAsHit(Enemy enemy) => hitEnemies.Add(enemy);
+
+        public override TResult Accept<TResult>(IEntityVisitor<TResult> visitor) => visitor.VisitExplosion(this);
     }
 }
