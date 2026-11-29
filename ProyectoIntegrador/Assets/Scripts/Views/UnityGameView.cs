@@ -49,6 +49,7 @@ namespace IncrementalExplosions.Views
         private Font _uiFont;
         private InputView _inputView;
         private WonkaProceduralSpriteCatalog _proceduralSprites;
+        private EntityVisualVisitor _visualVisitor;
 
         private Text _roundText;
         private Text _timerText;
@@ -147,6 +148,7 @@ namespace IncrementalExplosions.Views
             {
                 _uiFont = WonkaUiFactory.LoadBuiltinFont();
                 _proceduralSprites = new WonkaProceduralSpriteCatalog();
+                _visualVisitor = new EntityVisualVisitor(this);
                 EnsureEventSystem();
                 CreateHudCanvas();
                 _isInitialized = true;
@@ -215,20 +217,20 @@ namespace IncrementalExplosions.Views
                     for (int i = 0; i < entities.Count; i++)
                     {
                         Entity entity = entities[i];
-                        Sprite sprite = GetSpriteForEntity(entity);
-                        if (sprite == null)
+                        EntityVisual visual = entity.Accept(_visualVisitor);
+                        if (visual.Sprite == null)
                         {
                             continue;
                         }
 
                         SpriteRenderer renderer = GetOrCreatePooledRenderer(_entityRendererPool, _entitiesRoot, "EntityRenderer", poolIndex++);
                         renderer.gameObject.SetActive(true);
-                        renderer.sprite = sprite;
+                        renderer.sprite = visual.Sprite;
                         renderer.sortingOrder = GetSortingOrder(entity);
-                        renderer.color = GetEntityColor(entity);
-                        renderer.flipX = entity is IReadOnlyPlayerState p && p.Direction.x < 0;
+                        renderer.color = visual.Color;
+                        renderer.flipX = visual.FlipX;
                         renderer.transform.position = new Vector3(x, y, 0f);
-                        renderer.transform.localScale = GetEntityScale(entity);
+                        renderer.transform.localScale = visual.Scale;
                     }
                 }
             }
@@ -510,121 +512,131 @@ namespace IncrementalExplosions.Views
             return (4 - Mathf.Clamp(entity.Precedence, 1, 3)) * 10;
         }
 
-        private static Color GetEntityColor(Entity entity)
-        {
-            if (entity is Explosion explosion && explosion.IsCritical)
-            {
-                return new Color(1f, 0.94f, 0.25f, 1f);
-            }
-
-            if (entity is GhostEnemy ghost && ghost.IsInvisible)
-            {
-                return new Color(1f, 1f, 1f, 0.25f);
-            }
-
-            if (entity is ImmolatorEnemy immolator && immolator.DetonationTimeRemaining <= 1.5f)
-            {
-                float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 18f);
-                return Color.Lerp(Color.white, new Color(1f, 0.25f, 0.12f, 1f), pulse);
-            }
-
-            if (entity is Coin coin && coin.IsBrittle)
-            {
-                return new Color(0.65f, 0.62f, 0.58f, 1f);
-            }
-
-            return Color.white;
-        }
-
-        private Vector3 GetEntityScale(Entity entity)
-        {
-            if (entity is Explosion explosion)
-            {
-                if (explosion.IsCritical)
-                {
-                    return new Vector3(1.22f, 1.22f, 1f);
-                }
-
-                if (_explosionFlashTimer > 0f)
-                {
-                    float pulse = 1f + 0.14f * (_explosionFlashTimer / GameBalanceConfig.ExplosionDuration);
-                    return new Vector3(pulse, pulse, 1f);
-                }
-            }
-
-            if (entity is ImmolatorEnemy immolator && immolator.DetonationTimeRemaining <= 1.5f)
-            {
-                float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 18f);
-                float scale = 1f + 0.16f * pulse;
-                return new Vector3(scale, scale, 1f);
-            }
-
-            return Vector3.one;
-        }
-
-        private Sprite GetSpriteForEntity(Entity entity)
-        {
-            if (entity is Explosion)
-            {
-                return explosionSprite != null ? explosionSprite : _proceduralSprites?.Explosion;
-            }
-
-            if (entity is Player)
-            {
-                return playerSprite != null ? playerSprite : _proceduralSprites?.Player;
-            }
-
-            if (entity is Enemy enemy)
-            {
-                return GetEnemySprite(enemy.Type);
-            }
-
-            if (entity is Coin coin)
-            {
-                switch (coin.Type)
-                {
-                    case CoinType.Bronze:
-                        return coinBronzeSprite != null ? coinBronzeSprite : _proceduralSprites?.CoinBronze;
-                    case CoinType.Silver:
-                        return coinSilverSprite != null ? coinSilverSprite : _proceduralSprites?.CoinSilver;
-                    case CoinType.Gold:
-                        return coinGoldSprite != null ? coinGoldSprite : _proceduralSprites?.CoinGold;
-                    case CoinType.GoldenTicket:
-                        return goldenTicketSprite != null ? goldenTicketSprite : _proceduralSprites?.GoldenTicket;
-                    default:
-                        return coinBronzeSprite != null ? coinBronzeSprite : _proceduralSprites?.CoinBronze;
-                }
-            }
-
-            return null;
-        }
-
         private Sprite GetEnemySprite(EnemyType enemyType)
         {
-            Sprite custom = GetCustomEnemySprite(enemyType);
-            if (custom != null)
+            if (_visualVisitor != null)
             {
-                return custom;
+                return _visualVisitor.GetEnemySprite(enemyType);
             }
 
             return _proceduralSprites?.GetEnemySprite(enemyType);
         }
 
-        private Sprite GetCustomEnemySprite(EnemyType enemyType)
+        private readonly struct EntityVisual
         {
-            switch (enemyType)
+            public Sprite Sprite { get; }
+            public Color Color { get; }
+            public Vector3 Scale { get; }
+            public bool FlipX { get; }
+
+            public EntityVisual(Sprite sprite, Color color, Vector3 scale, bool flipX = false)
             {
-                case EnemyType.Basic: return basicEnemySprite;
-                case EnemyType.Evasive: return evasiveEnemySprite;
-                case EnemyType.Greedy: return greedyEnemySprite;
-                case EnemyType.Tank: return tankEnemySprite;
-                case EnemyType.Ghost: return ghostEnemySprite;
-                case EnemyType.Fast: return fastEnemySprite;
-                case EnemyType.Mimic: return mimicEnemySprite;
-                case EnemyType.Immolator: return immolatorEnemySprite;
-                case EnemyType.ToothDecay: return toothDecayEnemySprite;
-                case EnemyType.Teleporter: return teleporterEnemySprite;
-                default: return null;
+                Sprite = sprite;
+                Color = color;
+                Scale = scale;
+                FlipX = flipX;
+            }
+        }
+
+        private sealed class EntityVisualVisitor : IEntityVisitor<EntityVisual>
+        {
+            private readonly UnityGameView _owner;
+            private readonly Dictionary<CoinType, Sprite> _customCoinSprites;
+            private readonly Dictionary<EnemyType, Sprite> _customEnemySprites;
+
+            public EntityVisualVisitor(UnityGameView owner)
+            {
+                _owner = owner;
+                _customCoinSprites = new Dictionary<CoinType, Sprite>
+                {
+                    { CoinType.Bronze, owner.coinBronzeSprite },
+                    { CoinType.Silver, owner.coinSilverSprite },
+                    { CoinType.Gold, owner.coinGoldSprite },
+                    { CoinType.GoldenTicket, owner.goldenTicketSprite }
+                };
+                _customEnemySprites = new Dictionary<EnemyType, Sprite>
+                {
+                    { EnemyType.Basic, owner.basicEnemySprite },
+                    { EnemyType.Evasive, owner.evasiveEnemySprite },
+                    { EnemyType.Greedy, owner.greedyEnemySprite },
+                    { EnemyType.Tank, owner.tankEnemySprite },
+                    { EnemyType.Ghost, owner.ghostEnemySprite },
+                    { EnemyType.Fast, owner.fastEnemySprite },
+                    { EnemyType.Mimic, owner.mimicEnemySprite },
+                    { EnemyType.Immolator, owner.immolatorEnemySprite },
+                    { EnemyType.ToothDecay, owner.toothDecayEnemySprite },
+                    { EnemyType.Teleporter, owner.teleporterEnemySprite }
+                };
+            }
+
+            public Sprite GetEnemySprite(EnemyType enemyType)
+            {
+                if (_customEnemySprites.TryGetValue(enemyType, out Sprite custom) && custom != null)
+                {
+                    return custom;
+                }
+
+                return _owner._proceduralSprites?.GetEnemySprite(enemyType);
+            }
+
+            public EntityVisual VisitPlayer(Player player)
+            {
+                Sprite sprite = _owner.playerSprite != null ? _owner.playerSprite : _owner._proceduralSprites?.Player;
+                return new EntityVisual(sprite, Color.white, Vector3.one, flipX: player.Direction.x < 0);
+            }
+
+            public EntityVisual VisitExplosion(Explosion explosion)
+            {
+                Sprite sprite = _owner.explosionSprite != null ? _owner.explosionSprite : _owner._proceduralSprites?.Explosion;
+                Color color = explosion.IsCritical ? new Color(1f, 0.94f, 0.25f, 1f) : Color.white;
+
+                Vector3 scale = Vector3.one;
+                if (explosion.IsCritical)
+                {
+                    scale = new Vector3(1.22f, 1.22f, 1f);
+                }
+                else if (_owner._explosionFlashTimer > 0f)
+                {
+                    float pulse = 1f + 0.14f * (_owner._explosionFlashTimer / GameBalanceConfig.ExplosionDuration);
+                    scale = new Vector3(pulse, pulse, 1f);
+                }
+
+                return new EntityVisual(sprite, color, scale);
+            }
+
+            public EntityVisual VisitCoin(Coin coin)
+            {
+                Sprite sprite = _customCoinSprites.TryGetValue(coin.Type, out Sprite custom) && custom != null
+                    ? custom
+                    : _owner._proceduralSprites?.GetCoinSprite(coin.Type);
+                Color color = coin.IsBrittle ? new Color(0.65f, 0.62f, 0.58f, 1f) : Color.white;
+                return new EntityVisual(sprite, color, Vector3.one);
+            }
+
+            public EntityVisual VisitEnemy(Enemy enemy)
+            {
+                return new EntityVisual(GetEnemySprite(enemy.Type), Color.white, Vector3.one);
+            }
+
+            public EntityVisual VisitGhostEnemy(GhostEnemy ghost)
+            {
+                Color color = ghost.IsInvisible ? new Color(1f, 1f, 1f, 0.25f) : Color.white;
+                return new EntityVisual(GetEnemySprite(ghost.Type), color, Vector3.one);
+            }
+
+            public EntityVisual VisitImmolatorEnemy(ImmolatorEnemy immolator)
+            {
+                Color color = Color.white;
+                Vector3 scale = Vector3.one;
+                if (immolator.DetonationTimeRemaining <= 1.5f)
+                {
+                    float pulse = 0.5f + 0.5f * Mathf.Sin(Time.time * 18f);
+                    color = Color.Lerp(Color.white, new Color(1f, 0.25f, 0.12f, 1f), pulse);
+                    float pulseScale = 1f + 0.16f * pulse;
+                    scale = new Vector3(pulseScale, pulseScale, 1f);
+                }
+
+                return new EntityVisual(GetEnemySprite(immolator.Type), color, scale);
             }
         }
 

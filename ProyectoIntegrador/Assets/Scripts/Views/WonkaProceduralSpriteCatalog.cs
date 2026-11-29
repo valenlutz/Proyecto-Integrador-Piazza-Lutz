@@ -16,6 +16,7 @@ namespace IncrementalExplosions.Views
         private readonly List<Texture2D> _generatedTextures = new List<Texture2D>();
         private readonly List<Sprite> _generatedSprites = new List<Sprite>();
         private readonly Dictionary<EnemyType, Sprite> _enemySprites = new Dictionary<EnemyType, Sprite>();
+        private readonly Dictionary<CoinType, Sprite> _coinSprites = new Dictionary<CoinType, Sprite>();
 
         public Sprite FloorLight { get; }
         public Sprite FloorDark { get; }
@@ -49,7 +50,17 @@ namespace IncrementalExplosions.Views
             Explosion = CreateExplosionSprite();
             DetonationFlash = CreateDetonationFlashSprite();
 
+            _coinSprites[CoinType.Bronze] = CoinBronze;
+            _coinSprites[CoinType.Silver] = CoinSilver;
+            _coinSprites[CoinType.Gold] = CoinGold;
+            _coinSprites[CoinType.GoldenTicket] = GoldenTicket;
+
             CreateFallbackEnemySprites();
+        }
+
+        public Sprite GetCoinSprite(CoinType coinType)
+        {
+            return _coinSprites.TryGetValue(coinType, out Sprite fallback) ? fallback : CoinBronze;
         }
 
         public Sprite GetEnemySprite(EnemyType enemyType)
@@ -83,6 +94,7 @@ namespace IncrementalExplosions.Views
             _generatedSprites.Clear();
             _generatedTextures.Clear();
             _enemySprites.Clear();
+            _coinSprites.Clear();
         }
 
         private void CreateFallbackEnemySprites()
