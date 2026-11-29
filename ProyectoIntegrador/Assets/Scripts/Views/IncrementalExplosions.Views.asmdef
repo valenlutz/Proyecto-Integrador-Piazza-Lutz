@@ -3,6 +3,8 @@
   "rootNamespace": "IncrementalExplosions.Views",
   "references": [
     "IncrementalExplosions.Core",
+    "IncrementalExplosions.ViewContracts",
+    "IncrementalExplosions.Presenters",
     "IncrementalExplosions.Infrastructure",
     "UnityEngine.UI"
   ],

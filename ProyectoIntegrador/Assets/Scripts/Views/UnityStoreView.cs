@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using IncrementalExplosions.Model;
-using IncrementalExplosions.Presenters;
+using IncrementalExplosions.ViewContracts;
 using UnityEngine;
 using UnityEngine.UI;
 

@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using IncrementalExplosions.Presenters;
+using IncrementalExplosions.ViewContracts;
 using IncrementalExplosions.Services;
 using UnityEngine;
 using UnityEngine.UI;
