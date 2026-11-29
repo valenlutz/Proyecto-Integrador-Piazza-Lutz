@@ -21,6 +21,7 @@ namespace IncrementalExplosions.Tests
 
             public event Action OnNewGameClicked;
             public event Action OnContinueClicked;
+            public event Action OnLanguageDropdownRequested { add { } remove { } }
             public event Action<string> OnLanguageChanged;
             public event Action<float> OnMusicVolumeChanged { add { } remove { } }
             public event Action<float> OnSfxVolumeChanged { add { } remove { } }
@@ -29,6 +30,8 @@ namespace IncrementalExplosions.Tests
             public void Hide() => IsVisible = false;
             public void SetContinueEnabled(bool enabled) => ContinueEnabled = enabled;
             public void SetLanguageLoading(bool isLoading) { }
+            public void SetLanguageStatusMessage(string message, bool isWarning = false) { }
+            public void OpenLanguageDropdown(IReadOnlyCollection<string> enabledLanguages) { }
             public void SetAudioVolumes(float musicVolume, float sfxVolume) { }
             public void UpdateTexts(Func<string, string> translate, string currentLanguage) => CurrentLanguage = currentLanguage;
             public void ClickNewGame() => OnNewGameClicked?.Invoke();

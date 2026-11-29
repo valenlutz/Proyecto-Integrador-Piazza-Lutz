@@ -94,9 +94,14 @@ namespace IncrementalExplosions.Tests
             public string LastLanguage { get; private set; }
             public string LastNewGameText { get; private set; }
             public int UpdateTextsCalls { get; private set; }
+            public string LastStatusMessage { get; private set; }
+            public bool LastStatusIsWarning { get; private set; }
+            public int OpenDropdownCalls { get; private set; }
+            public List<string> LastEnabledLanguages { get; private set; }
 
             public event Action OnNewGameClicked;
             public event Action OnContinueClicked;
+            public event Action OnLanguageDropdownRequested;
             public event Action<string> OnLanguageChanged;
             public event Action<float> OnMusicVolumeChanged { add { } remove { } }
             public event Action<float> OnSfxVolumeChanged { add { } remove { } }
@@ -111,6 +116,18 @@ namespace IncrementalExplosions.Tests
                 LoadingSequence.Add(isLoading);
             }
 
+            public void SetLanguageStatusMessage(string message, bool isWarning = false)
+            {
+                LastStatusMessage = message;
+                LastStatusIsWarning = isWarning;
+            }
+
+            public void OpenLanguageDropdown(IReadOnlyCollection<string> enabledLanguages)
+            {
+                OpenDropdownCalls++;
+                LastEnabledLanguages = enabledLanguages != null ? new List<string>(enabledLanguages) : null;
+            }
+
             public void UpdateTexts(Func<string, string> translate, string currentLanguage)
             {
                 UpdateTextsCalls++;
@@ -120,6 +137,7 @@ namespace IncrementalExplosions.Tests
 
             public void TriggerNewGame() => OnNewGameClicked?.Invoke();
             public void TriggerContinue() => OnContinueClicked?.Invoke();
+            public void TriggerDropdownRequest() => OnLanguageDropdownRequested?.Invoke();
             public void TriggerLanguage(string lang) => OnLanguageChanged?.Invoke(lang);
         }
 
@@ -127,16 +145,34 @@ namespace IncrementalExplosions.Tests
         {
             private readonly TaskCompletionSource<bool> _gate;
             private readonly bool _shouldThrow;
+            private readonly TaskCompletionSource<bool> _availabilityGate;
+            private readonly bool _availabilityResult;
 
             public string CurrentLanguage { get; private set; } = SupportedLanguages.Spanish;
             public int SetLanguageCalls { get; private set; }
 
             public event Action OnLanguageChanged;
 
-            public DelayedMockTranslationService(TaskCompletionSource<bool> gate, bool shouldThrow = false)
+            public DelayedMockTranslationService(
+                TaskCompletionSource<bool> gate,
+                bool shouldThrow = false,
+                TaskCompletionSource<bool> availabilityGate = null,
+                bool availabilityResult = true)
             {
                 _gate = gate;
                 _shouldThrow = shouldThrow;
+                _availabilityGate = availabilityGate;
+                _availabilityResult = availabilityResult;
+            }
+
+            public async Task<bool> CheckApiAvailabilityAsync(CancellationToken ct = default)
+            {
+                if (_availabilityGate != null)
+                {
+                    return await _availabilityGate.Task;
+                }
+
+                return _availabilityResult;
             }
 
             public async Task SetLanguageAsync(string languageCode, CancellationToken ct = default)
@@ -677,6 +713,144 @@ namespace IncrementalExplosions.Tests
             }
 
             allLangPresenter.Dispose();
+        }
+
+        [Test]
+        public void ApiTranslationService_CheckApiAvailabilityAsync_ProbesServerAndHandlesOfflineTimeoutAndErrors()
+        {
+            string i18nJson = LoadResourceDataJson("i18n_fallback.json");
+            var localCatalog = new LocalTranslationService(i18nJson);
+            Assert.IsFalse(localCatalog.CheckApiAvailabilityAsync().GetAwaiter().GetResult());
+
+            float? lastProbeTimeout = null;
+            bool offline = true;
+            var mockHttp = new MockHttpClient
+            {
+                OnGetAsync = (url, timeout, ct) =>
+                {
+                    lastProbeTimeout = timeout;
+                    return Task.FromResult(new HttpResponse
+                    {
+                        IsSuccess = true,
+                        StatusCode = 200,
+                        Body = BuildMyMemoryJson("ok")
+                    });
+                }
+            };
+
+            var api = new ApiTranslationService(
+                localCatalog,
+                mockHttp,
+                new InMemoryTranslationCache(),
+                timeoutSeconds: 8f,
+                isOfflineProvider: () => offline);
+
+            // Offline skips HTTP completely
+            Assert.IsFalse(api.CheckApiAvailabilityAsync().GetAwaiter().GetResult());
+            Assert.AreEqual(0, mockHttp.GetCallCount);
+
+            // Online valid 200 returns true with capped probe timeout <= 2s
+            offline = false;
+            Assert.IsTrue(api.CheckApiAvailabilityAsync().GetAwaiter().GetResult());
+            Assert.AreEqual(1, mockHttp.GetCallCount);
+            Assert.IsTrue(lastProbeTimeout.HasValue && lastProbeTimeout.Value <= ApiTranslationService.DefaultAvailabilityProbeTimeoutSeconds + 0.001f);
+
+            // Timeout returns false
+            mockHttp.OnGetAsync = (url, timeout, ct) => Task.FromResult(new HttpResponse { IsTimeout = true, Error = "Timeout" });
+            Assert.IsFalse(api.CheckApiAvailabilityAsync().GetAwaiter().GetResult());
+
+            // HTTP 500 returns false
+            mockHttp.OnGetAsync = (url, timeout, ct) => Task.FromResult(new HttpResponse { IsSuccess = false, StatusCode = 500, Error = "Server error" });
+            Assert.IsFalse(api.CheckApiAvailabilityAsync().GetAwaiter().GetResult());
+
+            // MyMemory responseStatus != 200 returns false
+            mockHttp.OnGetAsync = (url, timeout, ct) => Task.FromResult(new HttpResponse
+            {
+                IsSuccess = true,
+                StatusCode = 200,
+                Body = "{\"responseData\":{\"translatedText\":\"\"},\"responseStatus\":429}"
+            });
+            Assert.IsFalse(api.CheckApiAvailabilityAsync().GetAwaiter().GetResult());
+
+            // FallbackTranslationService delegates to primary and handles null/exception safely
+            mockHttp.OnGetAsync = (url, timeout, ct) => Task.FromResult(new HttpResponse
+            {
+                IsSuccess = true,
+                StatusCode = 200,
+                Body = BuildMyMemoryJson("ok")
+            });
+            var fallbackWithPrimary = new FallbackTranslationService(api, localCatalog);
+            Assert.IsTrue(fallbackWithPrimary.CheckApiAvailabilityAsync().GetAwaiter().GetResult());
+
+            var fallbackWithoutPrimary = new FallbackTranslationService(null, localCatalog);
+            Assert.IsFalse(fallbackWithoutPrimary.CheckApiAvailabilityAsync().GetAwaiter().GetResult());
+        }
+
+        [Test]
+        public void MenuPresenter_RequestLanguageDropdownAsync_EnablesAllOnlineBlocksRemoteOfflineAndRespectsHideCancellation()
+        {
+            string i18nJson = LoadResourceDataJson("i18n_fallback.json");
+            var localCatalog = new LocalTranslationService(i18nJson);
+            bool offline = false;
+
+            var mockHttp = new MockHttpClient
+            {
+                OnGetAsync = (url, timeout, ct) => Task.FromResult(new HttpResponse
+                {
+                    IsSuccess = true,
+                    StatusCode = 200,
+                    Body = BuildMyMemoryJson("ok")
+                })
+            };
+
+            var apiTranslation = new ApiTranslationService(
+                localCatalog,
+                mockHttp,
+                new InMemoryTranslationCache(),
+                isOfflineProvider: () => offline);
+            var fallbackTranslation = new FallbackTranslationService(apiTranslation, localCatalog);
+
+            var view = new TrackingMenuView();
+            var presenter = new MenuPresenter(view, fallbackTranslation, () => { });
+            presenter.Show();
+            view.LoadingSequence.Clear();
+
+            // Online: enables all 10 languages, no warning banner
+            presenter.RequestLanguageDropdownAsync().GetAwaiter().GetResult();
+            Assert.AreEqual(1, view.OpenDropdownCalls);
+            Assert.AreEqual(SupportedLanguages.All.Count, view.LastEnabledLanguages.Count);
+            Assert.IsNull(view.LastStatusMessage);
+            Assert.IsFalse(view.LastStatusIsWarning);
+            CollectionAssert.AreEqual(new[] { true, false }, view.LoadingSequence);
+
+            // Offline: only local languages ("es", "en") and warning banner
+            offline = true;
+            view.LoadingSequence.Clear();
+            presenter.RequestLanguageDropdownAsync().GetAwaiter().GetResult();
+            Assert.AreEqual(2, view.OpenDropdownCalls);
+            CollectionAssert.AreEquivalent(new[] { SupportedLanguages.Spanish, SupportedLanguages.English }, view.LastEnabledLanguages);
+            Assert.IsTrue(view.LastStatusIsWarning);
+            Assert.AreEqual(fallbackTranslation.GetText("menu.offline_languages_only"), view.LastStatusMessage);
+            CollectionAssert.AreEqual(new[] { true, false }, view.LoadingSequence);
+            presenter.Dispose();
+
+            // Cancellation via Hide() while probe is pending suppresses dropdown open
+            var probeGate = new TaskCompletionSource<bool>();
+            var delayedService = new DelayedMockTranslationService(new TaskCompletionSource<bool>(), availabilityGate: probeGate);
+            var cancelView = new TrackingMenuView();
+            var cancelPresenter = new MenuPresenter(cancelView, delayedService, () => { });
+            cancelPresenter.Show();
+            cancelView.LoadingSequence.Clear();
+
+            Task pendingRequest = cancelPresenter.RequestLanguageDropdownAsync();
+            cancelPresenter.Hide();
+            probeGate.SetResult(true);
+            pendingRequest.GetAwaiter().GetResult();
+
+            Assert.AreEqual(0, cancelView.OpenDropdownCalls);
+            CollectionAssert.AreEqual(new[] { true, false }, cancelView.LoadingSequence);
+            Assert.IsNull(cancelView.LastStatusMessage);
+            cancelPresenter.Dispose();
         }
 
         [Test]

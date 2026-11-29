@@ -123,6 +123,7 @@ namespace IncrementalExplosions.Tests.EditMode
 
             public event Action OnNewGameClicked;
             public event Action OnContinueClicked;
+            public event Action OnLanguageDropdownRequested { add { } remove { } }
             public event Action<string> OnLanguageChanged;
             public event Action<float> OnMusicVolumeChanged;
             public event Action<float> OnSfxVolumeChanged;
@@ -131,6 +132,8 @@ namespace IncrementalExplosions.Tests.EditMode
             public void Hide() => IsVisible = false;
             public void SetContinueEnabled(bool enabled) { }
             public void SetLanguageLoading(bool isLoading) { }
+            public void SetLanguageStatusMessage(string message, bool isWarning = false) { }
+            public void OpenLanguageDropdown(IReadOnlyCollection<string> enabledLanguages) { }
 
             public void SetAudioVolumes(float musicVolume, float sfxVolume)
             {
