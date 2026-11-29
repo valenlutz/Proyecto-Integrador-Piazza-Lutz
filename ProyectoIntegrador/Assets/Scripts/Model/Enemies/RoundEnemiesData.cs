@@ -7,43 +7,22 @@ namespace IncrementalExplosions.Model
     {
         public const int MaxSimultaneousEnemies = 35;
 
-        private static readonly EnemyType[] OrderedTypes =
-        {
-            EnemyType.Basic,
-            EnemyType.Evasive,
-            EnemyType.Greedy,
-            EnemyType.Tank,
-            EnemyType.Ghost,
-            EnemyType.Fast,
-            EnemyType.Mimic,
-            EnemyType.Immolator,
-            EnemyType.ToothDecay,
-            EnemyType.Teleporter
-        };
-
         private readonly System.Random defaultRng;
+        private readonly List<Enemy> orderedPrototypes;
+        private readonly Dictionary<EnemyType, Enemy> prototypesByType;
+        private readonly Enemy fallbackPrototype;
 
-        public RoundEnemiesData(System.Random rng = null)
+        public RoundEnemiesData(System.Random rng = null, IEnumerable<Enemy> enemyPrototypes = null)
         {
             defaultRng = rng ?? new System.Random();
+            orderedPrototypes = EnemyFactory.BuildPrototypeList(enemyPrototypes);
+            orderedPrototypes.Sort((a, b) => a.UnlockRound.CompareTo(b.UnlockRound));
+            prototypesByType = EnemyFactory.BuildPrototypeMap(orderedPrototypes, out fallbackPrototype);
         }
 
         public int GetUnlockRound(EnemyType type)
         {
-            switch (type)
-            {
-                case EnemyType.Basic: return 1;
-                case EnemyType.Evasive: return 6;
-                case EnemyType.Greedy: return 11;
-                case EnemyType.Tank: return 16;
-                case EnemyType.Ghost: return 21;
-                case EnemyType.Fast: return 26;
-                case EnemyType.Mimic: return 31;
-                case EnemyType.Immolator: return 36;
-                case EnemyType.ToothDecay: return 41;
-                case EnemyType.Teleporter: return 46;
-                default: return 1;
-            }
+            return ResolvePrototype(type).UnlockRound;
         }
 
         public List<EnemyType> GetUnlockedTypes(int round)
@@ -51,11 +30,11 @@ namespace IncrementalExplosions.Model
             int clampedRound = Math.Max(1, round);
             var unlocked = new List<EnemyType>();
 
-            foreach (EnemyType type in OrderedTypes)
+            foreach (Enemy prototype in orderedPrototypes)
             {
-                if (GetUnlockRound(type) <= clampedRound)
+                if (prototype.UnlockRound <= clampedRound)
                 {
-                    unlocked.Add(type);
+                    unlocked.Add(prototype.Type);
                 }
             }
 
@@ -112,6 +91,11 @@ namespace IncrementalExplosions.Model
             }
 
             return counts;
+        }
+
+        private Enemy ResolvePrototype(EnemyType type)
+        {
+            return prototypesByType.TryGetValue(type, out Enemy prototype) ? prototype : fallbackPrototype;
         }
 
         private static EnemyType PickWeightedType(List<EnemyType> unlocked, int totalWeight, System.Random random)

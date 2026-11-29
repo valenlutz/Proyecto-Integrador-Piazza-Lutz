@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace IncrementalExplosions.Model
 {
@@ -6,29 +7,96 @@ namespace IncrementalExplosions.Model
     {
         private readonly RoundEnemiesData roundEnemiesData;
         private readonly System.Random defaultRng;
+        private readonly Dictionary<EnemyType, Enemy> prototypes;
+        private readonly Enemy fallbackPrototype;
 
-        public EnemyFactory(RoundEnemiesData roundEnemiesData = null, System.Random defaultRng = null)
+        public EnemyFactory(
+            RoundEnemiesData roundEnemiesData = null,
+            System.Random defaultRng = null,
+            IEnumerable<Enemy> enemyPrototypes = null)
         {
             this.defaultRng = defaultRng ?? new System.Random();
-            this.roundEnemiesData = roundEnemiesData ?? new RoundEnemiesData(this.defaultRng);
+            List<Enemy> prototypeList = BuildPrototypeList(enemyPrototypes);
+            this.roundEnemiesData = roundEnemiesData ?? new RoundEnemiesData(this.defaultRng, prototypeList);
+            prototypes = BuildPrototypeMap(prototypeList, out fallbackPrototype);
+        }
+
+        public static Enemy[] CreateDefaultPrototypes()
+        {
+            return new Enemy[]
+            {
+                new BasicEnemy(),
+                new EvasiveEnemy(),
+                new GreedyEnemy(),
+                new TankEnemy(),
+                new GhostEnemy(),
+                new FastEnemy(),
+                new MimicEnemy(),
+                new ImmolatorEnemy(),
+                new ToothDecayEnemy(),
+                new TeleporterEnemy()
+            };
+        }
+
+        internal static List<Enemy> BuildPrototypeList(IEnumerable<Enemy> enemyPrototypes)
+        {
+            IEnumerable<Enemy> source = enemyPrototypes ?? CreateDefaultPrototypes();
+            var list = new List<Enemy>();
+            foreach (Enemy prototype in source)
+            {
+                if (prototype == null)
+                {
+                    throw new ArgumentException("Enemy prototypes cannot contain null entries.", nameof(enemyPrototypes));
+                }
+
+                list.Add(prototype);
+            }
+
+            if (list.Count == 0)
+            {
+                throw new ArgumentException("At least one enemy prototype is required.", nameof(enemyPrototypes));
+            }
+
+            return list;
+        }
+
+        internal static Dictionary<EnemyType, Enemy> BuildPrototypeMap(
+            IReadOnlyList<Enemy> prototypeList,
+            out Enemy fallbackPrototype)
+        {
+            if (prototypeList == null || prototypeList.Count == 0)
+            {
+                throw new ArgumentException("At least one enemy prototype is required.", nameof(prototypeList));
+            }
+
+            var map = new Dictionary<EnemyType, Enemy>(prototypeList.Count);
+            fallbackPrototype = null;
+
+            foreach (Enemy prototype in prototypeList)
+            {
+                if (map.ContainsKey(prototype.Type))
+                {
+                    throw new ArgumentException($"Duplicate enemy prototype for type {prototype.Type}.", nameof(prototypeList));
+                }
+
+                map[prototype.Type] = prototype;
+                if (prototype.Type == EnemyType.Basic)
+                {
+                    fallbackPrototype = prototype;
+                }
+            }
+
+            if (fallbackPrototype == null)
+            {
+                fallbackPrototype = prototypeList[0];
+            }
+
+            return map;
         }
 
         public int GetBaseHealth(EnemyType type)
         {
-            switch (type)
-            {
-                case EnemyType.Basic: return 20;
-                case EnemyType.Evasive: return 30;
-                case EnemyType.Greedy: return 30;
-                case EnemyType.Tank: return 90;
-                case EnemyType.Ghost: return 40;
-                case EnemyType.Fast: return 20;
-                case EnemyType.Mimic: return 45;
-                case EnemyType.Immolator: return 40;
-                case EnemyType.ToothDecay: return 50;
-                case EnemyType.Teleporter: return 55;
-                default: return 20;
-            }
+            return ResolvePrototype(type).BaseHealth;
         }
 
         public int GetScaledHealth(EnemyType type, int round)
@@ -45,22 +113,7 @@ namespace IncrementalExplosions.Model
             int scaledHealth = GetScaledHealth(type, round);
             System.Random enemyRng = rng ?? defaultRng;
 
-            Enemy enemy;
-            switch (type)
-            {
-                case EnemyType.Basic: enemy = new BasicEnemy(scaledHealth, enemyRng); break;
-                case EnemyType.Evasive: enemy = new EvasiveEnemy(scaledHealth, enemyRng); break;
-                case EnemyType.Greedy: enemy = new GreedyEnemy(scaledHealth, enemyRng); break;
-                case EnemyType.Tank: enemy = new TankEnemy(scaledHealth, enemyRng); break;
-                case EnemyType.Ghost: enemy = new GhostEnemy(scaledHealth, enemyRng); break;
-                case EnemyType.Fast: enemy = new FastEnemy(scaledHealth, enemyRng); break;
-                case EnemyType.Mimic: enemy = new MimicEnemy(scaledHealth, enemyRng); break;
-                case EnemyType.Immolator: enemy = new ImmolatorEnemy(scaledHealth, enemyRng); break;
-                case EnemyType.ToothDecay: enemy = new ToothDecayEnemy(scaledHealth, enemyRng); break;
-                case EnemyType.Teleporter: enemy = new TeleporterEnemy(scaledHealth, enemyRng); break;
-                default: enemy = new BasicEnemy(scaledHealth, enemyRng); break;
-            }
-
+            Enemy enemy = ResolvePrototype(type).Create(scaledHealth, enemyRng);
             enemy.Position = position;
             if (applyVariation)
             {
@@ -68,6 +121,11 @@ namespace IncrementalExplosions.Model
             }
 
             return enemy;
+        }
+
+        private Enemy ResolvePrototype(EnemyType type)
+        {
+            return prototypes.TryGetValue(type, out Enemy prototype) ? prototype : fallbackPrototype;
         }
     }
 }
