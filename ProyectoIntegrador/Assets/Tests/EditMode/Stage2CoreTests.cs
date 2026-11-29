@@ -13,18 +13,24 @@ namespace IncrementalExplosions.Tests
         private class MockBasicEnemy : Enemy
         {
             public override EnemyType Type => EnemyType.Basic;
+            public override int BaseHealth => 20;
+            public override int UnlockRound => 1;
             public MockBasicEnemy(int health = 20, float speed = 1f) : base(health, speed) { }
 
+            public override Enemy Create(int health, System.Random rng = null) => new MockBasicEnemy(health, Speed);
             public override void Behaviour(GameManager gameManager) { }
         }
 
         private class MockGreedyEnemy : Enemy
         {
             public override EnemyType Type => EnemyType.Greedy;
+            public override int BaseHealth => 30;
+            public override int UnlockRound => 11;
             public override bool CanConsumeCoins => true;
 
             public MockGreedyEnemy(int health = 20, float speed = 2f) : base(health, speed) { }
 
+            public override Enemy Create(int health, System.Random rng = null) => new MockGreedyEnemy(health, Speed);
             public override void Behaviour(GameManager gameManager) { }
         }
 

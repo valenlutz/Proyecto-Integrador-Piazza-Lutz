@@ -656,6 +656,71 @@ namespace IncrementalExplosions.Tests
             Assert.AreEqual(detonationsBefore + 1, view.ImmolatorDetonationCalls);
         }
 
+        private sealed class CustomPrototypeEnemy : Enemy
+        {
+            public override EnemyType Type => EnemyType.Teleporter;
+            public override int BaseHealth => 77;
+            public override int UnlockRound => 3;
+
+            public CustomPrototypeEnemy(int health = 77, System.Random rng = null) : base(health, 2.0f, rng) { }
+
+            public override Enemy Create(int health, System.Random rng = null) => new CustomPrototypeEnemy(health, rng);
+            public override void Behaviour(GameManager gameManager) { }
+        }
+
+        [Test]
+        public void EnemyPrototypes_ExposeMetadataAndCreateIndependentInstances()
+        {
+            Enemy[] prototypes = EnemyFactory.CreateDefaultPrototypes();
+            Assert.AreEqual(10, prototypes.Length);
+
+            var rng = new System.Random(42);
+            foreach (Enemy prototype in prototypes)
+            {
+                int requestedHealth = prototype.BaseHealth + 13;
+                Enemy created = prototype.Create(requestedHealth, rng);
+
+                Assert.IsNotNull(created);
+                Assert.AreNotSame(prototype, created);
+                Assert.AreEqual(prototype.GetType(), created.GetType());
+                Assert.AreEqual(prototype.Type, created.Type);
+                Assert.AreEqual(requestedHealth, created.Health);
+                Assert.AreEqual(requestedHealth, created.MaxHealth);
+            }
+        }
+
+        [Test]
+        public void EnemyFactoryAndRoundData_SupportCustomPrototypesAndFallbackWithoutSwitch()
+        {
+            var customPrototypes = new Enemy[] { new CustomPrototypeEnemy() };
+            var customRoundData = new RoundEnemiesData(new System.Random(1), customPrototypes);
+            var customFactory = new EnemyFactory(customRoundData, new System.Random(1), customPrototypes);
+
+            Assert.AreEqual(3, customRoundData.GetUnlockRound(EnemyType.Teleporter));
+            Assert.AreEqual(0, customRoundData.GetUnlockedTypes(2).Count);
+            Assert.AreEqual(1, customRoundData.GetUnlockedTypes(3).Count);
+            Assert.AreEqual(77, customFactory.GetBaseHealth(EnemyType.Teleporter));
+
+            int expectedScaledHp = Mathf.RoundToInt(77 * (1f + (13 - 3) * 0.04f));
+            Enemy customCreated = customFactory.Create(EnemyType.Teleporter, new GridPos(4, 5), 13);
+            Assert.IsInstanceOf<CustomPrototypeEnemy>(customCreated);
+            Assert.AreEqual(expectedScaledHp, customCreated.Health);
+            Assert.AreEqual(new GridPos(4, 5), customCreated.Position);
+
+            // Unknown EnemyType falls back cleanly to BasicEnemy in default configuration
+            var defaultData = new RoundEnemiesData(new System.Random(2));
+            var defaultFactory = new EnemyFactory(defaultData, new System.Random(2));
+            EnemyType unknownType = (EnemyType)999;
+
+            Assert.AreEqual(1, defaultData.GetUnlockRound(unknownType));
+            Assert.AreEqual(20, defaultFactory.GetBaseHealth(unknownType));
+            Enemy fallbackCreated = defaultFactory.Create(unknownType, new GridPos(1, 1), 1);
+            Assert.IsInstanceOf<BasicEnemy>(fallbackCreated);
+
+            Assert.Throws<ArgumentException>(() => new RoundEnemiesData(enemyPrototypes: Array.Empty<Enemy>()));
+            Assert.Throws<ArgumentException>(() => new EnemyFactory(enemyPrototypes: Array.Empty<Enemy>()));
+        }
+
         private static Coin FindFirstCoinInNeighborhood(Board board, GridPos center)
         {
             for (int dx = -1; dx <= 1; dx++)
