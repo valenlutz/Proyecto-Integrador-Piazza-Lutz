@@ -1,0 +1,16 @@
+{
+    "name": "IncrementalExplosions.ViewContracts",
+    "rootNamespace": "IncrementalExplosions.ViewContracts",
+    "references": [
+        "IncrementalExplosions.Core"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

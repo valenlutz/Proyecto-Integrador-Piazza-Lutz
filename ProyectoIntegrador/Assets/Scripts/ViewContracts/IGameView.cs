@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using IncrementalExplosions.Model;
 
-namespace IncrementalExplosions.Presenters
+namespace IncrementalExplosions.ViewContracts
 {
     /// <summary>
     /// View contract for rendering the 20x20 factory board, HUD, and gameplay feedback.

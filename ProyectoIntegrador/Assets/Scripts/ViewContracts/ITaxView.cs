@@ -1,6 +1,6 @@
 using System;
 
-namespace IncrementalExplosions.Presenters
+namespace IncrementalExplosions.ViewContracts
 {
     /// <summary>
     /// View contract for the periodic factory tax audit modal (every 5 rounds).

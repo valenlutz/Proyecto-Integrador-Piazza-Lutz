@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 
-namespace IncrementalExplosions.Presenters
+namespace IncrementalExplosions.ViewContracts
 {
     /// <summary>
     /// View contract for the main menu screen (New Game, Continue, and Language switcher).

@@ -1,6 +1,6 @@
 using System;
 
-namespace IncrementalExplosions.Presenters
+namespace IncrementalExplosions.ViewContracts
 {
     /// <summary>
     /// View contract for the in-round pause modal (Resume, Restart, Main Menu).

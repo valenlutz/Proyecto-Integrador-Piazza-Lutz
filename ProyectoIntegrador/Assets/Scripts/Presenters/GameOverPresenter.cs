@@ -1,5 +1,6 @@
 using System;
 using IncrementalExplosions.Services;
+using IncrementalExplosions.ViewContracts;
 
 namespace IncrementalExplosions.Presenters
 {

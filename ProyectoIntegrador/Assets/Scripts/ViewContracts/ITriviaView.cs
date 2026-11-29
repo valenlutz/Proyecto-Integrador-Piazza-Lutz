@@ -1,7 +1,7 @@
 using System;
 using IncrementalExplosions.Services;
 
-namespace IncrementalExplosions.Presenters
+namespace IncrementalExplosions.ViewContracts
 {
     /// <summary>
     /// View contract for the between-rounds trivia challenge modal.

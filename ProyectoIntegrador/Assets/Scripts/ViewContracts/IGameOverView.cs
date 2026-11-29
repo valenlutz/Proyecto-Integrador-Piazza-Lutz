@@ -1,6 +1,6 @@
 using System;
 
-namespace IncrementalExplosions.Presenters
+namespace IncrementalExplosions.ViewContracts
 {
     /// <summary>
     /// View contract for the end-of-run outcome modal (Victory at round 50 or Bankruptcy).

@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using IncrementalExplosions.Model;
 using IncrementalExplosions.Services;
+using IncrementalExplosions.ViewContracts;
 
 namespace IncrementalExplosions.Presenters
 {

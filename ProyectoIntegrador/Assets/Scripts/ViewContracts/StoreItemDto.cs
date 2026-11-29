@@ -1,6 +1,6 @@
 using IncrementalExplosions.Model;
 
-namespace IncrementalExplosions.Presenters
+namespace IncrementalExplosions.ViewContracts
 {
     /// <summary>
     /// Immutable view-model entry representing a single store upgrade row.

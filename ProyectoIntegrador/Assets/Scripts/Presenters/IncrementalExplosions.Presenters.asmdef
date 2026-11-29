@@ -1,0 +1,17 @@
+{
+    "name": "IncrementalExplosions.Presenters",
+    "rootNamespace": "IncrementalExplosions.Presenters",
+    "references": [
+        "IncrementalExplosions.Core",
+        "IncrementalExplosions.ViewContracts"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}
