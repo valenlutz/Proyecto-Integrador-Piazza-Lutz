@@ -62,6 +62,16 @@ namespace IncrementalExplosions.Services
             return Task.CompletedTask;
         }
 
+        public Task<bool> CheckApiAvailabilityAsync(CancellationToken ct = default)
+        {
+            if (ct.IsCancellationRequested)
+            {
+                return Task.FromCanceled<bool>(ct);
+            }
+
+            return Task.FromResult(false);
+        }
+
         public string GetText(string key)
         {
             return GetTextForLanguage(key, CurrentLanguage);

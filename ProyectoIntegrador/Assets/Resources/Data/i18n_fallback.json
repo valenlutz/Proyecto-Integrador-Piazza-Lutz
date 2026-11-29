@@ -46,6 +46,16 @@
       "en": "Translating..."
     },
     {
+      "key": "menu.checking_connection",
+      "es": "Comprobando conexión...",
+      "en": "Checking connection..."
+    },
+    {
+      "key": "menu.offline_languages_only",
+      "es": "Sin conexión a internet — solo idiomas locales disponibles",
+      "en": "No internet connection — only local languages available"
+    },
+    {
       "key": "hud.round",
       "es": "RONDA {0}",
       "en": "ROUND {0}"

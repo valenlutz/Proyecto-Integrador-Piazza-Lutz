@@ -14,6 +14,8 @@ namespace IncrementalExplosions.Services
 
         Task SetLanguageAsync(string languageCode, CancellationToken ct = default);
 
+        Task<bool> CheckApiAvailabilityAsync(CancellationToken ct = default);
+
         string GetText(string key);
 
         Task<string[]> TranslateTextsAsync(

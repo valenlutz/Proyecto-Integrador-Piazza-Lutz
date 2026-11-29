@@ -30,6 +30,29 @@ namespace IncrementalExplosions.Services
             _usingPrimary = false;
         }
 
+        public async Task<bool> CheckApiAvailabilityAsync(CancellationToken ct = default)
+        {
+            ct.ThrowIfCancellationRequested();
+
+            if (_primary == null)
+            {
+                return false;
+            }
+
+            try
+            {
+                return await _primary.CheckApiAvailabilityAsync(ct);
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
+
         public async Task SetLanguageAsync(string languageCode, CancellationToken ct = default)
         {
             ct.ThrowIfCancellationRequested();

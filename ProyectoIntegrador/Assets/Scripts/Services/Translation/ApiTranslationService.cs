@@ -42,6 +42,7 @@ namespace IncrementalExplosions.Services
     {
         public const string DefaultApiBaseUrl = "https://api.mymemory.translated.net/get";
         public const float DefaultTimeoutSeconds = 3f;
+        public const float DefaultAvailabilityProbeTimeoutSeconds = 2f;
         public const int MaxChunkChars = 420;
         public const string CacheKeyPrefix = "IE_WONKA_I18N_V1_";
 
@@ -74,6 +75,43 @@ namespace IncrementalExplosions.Services
             _apiBaseUrl = string.IsNullOrWhiteSpace(apiBaseUrl) ? DefaultApiBaseUrl : apiBaseUrl.Trim();
             _timeoutSeconds = Math.Max(1f, timeoutSeconds);
             _isOfflineProvider = isOfflineProvider;
+        }
+
+        public async Task<bool> CheckApiAvailabilityAsync(CancellationToken ct = default)
+        {
+            ct.ThrowIfCancellationRequested();
+
+            if ((_isOfflineProvider != null && _isOfflineProvider()) || string.IsNullOrWhiteSpace(_apiBaseUrl))
+            {
+                return false;
+            }
+
+            float probeTimeout = Math.Min(_timeoutSeconds, DefaultAvailabilityProbeTimeoutSeconds);
+            string url = BuildQueryUrl("ok", SupportedLanguages.English + "|" + SupportedLanguages.Spanish);
+
+            HttpResponse response;
+            try
+            {
+                response = await _httpClient.GetAsync(url, probeTimeout, ct);
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                throw;
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+
+            ct.ThrowIfCancellationRequested();
+
+            if (response == null || response.IsTimeout || !response.IsSuccess || string.IsNullOrWhiteSpace(response.Body))
+            {
+                return false;
+            }
+
+            MyMemoryResponseDto dto = DeserializeMyMemoryResponse(response.Body);
+            return dto != null && dto.responseStatus == 200;
         }
 
         public async Task SetLanguageAsync(string languageCode, CancellationToken ct = default)

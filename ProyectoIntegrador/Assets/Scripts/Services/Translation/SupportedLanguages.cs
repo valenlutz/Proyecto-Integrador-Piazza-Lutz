@@ -126,5 +126,17 @@ namespace IncrementalExplosions.Services
 
             return "ES";
         }
+
+        public static bool IsLocalLanguage(string code)
+        {
+            if (!IsSupported(code))
+            {
+                return false;
+            }
+
+            string normalized = NormalizeLanguageCode(code);
+            return string.Equals(normalized, Spanish, StringComparison.Ordinal)
+                || string.Equals(normalized, English, StringComparison.Ordinal);
+        }
     }
 }
