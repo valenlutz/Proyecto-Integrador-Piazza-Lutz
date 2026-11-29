@@ -11,8 +11,11 @@ namespace IncrementalExplosions.Presenters
     /// </summary>
     public class GamePresenter : IDisposable
     {
+        public const float NewEnemyPopupDurationSeconds = 2.0f;
+
         private readonly GameManager _gameManager;
         private readonly IGameView _view;
+        private readonly ITranslationService _translationService;
         private readonly LocalizationSubscription _localization;
         private readonly Action _onPauseRequested;
         private readonly IAudioService _audio;
@@ -28,6 +31,7 @@ namespace IncrementalExplosions.Presenters
         {
             _gameManager = gameManager ?? throw new ArgumentNullException(nameof(gameManager));
             _view = view ?? throw new ArgumentNullException(nameof(view));
+            _translationService = translationService;
             _onPauseRequested = onPauseRequested;
             _audio = audioService ?? NullAudioService.Instance;
 
@@ -38,6 +42,7 @@ namespace IncrementalExplosions.Presenters
             _gameManager.OnCoinDestroyedEvent += HandleCoinDestroyed;
             _gameManager.OnEnemyDamaged += HandleEnemyDamaged;
             _gameManager.OnEnemyKilledEvent += HandleEnemyKilled;
+            _gameManager.OnRoundStarted += HandleRoundStarted;
             _gameManager.OnRoundEnded += HandleRoundEnded;
             _view.OnPauseClicked += HandlePauseClicked;
             _localization = new LocalizationSubscription(translationService, ts => _view.UpdateTexts(ts.GetText));
@@ -96,6 +101,7 @@ namespace IncrementalExplosions.Presenters
             _gameManager.OnCoinDestroyedEvent -= HandleCoinDestroyed;
             _gameManager.OnEnemyDamaged -= HandleEnemyDamaged;
             _gameManager.OnEnemyKilledEvent -= HandleEnemyKilled;
+            _gameManager.OnRoundStarted -= HandleRoundStarted;
             _gameManager.OnRoundEnded -= HandleRoundEnded;
             _view.OnPauseClicked -= HandlePauseClicked;
             _localization.Dispose();
@@ -178,6 +184,27 @@ namespace IncrementalExplosions.Presenters
             }
 
             _audio.PlayEnemyKilled(enemy.Type);
+        }
+
+        private void HandleRoundStarted(int round)
+        {
+            if (_disposed)
+            {
+                return;
+            }
+
+            var newlyUnlocked = _gameManager.RoundEnemiesData.GetNewlyUnlockedTypes(round);
+            Func<string, string> translate = _translationService != null
+                ? (Func<string, string>)_translationService.GetText
+                : null;
+
+            for (int i = 0; i < newlyUnlocked.Count; i++)
+            {
+                EnemyType type = newlyUnlocked[i];
+                string enemyName = EnemyCatalogText.GetName(type, translate);
+                string description = EnemyCatalogText.GetDescription(type, translate);
+                _view.ShowNewEnemyPopup(type, enemyName, description, NewEnemyPopupDurationSeconds);
+            }
         }
 
         private void HandleRoundEnded(int round)

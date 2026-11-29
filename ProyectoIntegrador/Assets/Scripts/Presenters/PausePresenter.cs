@@ -14,6 +14,7 @@ namespace IncrementalExplosions.Presenters
         private readonly IPauseView _view;
         private readonly Action _onRestartRequested;
         private readonly Action _onMainMenuRequested;
+        private readonly Action _onTutorialRequested;
         private readonly LocalizationSubscription _localization;
         private readonly IAudioService _audio;
         private bool _disposed;
@@ -26,17 +27,20 @@ namespace IncrementalExplosions.Presenters
             Action onRestartRequested,
             Action onMainMenuRequested,
             ITranslationService translationService = null,
-            IAudioService audioService = null)
+            IAudioService audioService = null,
+            Action onTutorialRequested = null)
         {
             _gameManager = gameManager ?? throw new ArgumentNullException(nameof(gameManager));
             _view = view ?? throw new ArgumentNullException(nameof(view));
             _onRestartRequested = onRestartRequested ?? throw new ArgumentNullException(nameof(onRestartRequested));
             _onMainMenuRequested = onMainMenuRequested ?? throw new ArgumentNullException(nameof(onMainMenuRequested));
+            _onTutorialRequested = onTutorialRequested;
             _audio = audioService ?? NullAudioService.Instance;
 
             _view.OnResumeClicked += HandleResumeClicked;
             _view.OnRestartClicked += HandleRestartClicked;
             _view.OnMainMenuClicked += HandleMainMenuClicked;
+            _view.OnTutorialClicked += HandleTutorialClicked;
             _view.OnMusicVolumeChanged += HandleMusicVolumeChanged;
             _view.OnSfxVolumeChanged += HandleSfxVolumeChanged;
             _gameManager.OnRoundEnded += HandleRoundLifecycleChanged;
@@ -110,6 +114,7 @@ namespace IncrementalExplosions.Presenters
             _view.OnResumeClicked -= HandleResumeClicked;
             _view.OnRestartClicked -= HandleRestartClicked;
             _view.OnMainMenuClicked -= HandleMainMenuClicked;
+            _view.OnTutorialClicked -= HandleTutorialClicked;
             _view.OnMusicVolumeChanged -= HandleMusicVolumeChanged;
             _view.OnSfxVolumeChanged -= HandleSfxVolumeChanged;
             _gameManager.OnRoundEnded -= HandleRoundLifecycleChanged;
@@ -158,6 +163,18 @@ namespace IncrementalExplosions.Presenters
             _view.Hide();
             _gameManager.StopRound();
             _onMainMenuRequested();
+        }
+
+        private void HandleTutorialClicked()
+        {
+            if (_disposed || _onTutorialRequested == null)
+            {
+                return;
+            }
+
+            _audio.PlayUiClick();
+            _view.Hide();
+            _onTutorialRequested();
         }
 
         private void HandleMusicVolumeChanged(float volume)
