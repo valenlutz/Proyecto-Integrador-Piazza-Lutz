@@ -1,6 +1,6 @@
 # Plan de Implementación Actualizado — *Incremental Explosions* (Wonka Edition)
 
-> **Propósito del documento:** Copia actualizada de [`docs/IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md) que documenta el estado real e integral de la arquitectura y del código tras las refactorizaciones de pureza/SOLID/polimorfismo, el sistema de persistencia (Etapa 7), el proxy de Gemini en Cloudflare Workers, el motor de popups en mundo + audio (CC-BY 4.0 + SFX) y las correcciones de interfaz y balance.
+> **Propósito del documento:** Copia actualizada de [`docs/IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md) que documenta el estado real e integral de la arquitectura y del código tras las refactorizaciones de pureza/SOLID/polimorfismo (incluyendo `IEntityVisitor` y jerarquía polimórfica de `Enemy`), el sistema de persistencia (Etapa 7), la verificación real de conexión para traducción con bloqueo offline de idiomas, el proxy de Gemini en Cloudflare Workers, el motor de popups en mundo + audio (CC-BY 4.0 + SFX) y las correcciones de interfaz y balance.
 >
 > **Convención de idioma en código:** 100% de los namespaces, clases, enums, interfaces, métodos, propiedades, variables y tests en **inglés**. Los textos visibles al usuario usan claves de localización (ES/EN por defecto + traducción dinámica a 10 idiomas).
 
@@ -35,8 +35,9 @@
      - `IEntryRule` / `SolidBodyEntryRule`: evita superposición entre entidades con `BlocksMovement == true` (`Player`, `Enemy`).
      - `ICollisionResolver`: implementado con referencias fuertemente tipadas en `ExplosionCollision(Explosion)` y `CoinCollision(Coin)` (cero *downcasting* inseguro).
      - `Enemy.TakeDamage(...)` retorna `int` con el daño real aplicado; `ExplosionCollision` solo dispara `NotifyEnemyDamaged(pos, damage, isCritical)` cuando `dealt > 0`.
-8. **10 Enemigos (1 nuevo cada 5 rondas: R1, R6, R11, R16, R21, R26, R31, R36, R41, R46):**
-   - `Basic`, `Evasive`, `Greedy`, `Tank`, `Ghost`, `Fast`, `Mimic`, `Immolator`, `ToothDecay`, `Teleporter`. `Enemy.Type` es `abstract` para obligar a cada subtipo a declararse explícitamente.
+8. **10 Enemigos Polimórficos (1 nuevo cada 5 rondas: R1, R6, R11, R16, R21, R26, R31, R36, R41, R46):**
+   - `Basic`, `Evasive`, `Greedy`, `Tank`, `Ghost`, `Fast`, `Mimic`, `Immolator`, `ToothDecay`, `Teleporter`.
+   - **`Enemy` encapsula metadatos y creación por polimorfismo:** define `abstract EnemyType Type`, `abstract int BaseHealth`, `abstract int UnlockRound` y `abstract Enemy Create(int health, System.Random rng = null)`, implementados en las 10 subclases junto a su constante `DefaultHealth`. `EnemyFactory` y `RoundEnemiesData` operan sin ningún `switch` sobre `EnemyType` ni arrays estáticos duplicados, utilizando un catálogo de prototipos `Enemy` indexado en `Dictionary<EnemyType, Enemy>` con inyección opcional `enemyPrototypes` y fallback seguro a `BasicEnemy`.
 9. **Economía, Flujo de Ronda Inmutable y Protección contra Overflow:**
    - Ronda base `20s` (`+3s` por nivel de `Time`). El comportamiento al expirar el reloj de ronda se configura en construcción mediante el enum inmutable **`RoundEndBehavior`** (`AutoAdvance`, `WaitAndSettle`, `WaitAndDeferSettlement`), eliminando los flags mutables `AutoAdvanceOnRoundEnd` y `DeferEarningsSettlement`. `RoundHubPresenter` valida en su constructor que `GameManager.RoundEndBehavior` coincida con la presencia/ausencia de `TriviaPresenter`.
    - Moneda del juego (`WonkaUiFactory.CurrencySymbol = "₩"`): `Bronze` (`5 ₩`), `Silver` (`15 ₩`), `Gold` (`50 ₩`), `GoldenTicket` (`100 ₩` con 1% fijo).
@@ -45,7 +46,8 @@
 10. **Servicios Externos con Fallback y Proxy Serverless:**
     - `ITriviaService` expone `bool HandlesTranslation` (eliminando el chequeo de tipo concreto `_fallback is LocalJsonTriviaService` en `FallbackTriviaService`).
     - Proxy Cloudflare Workers desplegado en `https://wonka-trivia-proxy.iap-wonka.workers.dev` (`proxy-example/wrangler.toml`, secret `GEMINI_API_KEY`, configurado en `GameConfig.asset` con `useInspectorApiOverrides = false` en `SampleScene.unity`): usa modelo **`gemini-3.1-flash-lite`** con `thinkingConfig: { thinkingLevel: "minimal" }` y `maxOutputTokens: 256` para baja latencia, **20 `SUBTOPICS` aleatorios**, semilla de variación, regla anti-cliché (`temperature: 1.1`) y mezcla Fisher-Yates de las 4 opciones en servidor (`cloudflare-worker.js` y `vercel-api-trivia.js`).
-    - `LocalJsonTriviaService` (`60` preguntas 1–50 ES/EN) + `SupportedLanguages` (`10` idiomas) + `ApiTranslationService` (MyMemory `<= 420` chars con fallback individual e integridad de placeholders) + `FallbackTranslationService`.
+    - `LocalJsonTriviaService` (`60` preguntas 1–50 ES/EN) + `SupportedLanguages` (`10` idiomas, con `IsLocalLanguage` para `es`/`en`) + `ApiTranslationService` (MyMemory `<= 420` chars con fallback individual e integridad de placeholders) + `FallbackTranslationService`.
+    - **Verificación real de conexión y bloqueo offline en selector de idioma:** antes de abrir el desplegable en `UnityMenuView`, `OnLanguageDropdownRequested` dispara `MenuPresenter.RequestLanguageDropdownAsync()`, que ejecuta `ITranslationService.CheckApiAvailabilityAsync(ct)` (`ApiTranslationService` realiza una sonda HTTP `GET` con timeout acotado `<= 2s` validando `responseStatus == 200`, y retorna `false` con 0 peticiones si `_isOfflineProvider()` es `true`; `FallbackTranslationService` delega al primario; `LocalTranslationService` retorna `false`). Si no hay conexión, `UnityMenuView.OpenLanguageDropdown(...)` habilita únicamente `es` y `en`, deshabilita/atenúa los 8 idiomas remotos y muestra el aviso `menu.offline_languages_only` (`menu.checking_connection` durante la sonda), con cancelación segura en `Hide()`, `Show()`, `SwitchLanguageAsync()` y `Dispose()`.
 11. **Persistencia (`ISaveStorage` / `LocalStorage` en `Infrastructure`):**
     - Guardado automático al inicio de cada ronda (`CurrentRound`, `Balance`, `NextTaxAmount`, 5 niveles de mejoras, `LanguageCode`) bajo `"IE_WONKA_SAVE_V1"` e idioma en `"IE_WONKA_LANG_V1"`, con borrado automático en Victoria, Bancarrota o Nueva Partida.
 12. **Popups en Mundo, Juice Visual, Fix de Outline UI y Sistema de Audio:**
@@ -86,7 +88,7 @@ ProyectoIntegrador/Assets/
 │   │   └── GameConfig.asset                    # URL proxy Cloudflare Workers, timeouts, SimulateOffline
 │   └── Data/
 │       ├── trivia_bank.json                    # 60 preguntas locales (ES/EN, dificultad 1..50)
-│       └── i18n_fallback.json                  # Catálogo ES/EN completo (incluye pause.*, hud.crit, audio)
+│       └── i18n_fallback.json                  # Catálogo ES/EN completo (incluye pause.*, hud.crit, audio, menu.checking_connection, menu.offline_languages_only)
 ├── Scenes/
 │   └── SampleScene.unity                       # Escena principal configurada en WebGL Build Settings
 ├── Sprites/
@@ -123,13 +125,13 @@ ProyectoIntegrador/Assets/
     │   │   ├── ExplosionCollision.cs           # Tipado fuerte + DestroyBrittleCoinIfPresent
     │   │   └── CoinCollision.cs
     │   ├── Enemies/
-    │   │   ├── Enemy.cs                        # abstract EnemyType Type; TakeDamage retorna int
+    │   │   ├── Enemy.cs                        # abstract Type, BaseHealth, UnlockRound, Create; TakeDamage retorna int
     │   │   ├── EnemyType.cs
     │   │   ├── IEnemyFactory.cs
-    │   │   ├── EnemyFactory.cs
+    │   │   ├── EnemyFactory.cs                 # Catálogo de prototipos Dictionary<EnemyType, Enemy> sin switch
     │   │   ├── IWaveSpawner.cs
     │   │   ├── WaveSpawner.cs
-    │   │   ├── RoundEnemiesData.cs
+    │   │   ├── RoundEnemiesData.cs             # Ordenación por UnlockRound desde prototipos sin switch
     │   │   └── Types/ (BasicEnemy, EvasiveEnemy, GreedyEnemy, TankEnemy, GhostEnemy,
     │   │               FastEnemy, MimicEnemy, ImmolatorEnemy, ToothDecayEnemy, TeleporterEnemy)
     │   ├── Economy/
@@ -162,14 +164,14 @@ ProyectoIntegrador/Assets/
     │   │   ├── GeminiTriviaService.cs
     │   │   └── FallbackTriviaService.cs
     │   └── Translation/
-    │       ├── ITranslationService.cs
-    │       ├── SupportedLanguages.cs
+    │       ├── ITranslationService.cs          # Expone CheckApiAvailabilityAsync(CancellationToken)
+    │       ├── SupportedLanguages.cs           # 10 idiomas + IsLocalLanguage (es/en)
     │       ├── LocalTranslationService.cs
-    │       ├── ApiTranslationService.cs
-    │       └── FallbackTranslationService.cs
+    │       ├── ApiTranslationService.cs        # Sonda HTTP <= 2s de disponibilidad + batch MyMemory
+    │       └── FallbackTranslationService.cs   # Delega CheckApiAvailabilityAsync en _primary
     ├── Presenters/
     │   ├── LocalizationSubscription.cs         # Suscripción i18n compartida IDisposable
-    │   ├── IMenuView.cs / MenuPresenter.cs
+    │   ├── IMenuView.cs / MenuPresenter.cs     # OnLanguageDropdownRequested, sonda async con cancelación y bloqueo offline
     │   ├── IGameView.cs / GamePresenter.cs
     │   ├── IPauseView.cs / PausePresenter.cs
     │   ├── ITriviaView.cs / TriviaPresenter.cs # Máquina de estados TriviaPhase + idempotencia
@@ -199,7 +201,7 @@ ProyectoIntegrador/Assets/
         ├── GameBootstrapper.cs
         ├── GameLoopExecute.cs
         ├── InputView.cs
-        ├── UnityMenuView.cs
+        ├── UnityMenuView.cs                    # Selector con atenuación/bloqueo offline y banner de estado/advertencia
         ├── UnityGameView.cs                    # RenderBoard vía EntityVisualVisitor + cámara shake
         ├── UnityPauseView.cs
         ├── UnityTriviaView.cs
@@ -212,10 +214,10 @@ Tests/EditMode/
 ├── CollisionSystemTests.cs                     # Colisiones desacopladas de GameManager + cruz compartida
 ├── RoundPresentersTests.cs                     # Idempotencia Trivia/Tax + validación RoundEndBehavior
 ├── Stage2CoreTests.cs
-├── Stage3EnemyTests.cs
+├── Stage3EnemyTests.cs                         # Incluye prototipos polimórficos, custom injection y fallback
 ├── Stage4EconomyTests.cs                       # Incluye saturación de costos y bloqueo de débito negativo
 ├── Stage5LocalServicesAndFlowTests.cs
-├── Stage6ApiServicesTests.cs
+├── Stage6ApiServicesTests.cs                   # Incluye sonda CheckApiAvailabilityAsync, bloqueo offline y cancelación Hide()
 ├── Stage7PersistenceTests.cs
 └── WorldPopupAndAudioTests.cs                  # Cobertura de WorldPopupMath, AudioSelectionMath y presenters audio
 ```
@@ -245,7 +247,9 @@ Tests/EditMode/
 - **`ICollisionResolver`:** implementado por **`ExplosionCollision(Explosion)`** (incluye helper estático `DestroyBrittleCoinIfPresent`) y **`CoinCollision(Coin)`**.
 
 ### 3.3. `Model.Enemies`
-- **`Enemy`:** `public abstract EnemyType Type { get; }`; `TakeDamage(...)` retorna `int` con el daño real aplicado (`0` si invulnerable/muerto).
+- **`Enemy`:** define contrato polimórfico `public abstract EnemyType Type { get; }`, `public abstract int BaseHealth { get; }`, `public abstract int UnlockRound { get; }` y `public abstract Enemy Create(int health, System.Random rng = null);`; `TakeDamage(...)` retorna `int` con el daño real aplicado (`0` si invulnerable/muerto). Cada una de las 10 subclases define `public const int DefaultHealth` e implementa su construcción y metadatos.
+- **`EnemyFactory`:** expone `CreateDefaultPrototypes()`, `BuildPrototypeList(...)` y `BuildPrototypeMap(...)` con validación contra nulos, listas vacías o tipos duplicados; constructor admite `IEnumerable<Enemy> enemyPrototypes = null`; resuelve `GetBaseHealth` y `Create` vía `Dictionary<EnemyType, Enemy>` con fallback a `BasicEnemy` (0 `switch`).
+- **`RoundEnemiesData`:** constructor admite `IEnumerable<Enemy> enemyPrototypes = null`; ordena prototipos por `UnlockRound` ascendente y resuelve `GetUnlockRound` y `GetUnlockedTypes` mediante catálogo polimórfico (sin array estático `OrderedTypes` ni `switch`).
 - **`ToothDecayEnemy`:** en `MarkCellCoinsBrittle`, invoca `entity.MarkBrittle()` sin `is Coin`.
 - **`IWaveSpawner` / `WaveSpawner`:** cola `pendingWaveSpawns` y temporizador de spawn por oleada desacoplados de `GameManager`.
 
@@ -259,10 +263,16 @@ Tests/EditMode/
 ### 3.5. `Services` e `Infrastructure`
 - **`ITextResourceLoader` / `UnityTextResourceLoader`:** abstrae `Resources.Load<TextAsset>` para que `LocalJsonTriviaService` y `LocalTranslationService` sigan en `Core` puro.
 - **`ITriviaService`:** agrega `bool HandlesTranslation { get; }` para eliminar chequeos concretos en `FallbackTriviaService`.
+- **`ITranslationService` / `SupportedLanguages` / `i18n_fallback.json`:**
+  - `ITranslationService.CheckApiAvailabilityAsync(CancellationToken ct = default)` implementado por `ApiTranslationService` (`DefaultAvailabilityProbeTimeoutSeconds = 2f`, sonda HTTP `GET` sin red si `_isOfflineProvider()` es `true`), `FallbackTranslationService` (delega al primario capturando errores/timeouts) y `LocalTranslationService` (`false`).
+  - `SupportedLanguages.IsLocalLanguage(string)` identifica `es` y `en` como idiomas locales disponibles offline.
+  - `i18n_fallback.json` incorpora `menu.checking_connection` y `menu.offline_languages_only` en ES/EN.
 - **`Services/Audio/` + `Infrastructure/Audio/`:** `IAudioService`, `NullAudioService`, `MusicContext`, `CoinTierResolver`, `AudioSelectionMath`, `IAudioPreferencesStorage`, `PlayerPrefsAudioPreferencesStorage`.
 
 ### 3.6. `Presenters` y `Views`
 - **Presentadores de ronda separados por SRP:** `TriviaPresenter` (`TriviaPhase` + `OnTriviaAnswerEvaluated`), `StorePresenter`, `TaxPresenter` y coordinador `RoundHubPresenter` (`RoundHubPhase`), validando `RoundEndBehavior` en frontera.
+- **`IMenuView` / `MenuPresenter`:** agrega `SetLanguageStatusMessage(string message, bool isWarning = false)`, `OpenLanguageDropdown(IReadOnlyCollection<string> enabledLanguages)` y evento `OnLanguageDropdownRequested`; `MenuPresenter.RequestLanguageDropdownAsync()` ejecuta el chequeo async, habilita los 10 idiomas online o solo `es`/`en` offline mostrando aviso, y cancela la sonda vía `CancellationTokenSource` en `Hide()`, `Show()`, `SwitchLanguageAsync()` y `Dispose()`.
+- **`UnityMenuView`:** `ToggleDropdown()` solicita apertura vía `OnLanguageDropdownRequested`; `OpenLanguageDropdown(...)` deshabilita y atenúa (`DisabledRowColor`/`DisabledLabelColor`) los botones de idiomas remotos sin conexión, y `RefreshLanguageStatus()` renderiza mensajes informativos o de advertencia.
 - **`LocalizationSubscription`:** unifica suscripción/desuscripción y aplicación inicial de `ITranslationService.OnLanguageChanged` en los 7 presentadores localizados.
 - **`ExecutePresenter` / `InputPresenter`:** eliminan `RefreshView()` redundante (todo estado cambia por `OnStateChanged`).
 - **`UnityGameView`:** renderiza entidades mediante `EntityVisualVisitor` + `WonkaProceduralSpriteCatalog` + `WorldPopupController` (con cámara micro-shake y sin textos duplicados ni chequeos `is` sobre entidades).
@@ -282,11 +292,11 @@ Tests/EditMode/
 ## 5. Criterios de Aceptación y Estado de Verificación
 
 - [x] **Pureza de `Core`:** `IncrementalExplosions.Core.asmdef` con `"noEngineReferences": true` y validado en `CorePurityTests`.
-- [x] **Desacoplamiento SOLID y Polimorfismo:** `GameManager`, `RoundHubPresenter`, colisiones, `Board.SpawnEntity`, `ToothDecayEnemy`, `FallbackTriviaService` y `UnityGameView` operan sin acoplamientos circulares ni chequeos explícitos `is <TipoConcreto>`.
+- [x] **Desacoplamiento SOLID y Polimorfismo:** `GameManager`, `RoundHubPresenter`, colisiones, `Board.SpawnEntity`, `ToothDecayEnemy`, `Enemy` / `EnemyFactory` / `RoundEnemiesData` (0 `switch` sobre `EnemyType`), `FallbackTriviaService` y `UnityGameView` operan sin acoplamientos circulares ni chequeos explícitos `is <TipoConcreto>`.
 - [x] **Economía y seguridad de frontera:** saturación a `int.MaxValue` en `StoreManager`/`TaxManager`, protección contra overflow en `PlayerStatsCalculator`, bloqueo de débito negativo en `Player.TryDebit` e idempotencia en `TriviaPresenter`/`TaxPresenter`.
-- [x] **Proxy Gemini productivo y fallback offline:** proxy desplegado en Cloudflare Workers con `gemini-3.1-flash-lite`, subtemas diversos y mezcla server-side + banco local `60` preguntas y 10 idiomas.
+- [x] **Proxy Gemini productivo, fallback offline y selector de idioma:** proxy desplegado en Cloudflare Workers con `gemini-3.1-flash-lite`, subtemas diversos y mezcla server-side + banco local `60` preguntas + sonda HTTP real (`<= 2s`) en `CheckApiAvailabilityAsync` que bloquea los 8 idiomas remotos y muestra aviso cuando no hay conexión.
 - [x] **Popups en mundo, audio CC-BY 4.0 y persistencia (Etapa 7):** `LocalStorage`, `WorldPopupController`, `UnityAudioService`, sliders sincronizados y fix visual de `Outline` integrados.
-- [ ] **Re-ejecución EditMode tras refactor de polimorfismo:** la suite pasó **`78/78` (`RESULT=Passed`)** sobre el commit de merge `3b42a90`; falta ejecutar nuevamente el Test Runner de Unity tras la refactorización final de `IEntityVisitor` / `Board.SpawnEntity` / `HandlesTranslation` (bloqueada por CLI mientras el Editor está abierto).
+- [x] **Suite EditMode verificada al 100%:** **`82/82` (`RESULT=Passed TOTAL=82 PASSED=82 FAILED=0 SKIPPED=0`, `EXIT=0`)** tras los refactors de polimorfismo (`IEntityVisitor` y jerarquía `Enemy`) y la verificación offline de idiomas.
 
 ---
 
@@ -297,7 +307,8 @@ Tests/EditMode/
 | **Asamblajes y `UnityEngine`** | `Core` permitía `Vector2Int`/`JsonUtility`; `GameConfig`, `UnityHttpClient`, `PlayerPrefsTranslationCache` y `LocalStorage` dentro de `Core`. | `"noEngineReferences": true` en `Core.asmdef`; `GridPos` + `IGameConfig`/`GameSettings` + `ITextResourceLoader`; adaptadores movidos a `Infrastructure.asmdef`. |
 | **Orquestación de combate** | `GameManager` monolítico con `SetDebugRoundDuration`, flags mutables y colas/explosiones inline. | DI con `IWaveSpawner`, `IExplosionSystem` y `PlayerStatsCalculator`; `RoundEndBehavior` inmutable; `SetDebugRoundDuration` eliminado. |
 | **Colisiones** | `CollisionManager` + `EnemyCollision` con downcasting y `OnEnemyDamaged(Vector2Int, int)`. | `IEntryRule`, `SolidBodyEntryRule`, `ICollisionResolver`, `ICombatEventSink`, `Enemy.TakeDamage` retorna `int` y `OnEnemyDamaged(GridPos, int, bool)`. |
-| **Polimorfismo** | `Board.SpawnEntity` usaba `if (entity is Coin)`, `UnityGameView` usaba múltiples `is`/`switch`, `FallbackTriviaService` chequeaba tipo concreto. | `Entity.TryMergeInto`, `MarkBrittle`, `IEntityVisitor<TResult>` (`Accept`), diccionarios de sprites e `ITriviaService.HandlesTranslation`. |
+| **Polimorfismo** | `Board.SpawnEntity` usaba `if (entity is Coin)`, `UnityGameView` usaba múltiples `is`/`switch`, `FallbackTriviaService` chequeaba tipo concreto; `EnemyFactory` y `RoundEnemiesData` usaban `switch (type)` y array `OrderedTypes`. | `Entity.TryMergeInto`, `MarkBrittle`, `IEntityVisitor<TResult>` (`Accept`), diccionarios de sprites, `ITriviaService.HandlesTranslation`; `Enemy` (`BaseHealth`, `UnlockRound`, `Create`) y `Dictionary<EnemyType, Enemy>` en `EnemyFactory`/`RoundEnemiesData` (0 `switch`). |
 | **Economía** | Cast directo `(int)` en costos/impuestos (overflow a negativo en niveles altos) y `TryDebit` aceptaba `amount <= 0`. | Saturación a `int.MaxValue` en `StoreManager`/`TaxManager`, guarda `long` en `PlayerStatsCalculator` y `TryDebit` rechaza `amount < 0`. |
 | **Presenters y Vistas** | `RoundHubPresenter` monolítico; doble `RefreshView()`; `UnityGameView` de >1500 líneas con banners fijos y texto duplicado por `Outline`. | `TriviaPresenter` (`TriviaPhase`), `StorePresenter`, `TaxPresenter`, `LocalizationSubscription`; `WonkaProceduralSpriteCatalog`, `WorldPopupController`, screen-shake, `UnityAudioService` y fix de `Outline` en `WonkaUiFactory`. |
+| **Traducción offline y selector de idioma** | Sin chequeo previo de red: al estar offline permitía elegir cualquiera de los 10 idiomas y caía silenciosamente a inglés sin aviso. | `ITranslationService.CheckApiAvailabilityAsync` (sonda HTTP real `<= 2s`); `MenuPresenter.RequestLanguageDropdownAsync()` bloquea los 8 idiomas remotos dejando `es`/`en` y `UnityMenuView` muestra aviso de advertencia. |
 | **Proxy Gemini** | Especificación genérica inicial sin subtemas ni ajuste de latencia/modelo. | Cloudflare Worker (`gemini-3.1-flash-lite`, `thinkingLevel: "minimal"`, 20 subtemas, anti-cliché y Fisher-Yates en servidor). |
