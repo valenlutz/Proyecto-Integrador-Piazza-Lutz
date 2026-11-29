@@ -17,6 +17,8 @@ namespace IncrementalExplosions.Services
         private readonly ITriviaService _fallback;
         private readonly ITranslationService _translationService;
 
+        public bool HandlesTranslation => true;
+
         public FallbackTriviaService(
             ITriviaService primary,
             ITriviaService fallback,
@@ -61,7 +63,7 @@ namespace IncrementalExplosions.Services
             {
                 fallbackQuestion.IsFromFallback = true;
 
-                bool fallbackAlreadyTranslated = _fallback is LocalJsonTriviaService local && local.HasTranslator;
+                bool fallbackAlreadyTranslated = _fallback.HandlesTranslation;
                 if (_translationService != null
                     && !fallbackAlreadyTranslated
                     && !string.Equals(targetLang, SupportedLanguages.Spanish, StringComparison.Ordinal)

@@ -8,6 +8,7 @@ namespace IncrementalExplosions.Services
     /// </summary>
     public interface ITriviaService
     {
+        bool HandlesTranslation { get; }
         Task<TriviaQuestion> GetQuestionAsync(int difficulty, string languageCode, CancellationToken ct = default);
     }
 }

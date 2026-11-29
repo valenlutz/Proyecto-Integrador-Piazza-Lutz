@@ -49,7 +49,9 @@ namespace IncrementalExplosions.Services
 
         public int QuestionCount => _entries.Count;
 
-        public bool HasTranslator => _translationService != null;
+        public bool HandlesTranslation => _translationService != null;
+
+        public bool HasTranslator => HandlesTranslation;
 
         public LocalJsonTriviaService(
             string rawJson = null,

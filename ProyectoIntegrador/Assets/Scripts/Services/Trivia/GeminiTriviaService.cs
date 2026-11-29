@@ -30,6 +30,8 @@ namespace IncrementalExplosions.Services
         private readonly string _theme;
         private readonly Func<bool> _isOfflineProvider;
 
+        public bool HandlesTranslation => true;
+
         public GeminiTriviaService(
             string proxyUrl,
             IHttpClient httpClient,
