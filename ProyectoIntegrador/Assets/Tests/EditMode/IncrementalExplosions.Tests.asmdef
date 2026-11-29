@@ -5,6 +5,8 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "IncrementalExplosions.Core",
+        "IncrementalExplosions.ViewContracts",
+        "IncrementalExplosions.Presenters",
         "IncrementalExplosions.Infrastructure",
         "IncrementalExplosions.Views"
     ],

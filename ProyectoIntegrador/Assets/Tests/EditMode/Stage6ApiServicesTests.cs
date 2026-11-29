@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using IncrementalExplosions.Model;
 using IncrementalExplosions.Presenters;
+using IncrementalExplosions.ViewContracts;
 using IncrementalExplosions.Services;
 using NUnit.Framework;
 using UnityEngine;

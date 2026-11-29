@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using IncrementalExplosions.Model;
 using IncrementalExplosions.Presenters;
+using IncrementalExplosions.ViewContracts;
 using NUnit.Framework;
 
 namespace IncrementalExplosions.Tests.EditMode
@@ -41,6 +42,55 @@ namespace IncrementalExplosions.Tests.EditMode
                 Assert.IsFalse(
                     reference.Name.StartsWith("UnityEditor", StringComparison.OrdinalIgnoreCase),
                     $"Core assembly must not reference {reference.Name}");
+            }
+        }
+
+        [Test]
+        public void PureAssemblies_EnforceLayeredDependenciesAndZeroUnityReferences()
+        {
+            Assembly coreAssembly = typeof(GameManager).Assembly;
+            Assembly viewContractsAssembly = typeof(IGameView).Assembly;
+            Assembly presentersAssembly = typeof(GamePresenter).Assembly;
+
+            Assert.AreNotEqual(coreAssembly, viewContractsAssembly);
+            Assert.AreNotEqual(coreAssembly, presentersAssembly);
+            Assert.AreNotEqual(viewContractsAssembly, presentersAssembly);
+
+            AssertDoesNotReference(
+                coreAssembly,
+                "UnityEngine",
+                "UnityEditor",
+                "IncrementalExplosions.ViewContracts",
+                "IncrementalExplosions.Presenters",
+                "IncrementalExplosions.Infrastructure",
+                "IncrementalExplosions.Views");
+
+            AssertDoesNotReference(
+                viewContractsAssembly,
+                "UnityEngine",
+                "UnityEditor",
+                "IncrementalExplosions.Presenters",
+                "IncrementalExplosions.Infrastructure",
+                "IncrementalExplosions.Views");
+
+            AssertDoesNotReference(
+                presentersAssembly,
+                "UnityEngine",
+                "UnityEditor",
+                "IncrementalExplosions.Infrastructure",
+                "IncrementalExplosions.Views");
+        }
+
+        private static void AssertDoesNotReference(Assembly assembly, params string[] forbiddenPrefixes)
+        {
+            foreach (AssemblyName reference in assembly.GetReferencedAssemblies())
+            {
+                for (int i = 0; i < forbiddenPrefixes.Length; i++)
+                {
+                    Assert.IsFalse(
+                        reference.Name.StartsWith(forbiddenPrefixes[i], StringComparison.OrdinalIgnoreCase),
+                        $"{assembly.GetName().Name} must not reference {reference.Name}");
+                }
             }
         }
 
