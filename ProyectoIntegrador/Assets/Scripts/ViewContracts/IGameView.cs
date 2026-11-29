@@ -17,6 +17,7 @@ namespace IncrementalExplosions.ViewContracts
         void ShowImmolatorDetonationEffect(IReadOnlyList<GridPos> cells);
         void ShowCoinCollectedEffect(GridPos position, int value);
         void ShowDamagePopup(GridPos position, int damage, bool isCritical);
+        void ShowNewEnemyPopup(EnemyType enemyType, string enemyName, string description, float durationSeconds);
         void UpdateTexts(Func<string, string> translate);
 
         event Action OnPauseClicked;

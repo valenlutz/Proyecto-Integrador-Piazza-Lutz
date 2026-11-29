@@ -15,6 +15,7 @@ namespace IncrementalExplosions.ViewContracts
         event Action OnResumeClicked;
         event Action OnRestartClicked;
         event Action OnMainMenuClicked;
+        event Action OnTutorialClicked;
         event Action<float> OnMusicVolumeChanged;
         event Action<float> OnSfxVolumeChanged;
     }
