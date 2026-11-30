@@ -365,7 +365,7 @@ namespace IncrementalExplosions.Tests
             Assert.IsFalse(taxView.IsVisible);
             Assert.AreEqual(1, storeView.LastCurrentRound);
             Assert.AreEqual(50, storeView.LastBalance);
-            Assert.AreEqual(100, storeView.LastNextTaxAmount);
+            Assert.AreEqual(150, storeView.LastNextTaxAmount);
             Assert.AreEqual(4, storeView.LastRoundsUntilTax);
             Assert.AreEqual(5, storeView.LastItems.Count);
 
