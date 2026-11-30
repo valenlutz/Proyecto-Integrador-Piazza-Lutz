@@ -16,6 +16,7 @@ namespace IncrementalExplosions.Views
     {
         private readonly List<EnemyRowWidgets> _enemyRows = new List<EnemyRowWidgets>();
 
+        private InputView _inputView;
         private Font _uiFont;
         private Func<EnemyType, Sprite> _enemySpriteResolver;
         private GameObject _modalRoot;
@@ -74,6 +75,13 @@ namespace IncrementalExplosions.Views
             _modalRoot.SetActive(false);
         }
 
+        public void SetInputView(InputView inputView)
+        {
+            _inputView = inputView;
+            bool isOpen = _modalRoot != null && _modalRoot.activeSelf;
+            _inputView?.SetModalOverlayActive(this, isOpen);
+        }
+
         public void Show(bool showDontShowAgainOption, bool dontShowAgainChecked, bool isNewGameIntro)
         {
             if (_modalRoot == null)
@@ -103,6 +111,7 @@ namespace IncrementalExplosions.Views
             }
 
             _modalRoot.SetActive(true);
+            _inputView?.SetModalOverlayActive(this, true);
         }
 
         public void Hide()
@@ -111,6 +120,13 @@ namespace IncrementalExplosions.Views
             {
                 _modalRoot.SetActive(false);
             }
+
+            _inputView?.SetModalOverlayActive(this, false);
+        }
+
+        private void OnDisable()
+        {
+            _inputView?.SetModalOverlayActive(this, false);
         }
 
         public void RenderEnemies(IReadOnlyList<TutorialEnemyEntryDto> enemies)

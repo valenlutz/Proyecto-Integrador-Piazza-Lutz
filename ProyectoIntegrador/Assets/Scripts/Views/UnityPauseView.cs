@@ -10,6 +10,7 @@ namespace IncrementalExplosions.Views
     /// </summary>
     public class UnityPauseView : MonoBehaviour, IPauseView
     {
+        private InputView _inputView;
         private Font _uiFont;
         private GameObject _modalRoot;
         private Text _titleText;
@@ -157,6 +158,13 @@ namespace IncrementalExplosions.Views
             _modalRoot.SetActive(false);
         }
 
+        public void SetInputView(InputView inputView)
+        {
+            _inputView = inputView;
+            bool isOpen = _modalRoot != null && _modalRoot.activeSelf;
+            _inputView?.SetModalOverlayActive(this, isOpen);
+        }
+
         public void Show()
         {
             if (_modalRoot == null)
@@ -165,6 +173,7 @@ namespace IncrementalExplosions.Views
             }
 
             _modalRoot.SetActive(true);
+            _inputView?.SetModalOverlayActive(this, true);
         }
 
         public void Hide()
@@ -173,6 +182,13 @@ namespace IncrementalExplosions.Views
             {
                 _modalRoot.SetActive(false);
             }
+
+            _inputView?.SetModalOverlayActive(this, false);
+        }
+
+        private void OnDisable()
+        {
+            _inputView?.SetModalOverlayActive(this, false);
         }
 
         public void SetAudioVolumes(float musicVolume, float sfxVolume)

@@ -222,6 +222,8 @@ namespace IncrementalExplosions.Views
 
             views.Game.EnsureInitialized(_gameManager.Board.Width, _gameManager.Board.Height);
             views.Game.SetInputView(views.Input);
+            views.Pause.SetInputView(views.Input);
+            views.Tutorial.SetInputView(views.Input);
 
             Transform sharedCanvas = views.Game.UiCanvasTransform;
             views.Menu.Initialize(sharedCanvas);

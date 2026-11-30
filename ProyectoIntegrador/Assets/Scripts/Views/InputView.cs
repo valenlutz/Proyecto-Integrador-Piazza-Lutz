@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using IncrementalExplosions.Infrastructure;
 using IncrementalExplosions.Presenters;
 using UnityEngine;
@@ -29,6 +30,8 @@ namespace IncrementalExplosions.Views
             (KeyCode.Alpha0, 46)
         };
 
+        private readonly HashSet<object> _activeOverlayBlockers = new HashSet<object>();
+
         private InputPresenter _inputPresenter;
         private GameObject _dpadRoot;
         private Font _uiFont;
@@ -38,6 +41,8 @@ namespace IncrementalExplosions.Views
         private int _trackedFingerId = -1;
         private Vector2 _swipeStartPosition;
         private Vector2Int _heldDpadDirection = Vector2Int.zero;
+
+        private bool IsOverlayBlocking => _activeOverlayBlockers.Count > 0;
 
         /// <summary>
         /// Binds the <see cref="InputPresenter"/> and builds the on-screen D-Pad inside the provided Canvas.
@@ -63,7 +68,36 @@ namespace IncrementalExplosions.Views
         public void SetControlsVisible(bool visible)
         {
             _controlsVisible = visible;
-            if (!visible)
+            RefreshDPadVisibility();
+        }
+
+        /// <summary>
+        /// Suppresses or restores the on-screen D-Pad and movement input while an overlay modal
+        /// (such as Pause or Tutorial) is open, while keeping Escape/P toggle keys active.
+        /// </summary>
+        public void SetModalOverlayActive(object overlayOwner, bool active)
+        {
+            if (overlayOwner == null)
+            {
+                return;
+            }
+
+            if (active)
+            {
+                _activeOverlayBlockers.Add(overlayOwner);
+            }
+            else
+            {
+                _activeOverlayBlockers.Remove(overlayOwner);
+            }
+
+            RefreshDPadVisibility();
+        }
+
+        private void RefreshDPadVisibility()
+        {
+            bool showDpad = _controlsVisible && !IsOverlayBlocking;
+            if (!showDpad)
             {
                 _heldDpadDirection = Vector2Int.zero;
                 _trackingSwipe = false;
@@ -72,7 +106,7 @@ namespace IncrementalExplosions.Views
 
             if (_dpadRoot != null)
             {
-                _dpadRoot.SetActive(visible);
+                _dpadRoot.SetActive(showDpad);
             }
         }
 
@@ -86,6 +120,11 @@ namespace IncrementalExplosions.Views
             if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P))
             {
                 _inputPresenter.OnPauseInput();
+                return;
+            }
+
+            if (IsOverlayBlocking)
+            {
                 return;
             }
 
