@@ -1,6 +1,6 @@
 # Plan de Implementación Actualizado — *Incremental Explosions* (Wonka Edition)
 
-> **Propósito del documento:** Copia actualizada de [`docs/IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md) que documenta el estado real e integral de la arquitectura y del código tras las refactorizaciones de pureza/SOLID/polimorfismo (incluyendo `IEntityVisitor` y jerarquía polimórfica de `Enemy`), el sistema de persistencia (Etapa 7), la verificación real de conexión para traducción con bloqueo offline de idiomas, el proxy de Gemini en Cloudflare Workers, el motor de popups en mundo + audio (CC-BY 4.0 + SFX) y las correcciones de interfaz y balance.
+> **Propósito del documento:** Copia actualizada de [`docs/IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md) que documenta el estado real e integral de la arquitectura y del código tras la separación en 5 ensamblados `.asmdef` (`Core`, `ViewContracts`, `Presenters`, `Infrastructure`, `Views`), las refactorizaciones de pureza/SOLID/polimorfismo (`IEntityVisitor` y jerarquía polimórfica de `Enemy`), el sistema de persistencia (Etapa 7), la verificación real de conexión para traducción con bloqueo offline de idiomas, el proxy de Gemini en Cloudflare Workers, el motor de popups en mundo + audio (CC-BY 4.0 + SFX), el tutorial interactivo y el popup de desbloqueo de enemigos.
 >
 > **Convención de idioma en código:** 100% de los namespaces, clases, enums, interfaces, métodos, propiedades, variables y tests en **inglés**. Los textos visibles al usuario usan claves de localización (ES/EN por defecto + traducción dinámica a 10 idiomas).
 
@@ -11,10 +11,12 @@
 1. **Temática activa:** *Charlie and the Chocolate Factory* (Fábrica de Chocolate).
    - Grilla = salas de la fábrica; Explosiones en cruz = estallidos de caramelo/chocolate a presión; Monedas = chocolates (`Bronze`, `Silver`, `Gold`) + `GoldenTicket`; Impuestos = auditorías/mantenimiento de fábrica cada 5 rondas; `ToothDecay` vuelve quebradizas las monedas cercanas.
 2. **Escena Unity y Composition Root:** Escena única (`SampleScene.unity`, configurada en WebGL Build Settings) con `GameBootstrapper` (`MonoBehaviour`) actuando como Composition Root con `Awake()` descompuesto en pasos cohesivos (`ResolveApiSettings`, `InitializeServices`, `InitializeViews`, `InitializePresenters`, `ApplyInitialScreenState`): instancia infraestructura, servicios, audio, modelo y presentadores, conectando las vistas sobre un único `Canvas` responsivo (`ScaleWithScreenSize`).
-3. **MVP Estricto + SOLID + Pureza de `Core` (`"noEngineReferences": true`):**
-   - `IncrementalExplosions.Core.asmdef` tiene `"noEngineReferences": true` y `"references": []`: **`Model`, `Services` y `Presenters` son 100% C# puro sin ninguna referencia a `UnityEngine` ni `UnityEditor`** (validado por `CorePurityTests`). Todas las coordenadas usan `GridPos` (reemplazando a `Vector2Int`), las utilidades matemáticas usan `System.Math`, y la carga de recursos usa `ITextResourceLoader`.
-   - `IncrementalExplosions.Infrastructure.asmdef` agrupa los adaptadores de UnityEngine/runtime que implementan contratos de `Core`: `GameConfig` (`ScriptableObject`), `UnityHttpClient`, `PlayerPrefsTranslationCache`, `LocalStorage`, `PlayerPrefsAudioPreferencesStorage`, `UnityTextResourceLoader` y `GridPosExtensions`.
-   - `IncrementalExplosions.Views.asmdef` agrupa las vistas `MonoBehaviour`, UI Wonka, controladores visuales (`WonkaProceduralSpriteCatalog`, `WorldPopupController`, `EntityVisualVisitor`) y audio (`UnityAudioService`, `WonkaAudioLibrary`).
+3. **MVP Estricto + SOLID + 5 Capas `.asmdef` con Pureza (`"noEngineReferences": true`):**
+   - `IncrementalExplosions.Core.asmdef` (`"noEngineReferences": true`, `"references": []`): **`Model` y `Services` son 100% C# puro sin ninguna referencia a `UnityEngine` ni `UnityEditor`**. Todas las coordenadas usan `GridPos` (reemplazando a `Vector2Int`), las utilidades matemáticas usan `System.Math`, y la carga de recursos usa `ITextResourceLoader`.
+   - `IncrementalExplosions.ViewContracts.asmdef` (`"noEngineReferences": true`, depende solo de `Core`): agrupa todas las interfaces de vistas (`IMenuView`, `IGameView`, `IPauseView`, `ITutorialView`, `ITriviaView`, `IStoreView`, `ITaxView`, `IGameOverView`) y DTOs (`StoreItemDto`, `TutorialEnemyEntryDto`), rompiendo el acoplamiento directo entre `Views` y `Presenters`.
+   - `IncrementalExplosions.Presenters.asmdef` (`"noEngineReferences": true`, depende de `Core` y `ViewContracts`): agrupa todos los presentadores en C# puro (incluyendo `TutorialPresenter` y `EnemyCatalogText`), validado por reflexión junto a `Core` y `ViewContracts` en `CorePurityTests`.
+   - `IncrementalExplosions.Infrastructure.asmdef` (depende de `Core`): agrupa los adaptadores de UnityEngine/runtime que implementan contratos de `Core`: `GameConfig` (`ScriptableObject`), `UnityHttpClient`, `PlayerPrefsTranslationCache`, `LocalStorage`, `PlayerPrefsAudioPreferencesStorage`, `PlayerPrefsTutorialPreferencesStorage`, `UnityTextResourceLoader` y `GridPosExtensions`.
+   - `IncrementalExplosions.Views.asmdef` (depende de `Core`, `ViewContracts`, `Presenters`, `Infrastructure` y `UnityEngine.UI`): agrupa `GameBootstrapper`, las vistas `MonoBehaviour` (que solo dependen de `ViewContracts`), UI Wonka, controladores visuales (`WonkaProceduralSpriteCatalog`, `WorldPopupController`, `EntityVisualVisitor`) y audio (`UnityAudioService`, `WonkaAudioLibrary`).
    - `Presenters` suscriben idiomas mediante `LocalizationSubscription` (`IDisposable`), sin duplicar suscripciones ni provocar doble `RefreshView()` por frame.
 4. **Grilla (`Board`) de 20×20 con vistas de solo lectura y polimorfismo en `Entity`:**
    - `Board` implementa `IReadOnlyBoard` y almacena `Cell[,]` (`IReadOnlyCell[,]`) de tamaño `20 × 20` (`BoardWidth = 20`, `BoardHeight = 20`). `IGameView.RenderBoard(IReadOnlyBoard, IReadOnlyPlayerState)` expone solo contratos de lectura a la Vista.
@@ -22,7 +24,7 @@
    - **Cero chequeos explícitos de tipo (`is`) en `Board`, `ToothDecayEnemy` y `UnityGameView`:**
      - `Board.SpawnEntity` delega el apilado de monedas mediante `if (entity.TryMergeInto(cell)) return;` (`Coin` sobrescribe `TryMergeInto`).
      - `ToothDecayEnemy.MarkCellCoinsBrittle` llama polimórficamente a `entity.MarkBrittle()` (`Coin` sobrescribe `MarkBrittle`).
-     - `Entity` define `public abstract TResult Accept<TResult>(IEntityVisitor<TResult> visitor)` implementado por `Player`, `Explosion`, `Coin`, `Enemy`, `GhostEnemy` e `ImmolatorEnemy`, y consumido por `UnityGameView.EntityVisualVisitor` junto a diccionarios de sprites.
+     - `Entity` define `public abstract TResult Accept<TResult>(IEntityVisitor<TResult> visitor)` implementado por `Player`, `Explosion`, `Coin`, `Enemy`, `GhostEnemy`, `ImmolatorEnemy` y `TeleporterEnemy`, y consumido por `UnityGameView.EntityVisualVisitor` junto a diccionarios de sprites.
 5. **Movimiento y Controles:**
    - `Player` hereda de `Entity` (`Precedence => 2`, `BlocksMovement => true`) e implementa `IReadOnlyPlayerState`, con setters privados e invariantes reforzados mediante métodos de dominio (`SetDirection`, `SetBalance`, `Credit`, `TryDebit`, `AddEarnings`, `SettleEarnings`, `SettleRoundEarningsToBalance`, `ApplyCombatStats`, `TickCooldowns`, `StartMoveCooldown`, `ResetExplosionCooldown`, `ResetForRound`).
    - Movimiento discreto celda a celda (`PlayerMoveCooldown = 0.12f`) vía `InputView` (teclado `WASD`/Flechas, `Esc`/`P` para pausa, D-pad táctil y *swipe*).
@@ -55,6 +57,10 @@
     - **Motor de audio (`IAudioService` / `UnityAudioService` / `WonkaAudioLibrary`):** 5 pistas CC-BY 4.0 (1 Menú + playlist rotativa de 4 pistas de Gameplay vía `ShuffleBagSelector`, crossfade 2.5s, ducking 35% en Trivia/Tienda/Impuestos/Pausa, fade-out en Game Over) y SFX `.wav` generados offline con `tools/generate_sfx.py` (WebGL-safe sin `AudioClip.Create` en runtime).
     - **Sliders y preferencias independientes:** sliders `MÚSICA` y `EFECTOS` sincronizados entre `UnityMenuView` y `UnityPauseView`, persistidos aparte del save en `PlayerPrefsAudioPreferencesStorage` (`IE_WONKA_MUSIC_VOL_V1`, `IE_WONKA_SFX_VOL_V1`).
     - **Corrección visual en UI Wonka:** `WonkaUiFactory.CreateText` omite el `Outline` oscuro cuando `color.grayscale < 0.35f` y reduce `effectDistance` a `(1f, -1f)` en textos claros, evitando el efecto de letras duplicadas en botones dorados con texto oscuro.
+13. **Tutorial Interactivo, Popup de Desbloqueo de Enemigos y Fade de `Teleporter`:**
+    - **Tutorial (`TutorialPresenter` / `ITutorialView` / `UnityTutorialView` / `EnemyCatalogText`):** muestra controles visuales y catálogo scrolleable de los 10 enemigos localizado dinámicamente; se abre automáticamente la primera vez (persistido aparte vía `ITutorialPreferencesStorage` / `PlayerPrefsTutorialPreferencesStorage`) y es re-accesible desde el menú de Pausa (`IPauseView.OnTutorialClicked` / botón de libro en `UnityPauseView`).
+    - **Popup de desbloqueo por ronda:** `RoundEnemiesData` expone `OrderedPrototypes` y `GetNewlyUnlockedTypes(int round)`; al iniciar una ronda que incorpora un enemigo nuevo, `GamePresenter` invoca `IGameView.ShowNewEnemyPopup(...)` renderizando un banner semitransparente de 2 segundos en `UnityGameView`.
+    - **Transición visual de `TeleporterEnemy`:** expone `TeleportAppearRemaining` con decaimiento en `Tick` y `VisitTeleporterEnemy` en `IEntityVisitor` para animar fade-in/parpadeo sin acoplar la vista al modelo.
 
 ---
 
@@ -90,11 +96,9 @@ ProyectoIntegrador/Assets/
 │       ├── trivia_bank.json                    # 60 preguntas locales (ES/EN, dificultad 1..50)
 │       └── i18n_fallback.json                  # Catálogo ES/EN completo (incluye pause.*, hud.crit, audio, menu.checking_connection, menu.offline_languages_only)
 ├── Scenes/
-│   └── SampleScene.unity                       # Escena principal configurada en WebGL Build Settings
-├── Sprites/
-│   └── Icon29_01.png                           # Sprite personalizado de prueba asignado en SampleScene
+│   └── SampleScene.unity                       # Escena principal WebGL con GameBootstrapper y WonkaAudioLibrary
 └── Scripts/
-    ├── IncrementalExplosions.Core.asmdef       # noEngineReferences: true (Model + Services + Presenters)
+    ├── IncrementalExplosions.Core.asmdef       # noEngineReferences: true (Model + Services)
     ├── Model/
     │   ├── RoundEndBehavior.cs                 # Política inmutable de fin de ronda
     │   ├── GameManager.cs                      # Orquestador con DI (WaveSpawner, ExplosionSystem)
@@ -145,6 +149,7 @@ ProyectoIntegrador/Assets/
     │       └── ISaveStorage.cs
     ├── Services/
     │   ├── ITextResourceLoader.cs
+    │   ├── ITutorialPreferencesStorage.cs      # Persistencia de preferencia de tutorial
     │   ├── JsonFallbackUtility.cs
     │   ├── Audio/
     │   │   ├── IAudioService.cs
@@ -169,15 +174,29 @@ ProyectoIntegrador/Assets/
     │       ├── LocalTranslationService.cs
     │       ├── ApiTranslationService.cs        # Sonda HTTP <= 2s de disponibilidad + batch MyMemory
     │       └── FallbackTranslationService.cs   # Delega CheckApiAvailabilityAsync en _primary
+    ├── ViewContracts/
+    │   ├── IncrementalExplosions.ViewContracts.asmdef   # noEngineReferences: true; depende solo de Core
+    │   ├── IMenuView.cs
+    │   ├── IGameView.cs                        # Incluye ShowNewEnemyPopup
+    │   ├── IPauseView.cs                       # Incluye OnTutorialClicked
+    │   ├── ITutorialView.cs
+    │   ├── TutorialEnemyEntryDto.cs
+    │   ├── ITriviaView.cs
+    │   ├── IStoreView.cs / StoreItemDto.cs
+    │   ├── ITaxView.cs
+    │   └── IGameOverView.cs
     ├── Presenters/
+    │   ├── IncrementalExplosions.Presenters.asmdef      # noEngineReferences: true; depende de Core + ViewContracts
     │   ├── LocalizationSubscription.cs         # Suscripción i18n compartida IDisposable
-    │   ├── IMenuView.cs / MenuPresenter.cs     # OnLanguageDropdownRequested, sonda async con cancelación y bloqueo offline
-    │   ├── IGameView.cs / GamePresenter.cs
-    │   ├── IPauseView.cs / PausePresenter.cs
-    │   ├── ITriviaView.cs / TriviaPresenter.cs # Máquina de estados TriviaPhase + idempotencia
-    │   ├── IStoreView.cs / StorePresenter.cs / StoreItemDto.cs
-    │   ├── ITaxView.cs / TaxPresenter.cs
-    │   ├── IGameOverView.cs / GameOverPresenter.cs
+    │   ├── EnemyCatalogText.cs                 # Textos localizados de los 10 enemigos para tutorial y popups
+    │   ├── MenuPresenter.cs                    # OnLanguageDropdownRequested, sonda async con cancelación y bloqueo offline
+    │   ├── GamePresenter.cs                    # Dispara ShowNewEnemyPopup al iniciar ronda con enemigo nuevo
+    │   ├── PausePresenter.cs                   # Conecta acceso a TutorialPresenter
+    │   ├── TutorialPresenter.cs                # Flujo de tutorial con persistencia e i18n dinámico
+    │   ├── TriviaPresenter.cs                  # Máquina de estados TriviaPhase + idempotencia
+    │   ├── StorePresenter.cs
+    │   ├── TaxPresenter.cs
+    │   ├── GameOverPresenter.cs
     │   ├── RoundHubPresenter.cs                # Coordinador delgado entre rondas (RoundHubPhase)
     │   ├── ExecutePresenter.cs
     │   └── InputPresenter.cs
@@ -188,10 +207,11 @@ ProyectoIntegrador/Assets/
     │   ├── Http/UnityHttpClient.cs
     │   ├── Http/PlayerPrefsTranslationCache.cs
     │   ├── Persistence/LocalStorage.cs
+    │   ├── Persistence/PlayerPrefsTutorialPreferencesStorage.cs
     │   ├── Audio/PlayerPrefsAudioPreferencesStorage.cs
     │   └── Resources/UnityTextResourceLoader.cs
     └── Views/
-        ├── IncrementalExplosions.Views.asmdef  # Depende de Core, Infrastructure y UnityEngine.UI
+        ├── IncrementalExplosions.Views.asmdef  # Depende de Core, ViewContracts, Presenters, Infrastructure y UnityEngine.UI
         ├── WonkaUiFactory.cs                   # Outline condicional (grayscale >= 0.35f)
         ├── WonkaProceduralSpriteCatalog.cs     # Sprites pixel-art 16x16 extraídos de UnityGameView
         ├── WorldPopupController.cs             # Popups en mundo (críticos, daño y monedas)
@@ -202,8 +222,9 @@ ProyectoIntegrador/Assets/
         ├── GameLoopExecute.cs
         ├── InputView.cs
         ├── UnityMenuView.cs                    # Selector con atenuación/bloqueo offline y banner de estado/advertencia
-        ├── UnityGameView.cs                    # RenderBoard vía EntityVisualVisitor + cámara shake
-        ├── UnityPauseView.cs
+        ├── UnityGameView.cs                    # RenderBoard vía EntityVisualVisitor, banner nuevo enemigo 2s, fade Teleporter y cámara shake
+        ├── UnityPauseView.cs                   # Incluye botón de libro para abrir Tutorial
+        ├── UnityTutorialView.cs                # Controles visuales y catálogo scrolleable de enemigos
         ├── UnityTriviaView.cs
         ├── UnityStoreView.cs
         ├── UnityTaxView.cs
@@ -237,7 +258,7 @@ Tests/EditMode/
   - `public virtual bool TryMergeInto(Cell cell) => false;`
   - `public virtual void MarkBrittle() { }`
   - `public abstract TResult Accept<TResult>(IEntityVisitor<TResult> visitor);`
-- **`IEntityVisitor<out TResult>`:** `VisitPlayer`, `VisitExplosion`, `VisitCoin`, `VisitEnemy`, `VisitGhostEnemy`, `VisitImmolatorEnemy`.
+- **`IEntityVisitor<out TResult>`:** `VisitPlayer`, `VisitExplosion`, `VisitCoin`, `VisitEnemy`, `VisitGhostEnemy`, `VisitImmolatorEnemy`, `VisitTeleporterEnemy`.
 - **`Player`:** propiedades mutables protegidas con `private set`; invariantes encapsulados en `TryDebit(int)` (retorna `false` si `amount < 0`), `ApplyCombatStats(PlayerCombatStats)`, `SettleEarnings(int)`, `SettleRoundEarningsToBalance()`, `TickCooldowns(float)`, `ResetForRound(GridPos)`.
 - **`IExplosionSystem` / `ExplosionSystem`:** gestiona ciclo de vida de `ActiveExplosions` y disparo de cruces críticas usando `Board.GetCrossCells` y `PlayerStatsCalculator.CalculateCritChance`.
 
@@ -282,21 +303,23 @@ Tests/EditMode/
 
 ## 4. Organización Modular (Sin Solapamiento de Capas)
 
-1. **`Core` (`IncrementalExplosions.Core.asmdef`):** `Model/**`, `Services/**`, `Presenters/**` — sin dependencias de Unity; compilable y verificable de forma aislada en C# puro.
-2. **`Infrastructure` (`IncrementalExplosions.Infrastructure.asmdef`):** adaptadores concretos de `UnityEngine`, HTTP, `PlayerPrefs`, `Resources` y `ScriptableObject` `GameConfig`.
-3. **`Views` (`IncrementalExplosions.Views.asmdef`):** componentes `MonoBehaviour`, UI Wonka, catálogo procedural, popups en mundo y motor de audio.
-4. **`Tests/EditMode` (`IncrementalExplosions.Tests.asmdef`):** 10 suites independientes cubriendo pureza de `Core`, colisiones, economía/overflow, los 10 enemigos, servicios/fallback, presentadores, persistencia y popups/audio.
+1. **`Core` (`IncrementalExplosions.Core.asmdef`):** `Model/**`, `Services/**` — `"noEngineReferences": true`, 0 dependencias; compilable y verificable de forma aislada en C# puro.
+2. **`ViewContracts` (`IncrementalExplosions.ViewContracts.asmdef`):** interfaces `I*View` y DTOs (`StoreItemDto`, `TutorialEnemyEntryDto`) — `"noEngineReferences": true`, depende únicamente de `Core`.
+3. **`Presenters` (`IncrementalExplosions.Presenters.asmdef`):** `Presenters/**` — `"noEngineReferences": true`, depende de `Core` y `ViewContracts` (nunca de `Views` ni `Infrastructure`).
+4. **`Infrastructure` (`IncrementalExplosions.Infrastructure.asmdef`):** adaptadores concretos de `UnityEngine`, HTTP, `PlayerPrefs`, `Resources` y `ScriptableObject` `GameConfig` (depende de `Core`).
+5. **`Views` (`IncrementalExplosions.Views.asmdef`):** Composition Root `GameBootstrapper`, vistas `MonoBehaviour` (que solo importan `ViewContracts`), UI Wonka, catálogo procedural, popups en mundo y motor de audio.
+6. **`Tests/EditMode` (`IncrementalExplosions.Tests.asmdef`):** 10 suites independientes (**86 tests `[Test]`**) cubriendo pureza y fronteras de capas `.asmdef`, colisiones, economía/overflow, los 10 enemigos, servicios/fallback, presentadores/tutorial, persistencia y popups/audio.
 
 ---
 
 ## 5. Criterios de Aceptación y Estado de Verificación
 
-- [x] **Pureza de `Core`:** `IncrementalExplosions.Core.asmdef` con `"noEngineReferences": true` y validado en `CorePurityTests`.
-- [x] **Desacoplamiento SOLID y Polimorfismo:** `GameManager`, `RoundHubPresenter`, colisiones, `Board.SpawnEntity`, `ToothDecayEnemy`, `Enemy` / `EnemyFactory` / `RoundEnemiesData` (0 `switch` sobre `EnemyType`), `FallbackTriviaService` y `UnityGameView` operan sin acoplamientos circulares ni chequeos explícitos `is <TipoConcreto>`.
+- [x] **Pureza y fronteras `.asmdef`:** `Core`, `ViewContracts` y `Presenters` con `"noEngineReferences": true`, dependencias acíclicas verificadas por reflexión en `CorePurityTests` (`5` tests).
+- [x] **Desacoplamiento SOLID y Polimorfismo:** `GameManager`, `RoundHubPresenter`, colisiones, `Board.SpawnEntity`, `ToothDecayEnemy`, `Enemy` / `EnemyFactory` / `RoundEnemiesData` (0 `switch` sobre `EnemyType`), `FallbackTriviaService` y `UnityGameView` (`IEntityVisitor` con `VisitTeleporterEnemy`) operan sin acoplamientos circulares ni chequeos explícitos `is <TipoConcreto>`.
 - [x] **Economía y seguridad de frontera:** saturación a `int.MaxValue` en `StoreManager`/`TaxManager`, protección contra overflow en `PlayerStatsCalculator`, bloqueo de débito negativo en `Player.TryDebit` e idempotencia en `TriviaPresenter`/`TaxPresenter`.
 - [x] **Proxy Gemini productivo, fallback offline y selector de idioma:** proxy desplegado en Cloudflare Workers con `gemini-3.1-flash-lite`, subtemas diversos y mezcla server-side + banco local `60` preguntas + sonda HTTP real (`<= 2s`) en `CheckApiAvailabilityAsync` que bloquea los 8 idiomas remotos y muestra aviso cuando no hay conexión.
-- [x] **Popups en mundo, audio CC-BY 4.0 y persistencia (Etapa 7):** `LocalStorage`, `WorldPopupController`, `UnityAudioService`, sliders sincronizados y fix visual de `Outline` integrados.
-- [x] **Suite EditMode verificada al 100%:** **`82/82` (`RESULT=Passed TOTAL=82 PASSED=82 FAILED=0 SKIPPED=0`, `EXIT=0`)** tras los refactors de polimorfismo (`IEntityVisitor` y jerarquía `Enemy`) y la verificación offline de idiomas.
+- [x] **Popups en mundo, audio CC-BY 4.0, tutorial, desbloqueos y persistencia (Etapa 7):** `LocalStorage`, `WorldPopupController`, `UnityAudioService`, `WonkaAudioLibrary` en escena, `TutorialPresenter`/`UnityTutorialView`, popup de desbloqueo de enemigo de 2s, fade de `Teleporter` y fix visual de `Outline` integrados.
+- [x] **Suite EditMode (10 suites / 86 tests):** `CorePurityTests` (5), `CollisionSystemTests` (2), `RoundPresentersTests` (4), `Stage2CoreTests` (11), `Stage3EnemyTests` (15), `Stage4EconomyTests` (10), `Stage5LocalServicesAndFlowTests` (8), `Stage6ApiServicesTests` (12), `Stage7PersistenceTests` (3), `WorldPopupAndAudioTests` (16). *(Última corrida CLI registrada: `82/82` en `c6b98f2` + `4` tests añadidos en `f4ff447` y `e0a58f2` = `86` tests totales).*
 
 ---
 
@@ -304,7 +327,7 @@ Tests/EditMode/
 
 | Área | Estado en `IMPLEMENTATION_PLAN.md` (base) | Estado actual en `IMPLEMENTATION_PLAN_ACTUALIZADO.md` |
 |---|---|---|
-| **Asamblajes y `UnityEngine`** | `Core` permitía `Vector2Int`/`JsonUtility`; `GameConfig`, `UnityHttpClient`, `PlayerPrefsTranslationCache` y `LocalStorage` dentro de `Core`. | `"noEngineReferences": true` en `Core.asmdef`; `GridPos` + `IGameConfig`/`GameSettings` + `ITextResourceLoader`; adaptadores movidos a `Infrastructure.asmdef`. |
+| **Asamblajes y `UnityEngine`** | `Core` permitía `Vector2Int`/`JsonUtility`; `GameConfig`, `UnityHttpClient`, `PlayerPrefsTranslationCache` y `LocalStorage` dentro de `Core`. | 5 capas `.asmdef`: `Core`, `ViewContracts` y `Presenters` con `"noEngineReferences": true` (validados por reflexión en `CorePurityTests`); `GridPos` + `IGameConfig`/`GameSettings` + `ITextResourceLoader`; adaptadores en `Infrastructure.asmdef`; vistas en `Views.asmdef` acopladas solo a `ViewContracts`. |
 | **Orquestación de combate** | `GameManager` monolítico con `SetDebugRoundDuration`, flags mutables y colas/explosiones inline. | DI con `IWaveSpawner`, `IExplosionSystem` y `PlayerStatsCalculator`; `RoundEndBehavior` inmutable; `SetDebugRoundDuration` eliminado. |
 | **Colisiones** | `CollisionManager` + `EnemyCollision` con downcasting y `OnEnemyDamaged(Vector2Int, int)`. | `IEntryRule`, `SolidBodyEntryRule`, `ICollisionResolver`, `ICombatEventSink`, `Enemy.TakeDamage` retorna `int` y `OnEnemyDamaged(GridPos, int, bool)`. |
 | **Polimorfismo** | `Board.SpawnEntity` usaba `if (entity is Coin)`, `UnityGameView` usaba múltiples `is`/`switch`, `FallbackTriviaService` chequeaba tipo concreto; `EnemyFactory` y `RoundEnemiesData` usaban `switch (type)` y array `OrderedTypes`. | `Entity.TryMergeInto`, `MarkBrittle`, `IEntityVisitor<TResult>` (`Accept`), diccionarios de sprites, `ITriviaService.HandlesTranslation`; `Enemy` (`BaseHealth`, `UnlockRound`, `Create`) y `Dictionary<EnemyType, Enemy>` en `EnemyFactory`/`RoundEnemiesData` (0 `switch`). |
@@ -312,3 +335,4 @@ Tests/EditMode/
 | **Presenters y Vistas** | `RoundHubPresenter` monolítico; doble `RefreshView()`; `UnityGameView` de >1500 líneas con banners fijos y texto duplicado por `Outline`. | `TriviaPresenter` (`TriviaPhase`), `StorePresenter`, `TaxPresenter`, `LocalizationSubscription`; `WonkaProceduralSpriteCatalog`, `WorldPopupController`, screen-shake, `UnityAudioService` y fix de `Outline` en `WonkaUiFactory`. |
 | **Traducción offline y selector de idioma** | Sin chequeo previo de red: al estar offline permitía elegir cualquiera de los 10 idiomas y caía silenciosamente a inglés sin aviso. | `ITranslationService.CheckApiAvailabilityAsync` (sonda HTTP real `<= 2s`); `MenuPresenter.RequestLanguageDropdownAsync()` bloquea los 8 idiomas remotos dejando `es`/`en` y `UnityMenuView` muestra aviso de advertencia. |
 | **Proxy Gemini** | Especificación genérica inicial sin subtemas ni ajuste de latencia/modelo. | Cloudflare Worker (`gemini-3.1-flash-lite`, `thinkingLevel: "minimal"`, 20 subtemas, anti-cliché y Fisher-Yates en servidor). |
+| **Onboarding y feedback de enemigos** | Sin tutorial ni aviso visual al aparecer enemigos nuevos; `Teleporter` sin animación de aparición. | `TutorialPresenter` + `UnityTutorialView` (accesible en primer inicio y desde Pausa), popup de desbloqueo de enemigo de 2s en `UnityGameView` y `TeleportAppearRemaining` + `VisitTeleporterEnemy` para fade-in/parpadeo. |
