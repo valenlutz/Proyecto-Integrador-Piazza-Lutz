@@ -146,53 +146,8 @@ namespace IncrementalExplosions.Views
             int safeBurst = Mathf.Max(0, burstIndex);
             float clampedAngle = Mathf.Clamp01(angleRandom);
 
-            float minAngle;
-            float maxAngle;
-            float horizontalArc;
-            float peakLift;
-            float gravityDrop;
-            float duration;
-
-            switch (tier)
-            {
-                case CoinValueTier.GoldenTicket:
-                    minAngle = 30f;
-                    maxAngle = 42f;
-                    horizontalArc = 0.88f;
-                    peakLift = 1.30f;
-                    gravityDrop = 0.42f;
-                    duration = 1.35f;
-                    break;
-
-                case CoinValueTier.Gold:
-                    minAngle = 28f;
-                    maxAngle = 40f;
-                    horizontalArc = 0.72f;
-                    peakLift = 1.12f;
-                    gravityDrop = 0.38f;
-                    duration = 1.15f;
-                    break;
-
-                case CoinValueTier.Silver:
-                    minAngle = 24f;
-                    maxAngle = 34f;
-                    horizontalArc = 0.58f;
-                    peakLift = 0.98f;
-                    gravityDrop = 0.34f;
-                    duration = 1.00f;
-                    break;
-
-                default:
-                    minAngle = 18f;
-                    maxAngle = 28f;
-                    horizontalArc = 0.45f;
-                    peakLift = 0.85f;
-                    gravityDrop = 0.30f;
-                    duration = 0.90f;
-                    break;
-            }
-
-            float tiltDeg = Mathf.Lerp(minAngle, maxAngle, clampedAngle);
+            CoinPopupProfile profile = CoinPopupProfile.For(tier);
+            float tiltDeg = Mathf.Lerp(profile.MinAngle, profile.MaxAngle, clampedAngle);
             float initialOffsetX = dirSign * (0.14f + 0.06f * (safeBurst % 3));
             float initialOffsetY = 0.45f + 0.18f * (safeBurst / 2);
 
@@ -201,10 +156,10 @@ namespace IncrementalExplosions.Views
                 tiltDeg,
                 initialOffsetX,
                 initialOffsetY,
-                horizontalArc,
-                peakLift,
-                gravityDrop,
-                duration);
+                profile.HorizontalArc,
+                profile.PeakLift,
+                profile.GravityDrop,
+                profile.Duration);
         }
 
         /// <summary>

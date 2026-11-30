@@ -26,17 +26,11 @@ namespace IncrementalExplosions.Views
         private static readonly Color CritHeaderCreamColor = new Color(1f, 0.97f, 0.62f, 1f);
         private static readonly Color CritDarkOutlineColor = new Color(0.12f, 0.02f, 0.09f, 1f);
 
-        private static readonly Color BronzeCoinColor = new Color(0.92f, 0.64f, 0.34f, 1f);
-        private static readonly Color BronzeOutlineColor = new Color(0.18f, 0.08f, 0.04f, 1f);
-        private static readonly Color SilverCoinColor = new Color(0.90f, 0.95f, 1f, 1f);
-        private static readonly Color SilverOutlineColor = new Color(0.10f, 0.14f, 0.22f, 1f);
-        private static readonly Color GoldCoinColor = new Color(1f, 0.86f, 0.20f, 1f);
-        private static readonly Color GoldOutlineColor = new Color(0.16f, 0.04f, 0.12f, 1f);
-        private static readonly Color TicketShimmerLightColor = new Color(1f, 0.98f, 0.72f, 1f);
-        private static readonly Color TicketShimmerGoldColor = new Color(1f, 0.82f, 0.14f, 1f);
-        private static readonly Color TicketOutlineColor = new Color(0.14f, 0.02f, 0.10f, 1f);
-
         private static readonly Color SoftShadowColor = new Color(0.05f, 0.01f, 0.05f, 0.80f);
+
+        private static readonly IPopupVisualBehavior NormalDamageBehavior = new NormalDamagePopupBehavior();
+        private static readonly IPopupVisualBehavior CriticalDamageBehavior = new CriticalDamagePopupBehavior();
+        private static readonly IPopupVisualBehavior CoinPickupBehavior = new CoinPickupPopupBehavior();
 
         private readonly List<PopupEntry> _pool = new List<PopupEntry>(InitialPoolSize);
         private readonly RectTransform _popupsRoot;
@@ -87,9 +81,9 @@ namespace IncrementalExplosions.Views
             for (int i = 0; i < _pool.Count; i++)
             {
                 PopupEntry entry = _pool[i];
-                if (entry.IsActive && entry.Kind == WorldPopupKind.CriticalDamage)
+                if (entry.IsActive)
                 {
-                    entry.HeaderLabel.text = _critLabel;
+                    entry.Behavior?.OnCritLabelChanged(entry, _critLabel);
                 }
             }
         }
@@ -130,7 +124,7 @@ namespace IncrementalExplosions.Views
                 _lastCritSign = spec.DirectionSign;
                 _lastCritSpawnTime = _clock;
 
-                entry.Kind = WorldPopupKind.CriticalDamage;
+                entry.Behavior = CriticalDamageBehavior;
                 entry.Spec = spec;
 
                 entry.HeaderLabel.gameObject.SetActive(true);
@@ -147,7 +141,7 @@ namespace IncrementalExplosions.Views
             else
             {
                 float jitterX = (Random.value * 2f - 1f) * 0.16f;
-                entry.Kind = WorldPopupKind.NormalDamage;
+                entry.Behavior = NormalDamageBehavior;
                 entry.Spec = new PopupLaunchSpec(
                     directionSign: 0,
                     tiltMagnitudeDeg: 0f,
@@ -200,40 +194,27 @@ namespace IncrementalExplosions.Views
             _lastCoinSign = spec.DirectionSign;
             _lastCoinSpawnTime = _clock;
 
+            CoinPopupProfile profile = CoinPopupProfile.For(tier);
             PopupEntry entry = AcquireEntry();
             entry.IsActive = true;
             entry.Elapsed = 0f;
             entry.GridPosition = position;
-            entry.Kind = WorldPopupKind.CoinPickup;
-            entry.CoinTier = tier;
+            entry.Behavior = CoinPickupBehavior;
+            entry.CoinProfile = profile;
             entry.Spec = spec;
 
             entry.HeaderLabel.gameObject.SetActive(false);
             entry.MainLabel.text = $"+{WonkaUiFactory.CurrencySymbol}{value}";
-
-            switch (tier)
+            entry.MainLabel.fontSize = profile.FontSize;
+            ConfigureEffectDistances(
+                entry.MainOutlineA,
+                entry.MainOutlineB,
+                entry.MainShadow,
+                profile.OutlineDistance,
+                profile.ShadowDistance);
+            if (profile.BringToFront)
             {
-                case CoinValueTier.GoldenTicket:
-                    entry.MainLabel.fontSize = 38;
-                    ConfigureEffectDistances(entry.MainOutlineA, entry.MainOutlineB, entry.MainShadow, 2.5f, 4f);
-                    entry.Rect.SetAsLastSibling();
-                    break;
-
-                case CoinValueTier.Gold:
-                    entry.MainLabel.fontSize = 32;
-                    ConfigureEffectDistances(entry.MainOutlineA, entry.MainOutlineB, entry.MainShadow, 2.1f, 3.2f);
-                    entry.Rect.SetAsLastSibling();
-                    break;
-
-                case CoinValueTier.Silver:
-                    entry.MainLabel.fontSize = 26;
-                    ConfigureEffectDistances(entry.MainOutlineA, entry.MainOutlineB, entry.MainShadow, 1.7f, 2.5f);
-                    break;
-
-                default:
-                    entry.MainLabel.fontSize = 22;
-                    ConfigureEffectDistances(entry.MainOutlineA, entry.MainOutlineB, entry.MainShadow, 1.4f, 2f);
-                    break;
+                entry.Rect.SetAsLastSibling();
             }
 
             entry.Root.SetActive(true);
@@ -402,20 +383,7 @@ namespace IncrementalExplosions.Views
             float duration = entry.Spec.Duration > 0f ? entry.Spec.Duration : 1f;
             float t = Mathf.Clamp01(entry.Elapsed / duration);
 
-            switch (entry.Kind)
-            {
-                case WorldPopupKind.CriticalDamage:
-                    ApplyCriticalVisuals(entry, t, duration);
-                    break;
-
-                case WorldPopupKind.CoinPickup:
-                    ApplyCoinVisuals(entry, t);
-                    break;
-
-                default:
-                    ApplyNormalDamageVisuals(entry, t);
-                    break;
-            }
+            entry.Behavior?.ApplyVisuals(entry, t, duration);
 
             UpdateAnchoredPosition(entry, t, camera);
         }
@@ -529,53 +497,18 @@ namespace IncrementalExplosions.Views
                 alpha = 1f - (t - 0.72f) / 0.28f;
             }
 
-            float scale = EvaluateCoinScale(entry.CoinTier, t);
+            CoinPopupProfile profile = entry.CoinProfile ?? BronzeCoinPopupProfile.Instance;
+            float scale = profile.EvaluateScale(t);
             entry.Rect.localScale = new Vector3(scale, scale, 1f);
 
-            float wobbleAmp = entry.CoinTier == CoinValueTier.GoldenTicket
-                ? 4.5f
-                : (entry.CoinTier == CoinValueTier.Gold ? 2.5f : 0f);
+            float wobbleAmp = profile.WobbleAmplitude;
             float wobbleDeg = wobbleAmp > 0f
                 ? Mathf.Exp(-entry.Elapsed * 8f) * Mathf.Sin(entry.Elapsed * 36f) * wobbleAmp
                 : 0f;
             entry.Rect.localRotation = Quaternion.Euler(0f, 0f, entry.Spec.UnityZRotationDeg + wobbleDeg);
 
-            Color fillColor;
-            Color outlineColor;
-
-            switch (entry.CoinTier)
-            {
-                case CoinValueTier.GoldenTicket:
-                    if (entry.Elapsed < 0.12f)
-                    {
-                        fillColor = Color.Lerp(Color.white, TicketShimmerLightColor, entry.Elapsed / 0.12f);
-                    }
-                    else
-                    {
-                        float shimmer = 0.5f + 0.5f * Mathf.Sin((entry.Elapsed - 0.12f) * 18f);
-                        fillColor = Color.Lerp(TicketShimmerLightColor, TicketShimmerGoldColor, shimmer);
-                    }
-
-                    outlineColor = TicketOutlineColor;
-                    break;
-
-                case CoinValueTier.Gold:
-                    fillColor = entry.Elapsed < 0.10f
-                        ? Color.Lerp(Color.white, GoldCoinColor, entry.Elapsed / 0.10f)
-                        : GoldCoinColor;
-                    outlineColor = GoldOutlineColor;
-                    break;
-
-                case CoinValueTier.Silver:
-                    fillColor = SilverCoinColor;
-                    outlineColor = SilverOutlineColor;
-                    break;
-
-                default:
-                    fillColor = BronzeCoinColor;
-                    outlineColor = BronzeOutlineColor;
-                    break;
-            }
+            Color fillColor = profile.EvaluateFillColor(entry.Elapsed);
+            Color outlineColor = profile.OutlineColor;
 
             entry.MainLabel.color = WithAlpha(fillColor, alpha);
             ApplyOutlineColors(
@@ -584,79 +517,6 @@ namespace IncrementalExplosions.Views
                 entry.MainShadow,
                 WithAlpha(outlineColor, alpha),
                 WithAlpha(SoftShadowColor, alpha * 0.75f));
-        }
-
-        private static float EvaluateCoinScale(CoinValueTier tier, float t)
-        {
-            if (tier == CoinValueTier.GoldenTicket)
-            {
-                if (t < 0.11f)
-                {
-                    float u = t / 0.11f;
-                    return Mathf.Lerp(0.40f, 1.50f, 1f - (1f - u) * (1f - u));
-                }
-
-                if (t < 0.22f)
-                {
-                    return Mathf.Lerp(1.50f, 0.98f, (t - 0.11f) / 0.11f);
-                }
-
-                if (t < 0.30f)
-                {
-                    return Mathf.Lerp(0.98f, 1.12f, (t - 0.22f) / 0.08f);
-                }
-
-                if (t < 0.38f)
-                {
-                    return Mathf.Lerp(1.12f, 1.06f, (t - 0.30f) / 0.08f);
-                }
-
-                if (t < 0.74f)
-                {
-                    float holdU = (t - 0.38f) / 0.36f;
-                    return 1.06f + Mathf.Sin(holdU * Mathf.PI * 4f) * 0.04f;
-                }
-
-                return Mathf.Lerp(1.06f, 0.84f, (t - 0.74f) / 0.26f);
-            }
-
-            float peakScale;
-            float holdScale;
-            switch (tier)
-            {
-                case CoinValueTier.Gold:
-                    peakScale = 1.32f;
-                    holdScale = 1.05f;
-                    break;
-
-                case CoinValueTier.Silver:
-                    peakScale = 1.18f;
-                    holdScale = 1.02f;
-                    break;
-
-                default:
-                    peakScale = 1.10f;
-                    holdScale = 1.00f;
-                    break;
-            }
-
-            if (t < 0.13f)
-            {
-                float u = t / 0.13f;
-                return Mathf.Lerp(0.48f, peakScale, 1f - (1f - u) * (1f - u));
-            }
-
-            if (t < 0.28f)
-            {
-                return Mathf.Lerp(peakScale, holdScale, (t - 0.13f) / 0.15f);
-            }
-
-            if (t < 0.74f)
-            {
-                return holdScale;
-            }
-
-            return Mathf.Lerp(holdScale, 0.86f, (t - 0.74f) / 0.26f);
         }
 
         private void UpdateAnchoredPosition(PopupEntry entry, float t, Camera camera)
@@ -722,6 +582,30 @@ namespace IncrementalExplosions.Views
             return new Color(color.r, color.g, color.b, Mathf.Clamp01(alpha));
         }
 
+        private interface IPopupVisualBehavior
+        {
+            void ApplyVisuals(PopupEntry entry, float t, float duration);
+            void OnCritLabelChanged(PopupEntry entry, string critLabel);
+        }
+
+        private sealed class NormalDamagePopupBehavior : IPopupVisualBehavior
+        {
+            public void ApplyVisuals(PopupEntry entry, float t, float duration) => ApplyNormalDamageVisuals(entry, t);
+            public void OnCritLabelChanged(PopupEntry entry, string critLabel) { }
+        }
+
+        private sealed class CriticalDamagePopupBehavior : IPopupVisualBehavior
+        {
+            public void ApplyVisuals(PopupEntry entry, float t, float duration) => ApplyCriticalVisuals(entry, t, duration);
+            public void OnCritLabelChanged(PopupEntry entry, string critLabel) => entry.HeaderLabel.text = critLabel;
+        }
+
+        private sealed class CoinPickupPopupBehavior : IPopupVisualBehavior
+        {
+            public void ApplyVisuals(PopupEntry entry, float t, float duration) => ApplyCoinVisuals(entry, t);
+            public void OnCritLabelChanged(PopupEntry entry, string critLabel) { }
+        }
+
         private sealed class PopupEntry
         {
             public GameObject Root;
@@ -735,8 +619,8 @@ namespace IncrementalExplosions.Views
             public Outline MainOutlineB;
             public Shadow MainShadow;
 
-            public WorldPopupKind Kind;
-            public CoinValueTier CoinTier;
+            public IPopupVisualBehavior Behavior;
+            public CoinPopupProfile CoinProfile;
             public GridPos GridPosition;
             public PopupLaunchSpec Spec;
             public float Elapsed;
