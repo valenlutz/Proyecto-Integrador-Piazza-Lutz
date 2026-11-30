@@ -108,17 +108,7 @@ namespace IncrementalExplosions.Views
 
         public AudioClip[] GetCoinClips(CoinValueTier tier)
         {
-            switch (tier)
-            {
-                case CoinValueTier.Silver:
-                    return FilterValid(coinSilverClips);
-                case CoinValueTier.Gold:
-                    return FilterValid(coinGoldClips);
-                case CoinValueTier.GoldenTicket:
-                    return FilterValid(coinGoldenTicketClips);
-                default:
-                    return FilterValid(coinBronzeClips);
-            }
+            return FilterValid(CoinAudioTierProfile.For(tier).SelectRawClips(this));
         }
 
         public static string GetEnemyDeathPrefix(EnemyType enemyType)
@@ -128,17 +118,61 @@ namespace IncrementalExplosions.Views
 
         public static string GetCoinTierPrefix(CoinValueTier tier)
         {
-            switch (tier)
+            return CoinAudioTierProfile.For(tier).ResourcePrefix;
+        }
+
+        public static float ResolveCoinPickupPitch(CoinValueTier tier, float comboPitch)
+        {
+            return CoinAudioTierProfile.For(tier).ResolvePitch(comboPitch);
+        }
+
+        internal abstract class CoinAudioTierProfile
+        {
+            private static readonly Dictionary<CoinValueTier, CoinAudioTierProfile> Registry =
+                new Dictionary<CoinValueTier, CoinAudioTierProfile>
+                {
+                    [CoinValueTier.Bronze] = new BronzeCoinAudioProfile(),
+                    [CoinValueTier.Silver] = new SilverCoinAudioProfile(),
+                    [CoinValueTier.Gold] = new GoldCoinAudioProfile(),
+                    [CoinValueTier.GoldenTicket] = new GoldenTicketCoinAudioProfile()
+                };
+
+            public static CoinAudioTierProfile For(CoinValueTier tier)
             {
-                case CoinValueTier.Silver:
-                    return CoinSilverPrefix;
-                case CoinValueTier.Gold:
-                    return CoinGoldPrefix;
-                case CoinValueTier.GoldenTicket:
-                    return CoinGoldenTicketPrefix;
-                default:
-                    return CoinBronzePrefix;
+                return Registry.TryGetValue(tier, out CoinAudioTierProfile profile)
+                    ? profile
+                    : Registry[CoinValueTier.Bronze];
             }
+
+            public abstract string ResourcePrefix { get; }
+            public abstract AudioClip[] SelectRawClips(WonkaAudioLibrary library);
+            public virtual float ResolvePitch(float comboPitch) => comboPitch;
+        }
+
+        private sealed class BronzeCoinAudioProfile : CoinAudioTierProfile
+        {
+            public override string ResourcePrefix => CoinBronzePrefix;
+            public override AudioClip[] SelectRawClips(WonkaAudioLibrary library) => library.coinBronzeClips;
+        }
+
+        private sealed class SilverCoinAudioProfile : CoinAudioTierProfile
+        {
+            public override string ResourcePrefix => CoinSilverPrefix;
+            public override AudioClip[] SelectRawClips(WonkaAudioLibrary library) => library.coinSilverClips;
+        }
+
+        private sealed class GoldCoinAudioProfile : CoinAudioTierProfile
+        {
+            public override string ResourcePrefix => CoinGoldPrefix;
+            public override AudioClip[] SelectRawClips(WonkaAudioLibrary library) => library.coinGoldClips;
+        }
+
+        private sealed class GoldenTicketCoinAudioProfile : CoinAudioTierProfile
+        {
+            public override string ResourcePrefix => CoinGoldenTicketPrefix;
+            public override AudioClip[] SelectRawClips(WonkaAudioLibrary library) => library.coinGoldenTicketClips;
+            public override float ResolvePitch(float comboPitch) =>
+                Mathf.Clamp(1.0f + (comboPitch - 1.0f) * 0.15f, 0.97f, 1.03f);
         }
 
         public static AudioClip[] FilterByPrefix(AudioClip[] source, string prefix)

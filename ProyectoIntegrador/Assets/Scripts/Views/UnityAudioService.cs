@@ -74,8 +74,18 @@ namespace IncrementalExplosions.Views
         private float _fadeDuration;
         private float _fadeElapsed;
 
+        private static readonly Dictionary<MusicContext, IMusicContextState> MusicContextStates =
+            new Dictionary<MusicContext, IMusicContextState>
+            {
+                [MusicContext.Menu] = new MenuMusicState(),
+                [MusicContext.Gameplay] = new GameplayMusicState(),
+                [MusicContext.GameOver] = new SilentMusicState(MusicContext.GameOver),
+                [MusicContext.None] = new SilentMusicState(MusicContext.None)
+            };
+
         private AudioClip _menuMusicClip;
         private ClipGroup _gameplayMusicGroup;
+        private IMusicContextState _currentMusicState = MusicContextStates[MusicContext.None];
         private MusicContext _currentMusicContext = MusicContext.None;
         private MusicContext _pendingMusicContext = MusicContext.None;
         private bool _hasPendingMusicContext;
@@ -211,7 +221,7 @@ namespace IncrementalExplosions.Views
                 _hasPendingMusicContext = false;
                 ApplyMusicContext(pending);
             }
-            else if (wasLocked && (_currentMusicContext == MusicContext.Menu || _currentMusicContext == MusicContext.Gameplay))
+            else if (wasLocked && _currentMusicState.ResumesAfterUnlock)
             {
                 ApplyMusicContext(_currentMusicContext);
             }
@@ -305,9 +315,7 @@ namespace IncrementalExplosions.Views
             }
 
             float comboPitch = _coinComboTracker.AdvanceComboPitch(Time.unscaledTime);
-            float pitch = tier == CoinValueTier.GoldenTicket
-                ? Mathf.Clamp(1.0f + (comboPitch - 1.0f) * 0.15f, 0.97f, 1.03f)
-                : comboPitch;
+            float pitch = WonkaAudioLibrary.ResolveCoinPickupPitch(tier, comboPitch);
 
             PlayPooledClip(group.Next(), 1.0f, pitch);
         }
@@ -524,41 +532,82 @@ namespace IncrementalExplosions.Views
             }
 
             _currentMusicContext = context;
+            _currentMusicState = ResolveMusicState(context);
+            _currentMusicState.Enter(this, active);
+        }
 
-            switch (context)
+        private static IMusicContextState ResolveMusicState(MusicContext context)
+        {
+            return MusicContextStates.TryGetValue(context, out IMusicContextState state)
+                ? state
+                : MusicContextStates[MusicContext.None];
+        }
+
+        private interface IMusicContextState
+        {
+            bool ResumesAfterUnlock { get; }
+            bool AutoAdvancesGameplayPlaylist { get; }
+            void Enter(UnityAudioService service, AudioSource active);
+        }
+
+        private sealed class MenuMusicState : IMusicContextState
+        {
+            public bool ResumesAfterUnlock => true;
+            public bool AutoAdvancesGameplayPlaylist => false;
+
+            public void Enter(UnityAudioService service, AudioSource active)
             {
-                case MusicContext.Menu:
-                    if (_menuMusicClip == null)
-                    {
-                        StartFadeOutToSilence(MenuCrossfadeSeconds);
-                        return;
-                    }
+                if (service._menuMusicClip == null)
+                {
+                    service.StartFadeOutToSilence(MenuCrossfadeSeconds);
+                    return;
+                }
 
-                    if (active != null && active.clip == _menuMusicClip && active.isPlaying && active.loop)
-                    {
-                        EnsureChannelFadingIn(_activeBgmChannel, MenuCrossfadeSeconds);
-                        return;
-                    }
+                if (active != null && active.clip == service._menuMusicClip && active.isPlaying && active.loop)
+                {
+                    service.EnsureChannelFadingIn(service._activeBgmChannel, MenuCrossfadeSeconds);
+                    return;
+                }
 
-                    CrossfadeToClip(_menuMusicClip, loop: true, fadeDuration: MenuCrossfadeSeconds);
-                    break;
+                service.CrossfadeToClip(service._menuMusicClip, loop: true, fadeDuration: MenuCrossfadeSeconds);
+            }
+        }
 
-                case MusicContext.Gameplay:
-                    if (_gameplayMusicGroup == null || !_gameplayMusicGroup.HasClips)
-                    {
-                        StartFadeOutToSilence(GameplayCrossfadeSeconds);
-                        return;
-                    }
+        private sealed class GameplayMusicState : IMusicContextState
+        {
+            public bool ResumesAfterUnlock => true;
+            public bool AutoAdvancesGameplayPlaylist => true;
 
-                    AudioClip nextGameplayClip = _gameplayMusicGroup.Next();
-                    CrossfadeToClip(nextGameplayClip, loop: false, fadeDuration: ResolveSafeCrossfade(nextGameplayClip, GameplayCrossfadeSeconds));
-                    break;
+            public void Enter(UnityAudioService service, AudioSource active)
+            {
+                if (service._gameplayMusicGroup == null || !service._gameplayMusicGroup.HasClips)
+                {
+                    service.StartFadeOutToSilence(GameplayCrossfadeSeconds);
+                    return;
+                }
 
-                case MusicContext.GameOver:
-                case MusicContext.None:
-                default:
-                    StartFadeOutToSilence(GameOverFadeOutSeconds);
-                    break;
+                AudioClip nextGameplayClip = service._gameplayMusicGroup.Next();
+                service.CrossfadeToClip(
+                    nextGameplayClip,
+                    loop: false,
+                    fadeDuration: ResolveSafeCrossfade(nextGameplayClip, GameplayCrossfadeSeconds));
+            }
+        }
+
+        private sealed class SilentMusicState : IMusicContextState
+        {
+            public MusicContext Context { get; }
+            public bool ResumesAfterUnlock => false;
+            public bool AutoAdvancesGameplayPlaylist => false;
+
+            public SilentMusicState(MusicContext context)
+            {
+                Context = context;
+            }
+
+            public void Enter(UnityAudioService service, AudioSource active)
+            {
+                service.StartFadeOutToSilence(GameOverFadeOutSeconds);
             }
         }
 
@@ -593,7 +642,7 @@ namespace IncrementalExplosions.Views
 
             // Auto-advance gameplay playlist via ShuffleBagSelector with smooth crossfade before track end.
             if (!_audioUnlocked
-                || _currentMusicContext != MusicContext.Gameplay
+                || !_currentMusicState.AutoAdvancesGameplayPlaylist
                 || _gameplayMusicGroup == null
                 || !_gameplayMusicGroup.HasClips)
             {
