@@ -6,21 +6,60 @@ namespace IncrementalExplosions.Model
     public class StoreManager
     {
         public const float CostGrowthMultiplier = 1.5f;
+        private const int DefaultBaseCost = 30;
 
-        private static readonly UpgradeType[] AllUpgradeTypes =
-        {
-            UpgradeType.Radius,
-            UpgradeType.Time,
-            UpgradeType.Speed,
-            UpgradeType.Damage,
-            UpgradeType.Luck
-        };
-
+        private readonly Dictionary<UpgradeType, UpgradeDefinition> definitions = new Dictionary<UpgradeType, UpgradeDefinition>();
+        private readonly List<UpgradeDefinition> orderedDefinitions = new List<UpgradeDefinition>();
         private readonly Dictionary<UpgradeType, int> levels = new Dictionary<UpgradeType, int>();
 
+        public IReadOnlyList<UpgradeDefinition> Definitions => orderedDefinitions;
+
         public StoreManager()
+            : this(CreateDefaultDefinitions())
         {
+        }
+
+        public StoreManager(IEnumerable<UpgradeDefinition> upgradeDefinitions)
+        {
+            if (upgradeDefinitions == null)
+            {
+                throw new ArgumentNullException(nameof(upgradeDefinitions));
+            }
+
+            foreach (UpgradeDefinition definition in upgradeDefinitions)
+            {
+                if (definition == null)
+                {
+                    throw new ArgumentException("Upgrade definitions cannot contain null entries.", nameof(upgradeDefinitions));
+                }
+
+                if (definitions.ContainsKey(definition.Type))
+                {
+                    throw new ArgumentException($"Duplicate upgrade definition for type {definition.Type}.", nameof(upgradeDefinitions));
+                }
+
+                definitions[definition.Type] = definition;
+                orderedDefinitions.Add(definition);
+            }
+
+            if (orderedDefinitions.Count == 0)
+            {
+                throw new ArgumentException("At least one upgrade definition is required.", nameof(upgradeDefinitions));
+            }
+
             Reset();
+        }
+
+        public static IReadOnlyList<UpgradeDefinition> CreateDefaultDefinitions()
+        {
+            return new UpgradeDefinition[]
+            {
+                new RadiusUpgradeDefinition(),
+                new TimeUpgradeDefinition(),
+                new SpeedUpgradeDefinition(),
+                new DamageUpgradeDefinition(),
+                new LuckUpgradeDefinition()
+            };
         }
 
         public int GetLevel(UpgradeType type)
@@ -30,22 +69,20 @@ namespace IncrementalExplosions.Model
 
         public int GetBaseCost(UpgradeType type)
         {
-            switch (type)
-            {
-                case UpgradeType.Radius: return 25;
-                case UpgradeType.Time: return 30;
-                case UpgradeType.Speed: return 40;
-                case UpgradeType.Damage: return 35;
-                case UpgradeType.Luck: return 30;
-                default: return 30;
-            }
+            return definitions.TryGetValue(type, out UpgradeDefinition definition)
+                ? definition.BaseCost
+                : DefaultBaseCost;
         }
 
         public int GetCost(UpgradeType type)
         {
-            int baseCost = GetBaseCost(type);
             int level = Math.Max(0, GetLevel(type));
-            double rawCost = baseCost * Math.Pow(CostGrowthMultiplier, level);
+            if (definitions.TryGetValue(type, out UpgradeDefinition definition))
+            {
+                return definition.CalculateCost(level);
+            }
+
+            double rawCost = DefaultBaseCost * Math.Pow(CostGrowthMultiplier, level);
             if (double.IsNaN(rawCost) || double.IsInfinity(rawCost) || rawCost >= int.MaxValue)
             {
                 return int.MaxValue;
@@ -109,9 +146,9 @@ namespace IncrementalExplosions.Model
 
         public void Reset()
         {
-            foreach (UpgradeType type in AllUpgradeTypes)
+            foreach (UpgradeDefinition definition in orderedDefinitions)
             {
-                levels[type] = 0;
+                levels[definition.Type] = 0;
             }
         }
     }
