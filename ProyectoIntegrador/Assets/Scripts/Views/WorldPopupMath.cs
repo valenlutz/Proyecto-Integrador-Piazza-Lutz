@@ -5,16 +5,6 @@ using UnityEngine;
 namespace IncrementalExplosions.Views
 {
     /// <summary>
-    /// Visual categories supported by <see cref="WorldPopupController"/>.
-    /// </summary>
-    public enum WorldPopupKind
-    {
-        NormalDamage,
-        CriticalDamage,
-        CoinPickup
-    }
-
-    /// <summary>
     /// Immutable ballistic trajectory and tilt parameters for a spawned world-space popup.
     /// </summary>
     public readonly struct PopupLaunchSpec
