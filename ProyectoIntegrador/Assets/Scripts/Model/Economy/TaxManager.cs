@@ -5,7 +5,7 @@ namespace IncrementalExplosions.Model
     public class TaxManager
     {
         public const int RoundsPerTax = 5;
-        public const int BaseTaxAmount = 100;
+        public const int BaseTaxAmount = 150;
         public const float TaxGrowthMultiplier = 1.6f;
 
         private int currentBlockIndex = 1;
