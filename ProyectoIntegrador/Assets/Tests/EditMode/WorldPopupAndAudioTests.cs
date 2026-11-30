@@ -706,7 +706,7 @@ namespace IncrementalExplosions.Tests.EditMode
         [Test]
         public void GameOverPresenter_BankruptcyAndVictory_SwitchMusicContextAndPlayOutcomeJingle()
         {
-            var gm = new GameManager(rng: new System.Random(30), roundEndBehavior: RoundEndBehavior.WaitAndSettle);
+            var gm = new GameManager(rng: new System.Random(30), roundEndPolicy: WaitAndSettleRoundEndPolicy.Instance);
             var gameView = new SpyGameView();
             var storeView = new SpyStoreView();
             var taxView = new SpyTaxView();
@@ -760,7 +760,7 @@ namespace IncrementalExplosions.Tests.EditMode
         [Test]
         public void RoundHubAndPausePresenters_ManageGameplayMusicContextDuckingAndSliderSync()
         {
-            var gm = new GameManager(rng: new System.Random(50), roundEndBehavior: RoundEndBehavior.WaitAndSettle);
+            var gm = new GameManager(rng: new System.Random(50), roundEndPolicy: WaitAndSettleRoundEndPolicy.Instance);
             var translation = new LocalTranslationService(initialLanguage: "es");
             var menuView = new SpyMenuView();
             var pauseView = new SpyPauseView();

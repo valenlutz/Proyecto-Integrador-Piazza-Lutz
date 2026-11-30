@@ -243,7 +243,7 @@ namespace IncrementalExplosions.Tests
             var storage = new LocalStorage();
             storage.ClearSave();
 
-            var gm = new GameManager(rng: new System.Random(12), roundEndBehavior: RoundEndBehavior.WaitAndDeferSettlement);
+            var gm = new GameManager(rng: new System.Random(12), roundEndPolicy: WaitAndDeferSettlementRoundEndPolicy.Instance);
             var translation = new LocalTranslationService(initialLanguage: "es");
             var menuView = new MockMenuView();
             var gameView = new MockGameView();

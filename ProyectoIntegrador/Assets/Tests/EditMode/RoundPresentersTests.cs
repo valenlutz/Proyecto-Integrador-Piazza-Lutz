@@ -188,9 +188,9 @@ namespace IncrementalExplosions.Tests.EditMode
         }
 
         [Test]
-        public void RoundHubPresenter_MismatchedRoundEndBehavior_ThrowsInvalidOperationException()
+        public void RoundHubPresenter_MismatchedRoundEndPolicy_ThrowsInvalidOperationException()
         {
-            var gm = new GameManager(roundEndBehavior: RoundEndBehavior.AutoAdvance);
+            var gm = new GameManager(roundEndPolicy: AutoAdvanceRoundEndPolicy.Instance);
             var storePresenter = new StorePresenter(new StubStoreView(), gm.Store, gm.Tax, gm.Player, _ => { });
             var taxPresenter = new TaxPresenter(new StubTaxView(), gm.Tax, gm.Player);
 
