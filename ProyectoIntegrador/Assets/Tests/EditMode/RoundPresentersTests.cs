@@ -171,7 +171,7 @@ namespace IncrementalExplosions.Tests.EditMode
 
             Assert.AreEqual(1, resolvedCalls);
             Assert.IsTrue(lastPaid);
-            Assert.AreEqual(200, player.Balance);
+            Assert.AreEqual(150, player.Balance);
 
             presenter.Dispose();
         }

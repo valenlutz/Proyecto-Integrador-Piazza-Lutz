@@ -341,7 +341,7 @@ namespace IncrementalExplosions.Tests
 
             // Victory on Round 50 clears save
             gm.JumpToRound(50);
-            gm.Player.SetBalance(10000);
+            gm.Player.SetBalance(11000);
             gm.Tick(GameBalanceConfig.BaseRoundDuration);
             triviaView.ClickAbstain();
             storeView.ClickNextRound();

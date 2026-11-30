@@ -741,7 +741,7 @@ namespace IncrementalExplosions.Tests.EditMode
 
             // Victory on Round 50 -> MusicContext.GameOver + PlayGameOver(true).
             gm.JumpToRound(50);
-            gm.Player.SetBalance(10000);
+            gm.Player.SetBalance(11000);
             gm.Tick(GameBalanceConfig.BaseRoundDuration);
             storeView.ClickNextRound();
             taxView.ClickConfirmTax();

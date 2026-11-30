@@ -200,9 +200,9 @@ namespace IncrementalExplosions.Tests
         public void TaxManager_SchedulesR5ToR50ExactAmountsAndEnforcesBankruptcy()
         {
             var tax = new TaxManager();
-            Assert.AreEqual(100, tax.CurrentTax);
+            Assert.AreEqual(150, tax.CurrentTax);
 
-            int[] expectedTaxes = { 100, 160, 256, 410, 655, 1049, 1678, 2684, 4295, 6872 };
+            int[] expectedTaxes = { 150, 240, 384, 614, 983, 1573, 2517, 4027, 6442, 10308 };
             for (int block = 1; block <= 10; block++)
             {
                 int taxRound = block * 5;
@@ -216,23 +216,23 @@ namespace IncrementalExplosions.Tests
             Assert.AreEqual(1, tax.GetRoundsUntilNextTax(4));
             Assert.AreEqual(4, tax.GetRoundsUntilNextTax(6));
 
-            var player = new Player(150);
+            var player = new Player(200);
             Assert.IsTrue(tax.CanAffordTax(player));
             Assert.IsTrue(tax.TryPayTax(player));
             Assert.AreEqual(50, player.Balance);
-            Assert.AreEqual(160, tax.CurrentTax);
+            Assert.AreEqual(240, tax.CurrentTax);
 
             // Insufficient balance fails without altering Balance or CurrentTax
             Assert.IsFalse(tax.CanAffordTax(player));
             Assert.IsFalse(tax.TryPayTax(player));
             Assert.AreEqual(50, player.Balance);
-            Assert.AreEqual(160, tax.CurrentTax);
+            Assert.AreEqual(240, tax.CurrentTax);
 
             tax.SyncForRound(12);
-            Assert.AreEqual(256, tax.CurrentTax);
+            Assert.AreEqual(384, tax.CurrentTax);
 
             tax.Reset();
-            Assert.AreEqual(100, tax.CurrentTax);
+            Assert.AreEqual(150, tax.CurrentTax);
         }
 
         [Test]
@@ -408,7 +408,7 @@ namespace IncrementalExplosions.Tests
             var hubPresenter = new RoundHubPresenter(gm, gamePresenter, storeView, taxView, gameOverPresenter);
 
             gm.JumpToRound(5);
-            gm.Player.SetBalance(150);
+            gm.Player.SetBalance(200);
             gm.Tick(GameBalanceConfig.BaseRoundDuration);
 
             Assert.IsTrue(storeView.IsVisible);
@@ -417,8 +417,8 @@ namespace IncrementalExplosions.Tests
 
             Assert.IsFalse(storeView.IsVisible);
             Assert.IsTrue(taxView.IsVisible);
-            Assert.AreEqual(100, taxView.LastRequiredAmount);
-            Assert.AreEqual(150, taxView.LastPlayerBalance);
+            Assert.AreEqual(150, taxView.LastRequiredAmount);
+            Assert.AreEqual(200, taxView.LastPlayerBalance);
             Assert.IsTrue(taxView.LastCanAfford);
             Assert.AreEqual(5, taxView.LastRound);
 
@@ -426,7 +426,7 @@ namespace IncrementalExplosions.Tests
             Assert.IsFalse(taxView.IsVisible);
             Assert.IsFalse(gameOverView.IsVisible);
             Assert.AreEqual(50, gm.Player.Balance);
-            Assert.AreEqual(160, gm.Tax.CurrentTax);
+            Assert.AreEqual(240, gm.Tax.CurrentTax);
             Assert.AreEqual(6, gm.CurrentRound);
 
             // Case B: Insufficient funds at Round 5 -> Bankruptcy Game Over
@@ -464,17 +464,17 @@ namespace IncrementalExplosions.Tests
             var hubPresenter = new RoundHubPresenter(gm, gamePresenter, storeView, taxView, gameOverPresenter);
 
             gm.JumpToRound(50);
-            Assert.AreEqual(6872, gm.Tax.CurrentTax);
-            gm.Player.SetBalance(7000);
+            Assert.AreEqual(10308, gm.Tax.CurrentTax);
+            gm.Player.SetBalance(10500);
             gm.Tick(GameBalanceConfig.BaseRoundDuration);
 
             // Buy an upgrade first to verify restart resets Store levels too
-            storeView.ClickBuy(UpgradeType.Damage); // cost 35 -> balance 6965
+            storeView.ClickBuy(UpgradeType.Damage); // cost 35 -> balance 10465
             Assert.AreEqual(1, gm.Store.GetLevel(UpgradeType.Damage));
 
             storeView.ClickNextRound();
             Assert.IsTrue(taxView.IsVisible);
-            Assert.AreEqual(6872, taxView.LastRequiredAmount);
+            Assert.AreEqual(10308, taxView.LastRequiredAmount);
             Assert.IsTrue(taxView.LastCanAfford);
 
             taxView.ClickConfirmTax();
@@ -482,9 +482,9 @@ namespace IncrementalExplosions.Tests
             Assert.IsTrue(gameOverView.IsVisible);
             Assert.IsTrue(gameOverView.LastIsVictory);
             Assert.AreEqual(50, gameOverView.LastFinalRound);
-            Assert.AreEqual(6965 - 6872, gameOverView.LastFinalBalance);
+            Assert.AreEqual(10465 - 10308, gameOverView.LastFinalBalance);
 
-            // Restart resets round 1, balance 0, store levels 0, tax 100, and shows GameView
+            // Restart resets round 1, balance 0, store levels 0, tax 150, and shows GameView
             gameOverView.ClickRestart();
             Assert.IsFalse(gameOverView.IsVisible);
             Assert.IsFalse(storeView.IsVisible);
@@ -493,7 +493,7 @@ namespace IncrementalExplosions.Tests
             Assert.AreEqual(1, gm.CurrentRound);
             Assert.AreEqual(0, gm.Player.Balance);
             Assert.AreEqual(0, gm.Store.GetLevel(UpgradeType.Damage));
-            Assert.AreEqual(100, gm.Tax.CurrentTax);
+            Assert.AreEqual(150, gm.Tax.CurrentTax);
 
             hubPresenter.Dispose();
             gameOverPresenter.Dispose();
