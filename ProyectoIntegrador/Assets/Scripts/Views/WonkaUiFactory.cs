@@ -53,8 +53,23 @@ namespace IncrementalExplosions.Views
             }
         }
 
+        private const string BundledFontResourcePath = "Fonts/DejaVuSans";
+        private static Font _cachedFont;
+
         public static Font LoadBuiltinFont()
         {
+            if (_cachedFont != null)
+            {
+                return _cachedFont;
+            }
+
+            Font bundledFont = Resources.Load<Font>(BundledFontResourcePath);
+            if (bundledFont != null)
+            {
+                _cachedFont = bundledFont;
+                return _cachedFont;
+            }
+
             try
             {
                 Font osFont = Font.CreateDynamicFontFromOSFont(
@@ -62,7 +77,8 @@ namespace IncrementalExplosions.Views
                     24);
                 if (osFont != null)
                 {
-                    return osFont;
+                    _cachedFont = osFont;
+                    return _cachedFont;
                 }
             }
             catch (Exception)
@@ -76,7 +92,8 @@ namespace IncrementalExplosions.Views
                 font = Resources.GetBuiltinResource<Font>("Arial.ttf");
             }
 
-            return font;
+            _cachedFont = font;
+            return _cachedFont;
         }
 
         public static Transform FindOrCreateOverlayCanvas(Transform fallbackParent, string canvasName)
