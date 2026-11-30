@@ -21,6 +21,7 @@ namespace IncrementalExplosions.Model
         public abstract EnemyType Type { get; }
         public abstract int BaseHealth { get; }
         public abstract int UnlockRound { get; }
+        public virtual bool IsDefaultFallback => false;
         public int Health { get; protected set; }
         public int MaxHealth { get; protected set; }
         public float Speed { get; protected set; }
@@ -90,31 +91,31 @@ namespace IncrementalExplosions.Model
             System.Random random = rng ?? RandomSource;
             if (random.NextDouble() < 0.01)
             {
-                return CoinType.GoldenTicket;
+                return GoldenTicketCoinTier.Instance.Type;
             }
 
             double roll = random.NextDouble();
-            CoinType baseTier;
+            CoinTier baseTier;
             if (roll < BaseGoldChance)
             {
-                baseTier = CoinType.Gold;
+                baseTier = GoldCoinTier.Instance;
             }
             else if (roll < BaseGoldChance + BaseSilverChance)
             {
-                baseTier = CoinType.Silver;
+                baseTier = SilverCoinTier.Instance;
             }
             else
             {
-                baseTier = CoinType.Bronze;
+                baseTier = BronzeCoinTier.Instance;
             }
 
             float upgradeChance = Math.Max(0, luckLevel) * 0.04f;
-            if (upgradeChance > 0f && baseTier != CoinType.Gold && random.NextDouble() < upgradeChance)
+            if (upgradeChance > 0f && baseTier.CanUpgradeByLuck && random.NextDouble() < upgradeChance)
             {
-                baseTier = baseTier == CoinType.Bronze ? CoinType.Silver : CoinType.Gold;
+                baseTier = baseTier.Upgrade();
             }
 
-            return baseTier;
+            return baseTier.Type;
         }
 
         public virtual int TakeDamage(int damage, Cell cell, ICombatEventSink eventSink, bool dropCoins = true)

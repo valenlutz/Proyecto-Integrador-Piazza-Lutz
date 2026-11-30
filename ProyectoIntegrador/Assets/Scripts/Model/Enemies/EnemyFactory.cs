@@ -80,7 +80,7 @@ namespace IncrementalExplosions.Model
                 }
 
                 map[prototype.Type] = prototype;
-                if (prototype.Type == EnemyType.Basic)
+                if (prototype.IsDefaultFallback)
                 {
                     fallbackPrototype = prototype;
                 }

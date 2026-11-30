@@ -9,6 +9,7 @@ namespace IncrementalExplosions.Model
         public override EnemyType Type => EnemyType.Basic;
         public override int BaseHealth => DefaultHealth;
         public override int UnlockRound => 1;
+        public override bool IsDefaultFallback => true;
 
         public BasicEnemy(int health = DefaultHealth, System.Random rng = null) : base(health, 1.2f, rng) { }
 
