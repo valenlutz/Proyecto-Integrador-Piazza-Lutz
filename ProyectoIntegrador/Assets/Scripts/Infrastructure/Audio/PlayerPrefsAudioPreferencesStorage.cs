@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Security;
 using IncrementalExplosions.Services;
 using UnityEngine;
 
@@ -52,7 +51,7 @@ namespace IncrementalExplosions.Infrastructure
                 PlayerPrefs.SetFloat(key, value);
                 PlayerPrefs.Save();
             }
-            catch (Exception ex) when (IsUnityUnavailable(ex))
+            catch (Exception ex) when (UnityNativeFallbackGuard.IsUnityUnavailable(ex))
             {
                 _unityNativeUnavailable = true;
                 _headlessPrefs[key] = value;
@@ -72,7 +71,7 @@ namespace IncrementalExplosions.Infrastructure
                     ? Clamp01(PlayerPrefs.GetFloat(key, clampedDefault))
                     : clampedDefault;
             }
-            catch (Exception ex) when (IsUnityUnavailable(ex))
+            catch (Exception ex) when (UnityNativeFallbackGuard.IsUnityUnavailable(ex))
             {
                 _unityNativeUnavailable = true;
                 return _headlessPrefs.TryGetValue(key, out float val) ? Clamp01(val) : clampedDefault;
@@ -87,15 +86,6 @@ namespace IncrementalExplosions.Infrastructure
             }
 
             return value > 1f ? 1f : value;
-        }
-
-        private static bool IsUnityUnavailable(Exception ex)
-        {
-            return ex is SecurityException
-                || ex is MethodAccessException
-                || ex is MissingMethodException
-                || ex is TypeInitializationException
-                || ex is EntryPointNotFoundException;
         }
     }
 }

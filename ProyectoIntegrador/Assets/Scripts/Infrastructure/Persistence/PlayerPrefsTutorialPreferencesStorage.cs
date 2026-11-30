@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Security;
 using IncrementalExplosions.Services;
 using UnityEngine;
 
@@ -28,7 +27,7 @@ namespace IncrementalExplosions.Infrastructure
             {
                 return PlayerPrefs.GetInt(SkipTutorialKey, 0) != 0;
             }
-            catch (Exception ex) when (IsUnityUnavailable(ex))
+            catch (Exception ex) when (UnityNativeFallbackGuard.IsUnityUnavailable(ex))
             {
                 _unityNativeUnavailable = true;
                 return _headlessPrefs.TryGetValue(SkipTutorialKey, out int val) && val != 0;
@@ -49,20 +48,11 @@ namespace IncrementalExplosions.Infrastructure
                 PlayerPrefs.SetInt(SkipTutorialKey, stored);
                 PlayerPrefs.Save();
             }
-            catch (Exception ex) when (IsUnityUnavailable(ex))
+            catch (Exception ex) when (UnityNativeFallbackGuard.IsUnityUnavailable(ex))
             {
                 _unityNativeUnavailable = true;
                 _headlessPrefs[SkipTutorialKey] = stored;
             }
-        }
-
-        private static bool IsUnityUnavailable(Exception ex)
-        {
-            return ex is SecurityException
-                || ex is MethodAccessException
-                || ex is MissingMethodException
-                || ex is TypeInitializationException
-                || ex is EntryPointNotFoundException;
         }
     }
 }

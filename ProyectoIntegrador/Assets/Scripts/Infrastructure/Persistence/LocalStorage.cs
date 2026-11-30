@@ -1,8 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
-using System.Security;
 using System.Text.RegularExpressions;
+using IncrementalExplosions.Infrastructure;
 using UnityEngine;
 
 namespace IncrementalExplosions.Model
@@ -91,7 +91,7 @@ namespace IncrementalExplosions.Model
                 PlayerPrefs.SetString(key, value);
                 PlayerPrefs.Save();
             }
-            catch (Exception ex) when (IsUnityUnavailable(ex))
+            catch (Exception ex) when (UnityNativeFallbackGuard.IsUnityUnavailable(ex))
             {
                 _unityNativeUnavailable = true;
                 _headlessPrefs[key] = value;
@@ -109,7 +109,7 @@ namespace IncrementalExplosions.Model
             {
                 return PlayerPrefs.HasKey(key) ? PlayerPrefs.GetString(key, string.Empty) : string.Empty;
             }
-            catch (Exception ex) when (IsUnityUnavailable(ex))
+            catch (Exception ex) when (UnityNativeFallbackGuard.IsUnityUnavailable(ex))
             {
                 _unityNativeUnavailable = true;
                 return _headlessPrefs.TryGetValue(key, out string val) ? val : string.Empty;
@@ -132,7 +132,7 @@ namespace IncrementalExplosions.Model
                     PlayerPrefs.Save();
                 }
             }
-            catch (Exception ex) when (IsUnityUnavailable(ex))
+            catch (Exception ex) when (UnityNativeFallbackGuard.IsUnityUnavailable(ex))
             {
                 _unityNativeUnavailable = true;
                 _headlessPrefs.Remove(key);
@@ -147,7 +147,7 @@ namespace IncrementalExplosions.Model
                 {
                     return JsonUtility.ToJson(data);
                 }
-                catch (Exception ex) when (IsUnityUnavailable(ex))
+                catch (Exception ex) when (UnityNativeFallbackGuard.IsUnityUnavailable(ex))
                 {
                     _unityNativeUnavailable = true;
                 }
@@ -180,7 +180,7 @@ namespace IncrementalExplosions.Model
                 {
                     return null;
                 }
-                catch (Exception ex) when (IsUnityUnavailable(ex))
+                catch (Exception ex) when (UnityNativeFallbackGuard.IsUnityUnavailable(ex))
                 {
                     _unityNativeUnavailable = true;
                 }
@@ -226,15 +226,6 @@ namespace IncrementalExplosions.Model
         private static string EscapeJson(string input)
         {
             return (input ?? string.Empty).Replace("\\", "\\\\").Replace("\"", "\\\"");
-        }
-
-        private static bool IsUnityUnavailable(Exception ex)
-        {
-            return ex is SecurityException
-                || ex is MethodAccessException
-                || ex is MissingMethodException
-                || ex is TypeInitializationException
-                || ex is EntryPointNotFoundException;
         }
     }
 }
