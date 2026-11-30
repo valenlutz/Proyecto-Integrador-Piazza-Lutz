@@ -12,14 +12,71 @@ namespace IncrementalExplosions.Views
     /// </summary>
     public class UnityTriviaView : MonoBehaviour, ITriviaView
     {
-        private enum TriviaPanelState
+        private interface ITriviaPanelState
         {
-            None,
-            Prompt,
-            Loading,
-            Question,
-            Result
+            bool ShowPrompt { get; }
+            bool ShowQuestionContainer { get; }
+            bool ShowLoading { get; }
+            bool ShowQuestionContent { get; }
+            bool ShowResult { get; }
+            void RefreshTexts(UnityTriviaView view);
         }
+
+        private sealed class NonePanelState : ITriviaPanelState
+        {
+            public bool ShowPrompt => false;
+            public bool ShowQuestionContainer => false;
+            public bool ShowLoading => false;
+            public bool ShowQuestionContent => false;
+            public bool ShowResult => false;
+            public void RefreshTexts(UnityTriviaView view) { }
+        }
+
+        private sealed class PromptPanelState : ITriviaPanelState
+        {
+            public bool ShowPrompt => true;
+            public bool ShowQuestionContainer => false;
+            public bool ShowLoading => false;
+            public bool ShowQuestionContent => false;
+            public bool ShowResult => false;
+            public void RefreshTexts(UnityTriviaView view) => view.RefreshPromptTexts();
+        }
+
+        private sealed class LoadingPanelState : ITriviaPanelState
+        {
+            public bool ShowPrompt => false;
+            public bool ShowQuestionContainer => true;
+            public bool ShowLoading => true;
+            public bool ShowQuestionContent => false;
+            public bool ShowResult => false;
+            public void RefreshTexts(UnityTriviaView view) { }
+        }
+
+        private sealed class QuestionPanelState : ITriviaPanelState
+        {
+            public bool ShowPrompt => false;
+            public bool ShowQuestionContainer => true;
+            public bool ShowLoading => false;
+            public bool ShowQuestionContent => true;
+            public bool ShowResult => false;
+            public void RefreshTexts(UnityTriviaView view) => view.RefreshQuestionTexts();
+        }
+
+        private sealed class ResultPanelState : ITriviaPanelState
+        {
+            public bool ShowPrompt => false;
+            public bool ShowQuestionContainer => false;
+            public bool ShowLoading => false;
+            public bool ShowQuestionContent => false;
+            public bool ShowResult => true;
+            public void RefreshTexts(UnityTriviaView view) => view.RefreshResultTexts();
+        }
+
+        private static readonly ITriviaPanelState NoneState = new NonePanelState();
+        private static readonly ITriviaPanelState PromptState = new PromptPanelState();
+        private static readonly ITriviaPanelState LoadingState = new LoadingPanelState();
+        private static readonly ITriviaPanelState QuestionState = new QuestionPanelState();
+        private static readonly ITriviaPanelState ResultState = new ResultPanelState();
 
         private static readonly string[] OptionPrefixes = { "A", "B", "C", "D" };
 
@@ -53,7 +110,7 @@ namespace IncrementalExplosions.Views
         private Text _continueButtonLabel;
 
         private Func<string, string> _translate;
-        private TriviaPanelState _panelState = TriviaPanelState.None;
+        private ITriviaPanelState _panelState = NoneState;
         private int _lastRound = 1;
         private int _lastRoundEarnings;
         private int _lastZeroCorrectBonus = 25;
@@ -128,7 +185,7 @@ namespace IncrementalExplosions.Views
             BuildQuestionPanel(body);
             BuildResultPanel(body);
 
-            SetActiveSubPanel(TriviaPanelState.None);
+            SetActiveSubPanel(NoneState);
             _modalRoot.SetActive(false);
         }
 
@@ -161,9 +218,9 @@ namespace IncrementalExplosions.Views
             _lastRoundEarnings = roundEarnings;
             _lastZeroCorrectBonus = zeroCorrectBonus;
             _lastZeroWrongPenalty = zeroWrongPenalty;
-            _panelState = TriviaPanelState.Prompt;
+            _panelState = PromptState;
 
-            SetActiveSubPanel(TriviaPanelState.Prompt);
+            SetActiveSubPanel(_panelState);
             RefreshTextsForCurrentState();
         }
 
@@ -174,8 +231,8 @@ namespace IncrementalExplosions.Views
                 Initialize(null);
             }
 
-            _panelState = TriviaPanelState.Loading;
-            SetActiveSubPanel(TriviaPanelState.Loading);
+            _panelState = LoadingState;
+            SetActiveSubPanel(_panelState);
             RefreshTextsForCurrentState();
         }
 
@@ -188,9 +245,9 @@ namespace IncrementalExplosions.Views
 
             _lastQuestion = question;
             _lastRoundEarnings = roundEarnings;
-            _panelState = TriviaPanelState.Question;
+            _panelState = QuestionState;
 
-            SetActiveSubPanel(TriviaPanelState.Question);
+            SetActiveSubPanel(_panelState);
             RefreshTextsForCurrentState();
         }
 
@@ -205,9 +262,9 @@ namespace IncrementalExplosions.Views
             _lastSettledDelta = settledDelta;
             _lastNewBalance = newBalance;
             _lastUsedFallback = usedFallback;
-            _panelState = TriviaPanelState.Result;
+            _panelState = ResultState;
 
-            SetActiveSubPanel(TriviaPanelState.Result);
+            SetActiveSubPanel(_panelState);
             RefreshTextsForCurrentState();
         }
 
@@ -417,31 +474,32 @@ namespace IncrementalExplosions.Views
             continueButton.onClick.AddListener(() => OnContinueClicked?.Invoke());
         }
 
-        private void SetActiveSubPanel(TriviaPanelState state)
+        private void SetActiveSubPanel(ITriviaPanelState state)
         {
+            ITriviaPanelState resolved = state ?? NoneState;
             if (_promptPanel != null)
             {
-                _promptPanel.SetActive(state == TriviaPanelState.Prompt);
+                _promptPanel.SetActive(resolved.ShowPrompt);
             }
 
             if (_questionPanel != null)
             {
-                _questionPanel.SetActive(state == TriviaPanelState.Loading || state == TriviaPanelState.Question);
+                _questionPanel.SetActive(resolved.ShowQuestionContainer);
             }
 
             if (_loadingText != null)
             {
-                _loadingText.gameObject.SetActive(state == TriviaPanelState.Loading);
+                _loadingText.gameObject.SetActive(resolved.ShowLoading);
             }
 
             if (_questionContentRoot != null)
             {
-                _questionContentRoot.SetActive(state == TriviaPanelState.Question);
+                _questionContentRoot.SetActive(resolved.ShowQuestionContent);
             }
 
             if (_resultPanel != null)
             {
-                _resultPanel.SetActive(state == TriviaPanelState.Result);
+                _resultPanel.SetActive(resolved.ShowResult);
             }
         }
 
@@ -454,102 +512,111 @@ namespace IncrementalExplosions.Views
             _loadingText.text = WonkaUiFactory.TranslateOrFallback(_translate, "trivia.loading", "Cargando pregunta...");
             _continueButtonLabel.text = WonkaUiFactory.TranslateOrFallback(_translate, "trivia.continue_to_store", "IR A LA TIENDA");
 
-            if (_panelState == TriviaPanelState.Prompt)
+            _panelState.RefreshTexts(this);
+        }
+
+        private void RefreshPromptTexts()
+        {
+            _earningsAtStakeText.text = WonkaUiFactory.FormatOrFallback(
+                _translate,
+                "trivia.earnings_at_stake",
+                $"GANANCIAS EN JUEGO: {{0}} {WonkaUiFactory.CurrencySymbol}",
+                _lastRoundEarnings);
+
+            if (_lastRoundEarnings > 0)
             {
-                _earningsAtStakeText.text = WonkaUiFactory.FormatOrFallback(
+                _stakesText.text = WonkaUiFactory.FormatOrFallback(
                     _translate,
-                    "trivia.earnings_at_stake",
-                    $"GANANCIAS EN JUEGO: {{0}} {WonkaUiFactory.CurrencySymbol}",
+                    "trivia.stakes_normal",
+                    $"Acierto: +{{0}} {WonkaUiFactory.CurrencySymbol} (x2)  |  Fallo: +{{1}} {WonkaUiFactory.CurrencySymbol} (÷2)  |  Abstenerse: +{{2}} {WonkaUiFactory.CurrencySymbol}",
+                    _lastRoundEarnings * 2,
+                    _lastRoundEarnings / 2,
                     _lastRoundEarnings);
+            }
+            else
+            {
+                string zeroFallback = $"Sin ganancias esta ronda — Acierto: +{_lastZeroCorrectBonus} {WonkaUiFactory.CurrencySymbol}  |  Fallo: {_lastZeroWrongPenalty} {WonkaUiFactory.CurrencySymbol} (deuda)  |  Abstenerse: 0 {WonkaUiFactory.CurrencySymbol}";
+                _stakesText.text = WonkaUiFactory.TranslateOrFallback(_translate, "trivia.stakes_zero", zeroFallback);
+            }
+        }
 
-                if (_lastRoundEarnings > 0)
+        private void RefreshQuestionTexts()
+        {
+            if (_lastQuestion == null)
+            {
+                return;
+            }
+
+            _difficultyText.text = WonkaUiFactory.FormatOrFallback(
+                _translate,
+                "trivia.difficulty",
+                "DIFICULTAD {0}",
+                _lastQuestion.Difficulty);
+            _questionText.text = _lastQuestion.Question ?? string.Empty;
+
+            for (int i = 0; i < 4; i++)
+            {
+                bool hasOption = _lastQuestion.Options != null && i < _lastQuestion.Options.Length;
+                _optionButtons[i].gameObject.SetActive(hasOption);
+                if (hasOption)
                 {
-                    _stakesText.text = WonkaUiFactory.FormatOrFallback(
-                        _translate,
-                        "trivia.stakes_normal",
-                        $"Acierto: +{{0}} {WonkaUiFactory.CurrencySymbol} (x2)  |  Fallo: +{{1}} {WonkaUiFactory.CurrencySymbol} (÷2)  |  Abstenerse: +{{2}} {WonkaUiFactory.CurrencySymbol}",
-                        _lastRoundEarnings * 2,
-                        _lastRoundEarnings / 2,
-                        _lastRoundEarnings);
-                }
-                else
-                {
-                    string zeroFallback = $"Sin ganancias esta ronda — Acierto: +{_lastZeroCorrectBonus} {WonkaUiFactory.CurrencySymbol}  |  Fallo: {_lastZeroWrongPenalty} {WonkaUiFactory.CurrencySymbol} (deuda)  |  Abstenerse: 0 {WonkaUiFactory.CurrencySymbol}";
-                    _stakesText.text = WonkaUiFactory.TranslateOrFallback(_translate, "trivia.stakes_zero", zeroFallback);
+                    _optionLabels[i].text = $"{OptionPrefixes[i]}) {_lastQuestion.Options[i]}";
                 }
             }
-            else if (_panelState == TriviaPanelState.Question && _lastQuestion != null)
-            {
-                _difficultyText.text = WonkaUiFactory.FormatOrFallback(
-                    _translate,
-                    "trivia.difficulty",
-                    "DIFICULTAD {0}",
-                    _lastQuestion.Difficulty);
-                _questionText.text = _lastQuestion.Question ?? string.Empty;
+        }
 
-                for (int i = 0; i < 4; i++)
-                {
-                    bool hasOption = _lastQuestion.Options != null && i < _lastQuestion.Options.Length;
-                    _optionButtons[i].gameObject.SetActive(hasOption);
-                    if (hasOption)
-                    {
-                        _optionLabels[i].text = $"{OptionPrefixes[i]}) {_lastQuestion.Options[i]}";
-                    }
-                }
+        private void RefreshResultTexts()
+        {
+            _resultTitleText.text = _lastIsCorrect
+                ? WonkaUiFactory.TranslateOrFallback(_translate, "trivia.result_correct", "¡RESPUESTA CORRECTA!")
+                : WonkaUiFactory.TranslateOrFallback(_translate, "trivia.result_wrong", "RESPUESTA INCORRECTA");
+            _resultTitleText.color = _lastIsCorrect
+                ? WonkaUiFactory.SuccessTextGreenColor
+                : WonkaUiFactory.DebtRedColor;
+
+            if (_lastSettledDelta >= 0)
+            {
+                _resultDeltaText.text = WonkaUiFactory.FormatOrFallback(
+                    _translate,
+                    "trivia.result_delta_gain",
+                    $"RESULTADO: +{{0}} {WonkaUiFactory.CurrencySymbol}",
+                    _lastSettledDelta);
+                _resultDeltaText.color = WonkaUiFactory.GoldAccentColor;
             }
-            else if (_panelState == TriviaPanelState.Result)
+            else
             {
-                _resultTitleText.text = _lastIsCorrect
-                    ? WonkaUiFactory.TranslateOrFallback(_translate, "trivia.result_correct", "¡RESPUESTA CORRECTA!")
-                    : WonkaUiFactory.TranslateOrFallback(_translate, "trivia.result_wrong", "RESPUESTA INCORRECTA");
-                _resultTitleText.color = _lastIsCorrect
-                    ? WonkaUiFactory.SuccessTextGreenColor
-                    : WonkaUiFactory.DebtRedColor;
-
-                if (_lastSettledDelta >= 0)
-                {
-                    _resultDeltaText.text = WonkaUiFactory.FormatOrFallback(
-                        _translate,
-                        "trivia.result_delta_gain",
-                        $"RESULTADO: +{{0}} {WonkaUiFactory.CurrencySymbol}",
-                        _lastSettledDelta);
-                    _resultDeltaText.color = WonkaUiFactory.GoldAccentColor;
-                }
-                else
-                {
-                    _resultDeltaText.text = WonkaUiFactory.FormatOrFallback(
-                        _translate,
-                        "trivia.result_delta_loss",
-                        $"PENALIZACIÓN: -{{0}} {WonkaUiFactory.CurrencySymbol}",
-                        Mathf.Abs(_lastSettledDelta));
-                    _resultDeltaText.color = WonkaUiFactory.DebtRedColor;
-                }
-
-                _resultBalanceText.text = WonkaUiFactory.FormatOrFallback(
+                _resultDeltaText.text = WonkaUiFactory.FormatOrFallback(
                     _translate,
-                    "trivia.result_new_balance",
-                    $"NUEVO SALDO: {{0}} {WonkaUiFactory.CurrencySymbol}",
-                    _lastNewBalance);
-                _resultBalanceText.color = _lastNewBalance < 0
-                    ? WonkaUiFactory.DebtRedColor
-                    : WonkaUiFactory.CreamTextColor;
+                    "trivia.result_delta_loss",
+                    $"PENALIZACIÓN: -{{0}} {WonkaUiFactory.CurrencySymbol}",
+                    Mathf.Abs(_lastSettledDelta));
+                _resultDeltaText.color = WonkaUiFactory.DebtRedColor;
+            }
 
-                if (_lastUsedFallback)
-                {
-                    _resultSourceText.text = WonkaUiFactory.TranslateOrFallback(
-                        _translate,
-                        "trivia.source_local",
-                        "Banco local de preguntas");
-                    _resultSourceText.color = WonkaUiFactory.MutedCreamColor;
-                }
-                else
-                {
-                    _resultSourceText.text = WonkaUiFactory.TranslateOrFallback(
-                        _translate,
-                        "trivia.source_ai",
-                        "Fuente: IA Gemini");
-                    _resultSourceText.color = new Color(0.42f, 0.96f, 1f, 1f);
-                }
+            _resultBalanceText.text = WonkaUiFactory.FormatOrFallback(
+                _translate,
+                "trivia.result_new_balance",
+                $"NUEVO SALDO: {{0}} {WonkaUiFactory.CurrencySymbol}",
+                _lastNewBalance);
+            _resultBalanceText.color = _lastNewBalance < 0
+                ? WonkaUiFactory.DebtRedColor
+                : WonkaUiFactory.CreamTextColor;
+
+            if (_lastUsedFallback)
+            {
+                _resultSourceText.text = WonkaUiFactory.TranslateOrFallback(
+                    _translate,
+                    "trivia.source_local",
+                    "Banco local de preguntas");
+                _resultSourceText.color = WonkaUiFactory.MutedCreamColor;
+            }
+            else
+            {
+                _resultSourceText.text = WonkaUiFactory.TranslateOrFallback(
+                    _translate,
+                    "trivia.source_ai",
+                    "Fuente: IA Gemini");
+                _resultSourceText.color = new Color(0.42f, 0.96f, 1f, 1f);
             }
         }
     }
