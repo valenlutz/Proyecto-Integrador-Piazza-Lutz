@@ -126,7 +126,7 @@ namespace IncrementalExplosions.Views
             _gameManager = new GameManager(
                 GameBalanceConfig.BoardWidth,
                 GameBalanceConfig.BoardHeight,
-                roundEndBehavior: RoundEndBehavior.WaitAndDeferSettlement);
+                roundEndPolicy: WaitAndDeferSettlementRoundEndPolicy.Instance);
 
             SceneViews views = InitializeViews();
             InitializePresenters(views);

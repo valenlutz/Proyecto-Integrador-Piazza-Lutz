@@ -28,7 +28,7 @@ namespace IncrementalExplosions.Model
         public bool IsRoundActive { get; private set; }
         public bool IsPaused { get; private set; }
         public int TotalDamageDealtThisRound { get; private set; }
-        public RoundEndBehavior RoundEndBehavior { get; }
+        public IRoundEndPolicy RoundEndPolicy { get; }
 
         public IReadOnlyList<Explosion> ActiveExplosions => explosionSystem.ActiveExplosions;
         public IReadOnlyList<Enemy> Enemies => enemies;
@@ -47,8 +47,8 @@ namespace IncrementalExplosions.Model
             int width = Board.DefaultWidth,
             int height = Board.DefaultHeight,
             System.Random rng = null,
-            RoundEndBehavior roundEndBehavior = RoundEndBehavior.AutoAdvance)
-            : this(CreateDefaultDependencies(width, height, rng), roundEndBehavior)
+            IRoundEndPolicy roundEndPolicy = null)
+            : this(CreateDefaultDependencies(width, height, rng), roundEndPolicy)
         {
         }
 
@@ -62,7 +62,7 @@ namespace IncrementalExplosions.Model
             IWaveSpawner waveSpawner,
             IExplosionSystem explosionSystem,
             System.Random rng = null,
-            RoundEndBehavior roundEndBehavior = RoundEndBehavior.AutoAdvance)
+            IRoundEndPolicy roundEndPolicy = null)
         {
             Board = board ?? throw new ArgumentNullException(nameof(board));
             Player = player ?? throw new ArgumentNullException(nameof(player));
@@ -73,7 +73,7 @@ namespace IncrementalExplosions.Model
             this.waveSpawner = waveSpawner ?? throw new ArgumentNullException(nameof(waveSpawner));
             this.explosionSystem = explosionSystem ?? throw new ArgumentNullException(nameof(explosionSystem));
             this.rng = rng ?? new System.Random();
-            RoundEndBehavior = roundEndBehavior;
+            RoundEndPolicy = roundEndPolicy ?? AutoAdvanceRoundEndPolicy.Instance;
         }
 
         private GameManager((
@@ -86,7 +86,7 @@ namespace IncrementalExplosions.Model
             IWaveSpawner waveSpawner,
             IExplosionSystem explosionSystem,
             System.Random rng) deps,
-            RoundEndBehavior roundEndBehavior)
+            IRoundEndPolicy roundEndPolicy)
             : this(
                 deps.board,
                 deps.player,
@@ -97,7 +97,7 @@ namespace IncrementalExplosions.Model
                 deps.waveSpawner,
                 deps.explosionSystem,
                 deps.rng,
-                roundEndBehavior)
+                roundEndPolicy)
         {
         }
 
@@ -433,30 +433,7 @@ namespace IncrementalExplosions.Model
         {
             int endedRound = CurrentRound;
             IsRoundActive = false;
-
-            if (RoundEndBehavior != RoundEndBehavior.AutoAdvance)
-            {
-                if (spawnEnemiesEnabled && RoundEndBehavior == RoundEndBehavior.WaitAndSettle)
-                {
-                    Player.SettleRoundEarningsToBalance();
-                }
-
-                OnRoundEnded?.Invoke(endedRound);
-                return;
-            }
-
-            if (spawnEnemiesEnabled)
-            {
-                Player.SettleRoundEarningsToBalance();
-                OnRoundEnded?.Invoke(endedRound);
-                int nextRound = endedRound >= MaxRound ? 1 : endedRound + 1;
-                StartRound(nextRound, spawnTestCoins: false, spawnEnemies: true);
-            }
-            else
-            {
-                OnRoundEnded?.Invoke(endedRound);
-                StartRound(1, spawnTestCoins: false, spawnEnemies: false);
-            }
+            RoundEndPolicy.OnRoundExpired(this, endedRound, spawnEnemiesEnabled, round => OnRoundEnded?.Invoke(round));
         }
 
         private void NotifyEnemiesPlayerMoved(GridPos direction)

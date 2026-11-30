@@ -121,14 +121,13 @@ namespace IncrementalExplosions.Presenters
             _saveStorage = saveStorage;
             _audio = audioService ?? NullAudioService.Instance;
 
-            RoundEndBehavior expectedBehavior = _triviaPresenter != null
-                ? RoundEndBehavior.WaitAndDeferSettlement
-                : RoundEndBehavior.WaitAndSettle;
-            if (_gameManager.RoundEndBehavior != expectedBehavior)
+            bool requiresDeferredSettlement = _triviaPresenter != null;
+            if (_gameManager.RoundEndPolicy.AdvancesAutomatically ||
+                _gameManager.RoundEndPolicy.DefersSettlement != requiresDeferredSettlement)
             {
                 throw new InvalidOperationException(
-                    $"RoundHubPresenter requires GameManager with RoundEndBehavior.{expectedBehavior}, " +
-                    $"but got RoundEndBehavior.{_gameManager.RoundEndBehavior}.");
+                    $"RoundHubPresenter requires a manual IRoundEndPolicy with DefersSettlement={requiresDeferredSettlement}, " +
+                    $"but got {_gameManager.RoundEndPolicy.GetType().Name}.");
             }
 
             _gameManager.OnRoundEnded += HandleRoundEnded;
