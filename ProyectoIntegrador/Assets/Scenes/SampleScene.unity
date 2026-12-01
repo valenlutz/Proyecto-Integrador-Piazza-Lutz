@@ -424,7 +424,7 @@ MonoBehaviour:
   timeLevel: 0
   speedLevel: 0
   damageLevel: 0
-  luckLevel: 0
+  luckLevel: 9
   gameConfig: {fileID: 11400000, guid: debf0208461a42398ba80bcd6cbe5203, type: 2}
   useInspectorApiOverrides: 0
   geminiProxyUrlOverride: https://wonka-trivia-proxy.iap-wonka.workers.dev

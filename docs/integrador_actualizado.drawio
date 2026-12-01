@@ -1,0 +1,1655 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mxfile host="app.diagrams.net" type="device">
+  <diagram id="full_uml" name="1. Diagrama Completo (Por Paquetes)">
+    <mxGraphModel fold="1" pageWidth="1600" dx="1800" tooltips="1" guides="1" connect="1" grid="1" shadow="0" math="0" pageHeight="1200" dy="1200" gridSize="10" pageScale="1" page="0" arrows="1">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" value="Paquetes y Clases" parent="0" />
+        <mxCell id="layer_edges" value="Conexiones" parent="0" />
+        <mxCell id="pkg_views" value="&amp;lt;&amp;lt;package&amp;gt;&amp;gt; IncrementalExplosions.Views  (UnityEngine.UI / MonoBehaviours)" style="swimlane;whiteSpace=wrap;html=1;startSize=32;rounded=1;arcSize=4;fillColor=#c8e6c9;strokeColor=#2e7d32;strokeWidth=2;swimlaneFillColor=#e8f5e9;fontStyle=1;fontSize=14;align=left;spacingLeft=12;" parent="1" vertex="1">
+          <mxGeometry x="120" y="20" width="2780" height="435" as="geometry" />
+        </mxCell>
+        <mxCell id="GameBootstrapper" value="&lt;i&gt;&amp;lt;&amp;lt;Composition Root &amp;#183; MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;GameBootstrapper&lt;/b&gt;&lt;hr size='1'&gt;Cablea Views, Presenters,&lt;br&gt;Services, Infrastructure y Model" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#2e7d32;strokeWidth=1.2;" parent="pkg_views" vertex="1">
+          <mxGeometry x="25" y="55" width="250" height="185" as="geometry" />
+        </mxCell>
+        <mxCell id="UnityMenuView" value="&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;UnityMenuView&lt;/b&gt;&lt;hr size='1'&gt;+ OnLanguageDropdownRequested&lt;br&gt;+ OpenLanguageDropdown(...)&lt;br&gt;+ SetLanguageStatusMessage(...)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#2e7d32;strokeWidth=1.2;" parent="pkg_views" vertex="1">
+          <mxGeometry x="320" y="55" width="210" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="UnityGameView" value="&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;UnityGameView&lt;/b&gt;&lt;hr size='1'&gt;+ RenderBoard(IReadOnlyBoard, ...)&lt;br&gt;+ ShowNewEnemyPopup(...)&lt;br&gt;+ ShowDamage / ShowCoin" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#2e7d32;strokeWidth=1.2;" parent="pkg_views" vertex="1">
+          <mxGeometry x="560" y="55" width="225" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="UnityPauseView" value="&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;UnityPauseView&lt;/b&gt;&lt;hr size='1'&gt;+ OnTutorialClicked&lt;br&gt;+ OnMusicVolumeChanged&lt;br&gt;+ OnSfxVolumeChanged" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#2e7d32;strokeWidth=1.2;" parent="pkg_views" vertex="1">
+          <mxGeometry x="815" y="55" width="205" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="UnityTutorialView" value="&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;UnityTutorialView&lt;/b&gt;&lt;hr size='1'&gt;+ ShowEntries(entries)&lt;br&gt;+ OnCloseClicked&lt;br&gt;+ OnDontShowAgainChanged" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#2e7d32;strokeWidth=1.2;" parent="pkg_views" vertex="1">
+          <mxGeometry x="1050" y="55" width="205" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="UnityTriviaView" value="&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;UnityTriviaView&lt;/b&gt;&lt;hr size='1'&gt;+ ShowParticipationPrompt(...)&lt;br&gt;+ ShowQuestion(...)&lt;br&gt;+ ShowResult(AI/Local)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#2e7d32;strokeWidth=1.2;" parent="pkg_views" vertex="1">
+          <mxGeometry x="1285" y="55" width="205" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="UnityStoreView" value="&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;UnityStoreView&lt;/b&gt;&lt;hr size='1'&gt;+ RenderItems(StoreItemDto[])&lt;br&gt;+ OnBuyUpgradeClicked&lt;br&gt;+ OnContinueClicked" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#2e7d32;strokeWidth=1.2;" parent="pkg_views" vertex="1">
+          <mxGeometry x="1520" y="55" width="195" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="UnityTaxView" value="&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;UnityTaxView&lt;/b&gt;&lt;hr size='1'&gt;+ ShowTaxDue(round, tax)&lt;br&gt;+ ShowTaxPaid / Bankruptcy&lt;br&gt;+ OnContinueClicked" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#2e7d32;strokeWidth=1.2;" parent="pkg_views" vertex="1">
+          <mxGeometry x="1745" y="55" width="195" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="UnityGameOverView" value="&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;UnityGameOverView&lt;/b&gt;&lt;hr size='1'&gt;+ ShowOutcome(victory, ...)&lt;br&gt;+ OnRestartClicked&lt;br&gt;+ OnMainMenuClicked" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#2e7d32;strokeWidth=1.2;" parent="pkg_views" vertex="1">
+          <mxGeometry x="1970" y="55" width="195" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="InputView" value="&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;InputView&lt;/b&gt;&lt;hr size='1'&gt;WASD / Arrows / Esc / P&lt;br&gt;D-Pad tactil + Swipe&lt;br&gt;+ OnMove / OnPause" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#2e7d32;strokeWidth=1.2;" parent="pkg_views" vertex="1">
+          <mxGeometry x="2195" y="55" width="195" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="GameLoopExecute" value="&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;GameLoopExecute&lt;/b&gt;&lt;hr size='1'&gt;+ Update()&lt;br&gt;+ OnDestroy()" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#2e7d32;strokeWidth=1.2;" parent="pkg_views" vertex="1">
+          <mxGeometry x="2420" y="55" width="185" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="WonkaProceduralSpriteCatalog" value="&lt;b&gt;WonkaProceduralSpriteCatalog&lt;/b&gt;&lt;hr size='1'&gt;+ GetPlayerSprite()&lt;br&gt;+ GetEnemySprite(EnemyType)&lt;br&gt;+ GetCoinSprite(CoinType)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#2e7d32;strokeWidth=1.2;" parent="pkg_views" vertex="1">
+          <mxGeometry x="320" y="285" width="235" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="WorldPopupController" value="&lt;b&gt;WorldPopupController&lt;/b&gt;&lt;hr size='1'&gt;+ SpawnDamagePopup(pos, dmg, crit)&lt;br&gt;+ SpawnCoinPopup(pos, value)&lt;br&gt;Usa WorldPopupMath" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#2e7d32;strokeWidth=1.2;" parent="pkg_views" vertex="1">
+          <mxGeometry x="590" y="285" width="235" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="WonkaUiFactory" value="&lt;i&gt;&amp;lt;&amp;lt;static&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;WonkaUiFactory&lt;/b&gt;&lt;hr size='1'&gt;+ CurrencySymbol = W&lt;br&gt;+ CreateText (Outline cond.)&lt;br&gt;+ CreateButton / CreatePanel" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#2e7d32;strokeWidth=1.2;" parent="pkg_views" vertex="1">
+          <mxGeometry x="860" y="285" width="215" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="UnityAudioService" value="&lt;i&gt;&amp;lt;&amp;lt;MonoBehaviour&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;UnityAudioService&lt;/b&gt;&lt;hr size='1'&gt;+ MusicVolume / SfxVolume: float&lt;hr size='1'&gt;+ SetMusicContext(MusicContext)&lt;br&gt;+ PlaySfx(...) / SetVolumes(...)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#2e7d32;strokeWidth=1.2;" parent="pkg_views" vertex="1">
+          <mxGeometry x="1110" y="285" width="245" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="WonkaAudioLibrary" value="&lt;i&gt;&amp;lt;&amp;lt;ScriptableObject&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;WonkaAudioLibrary&lt;/b&gt;&lt;hr size='1'&gt;+ menuTrack / gameplayTracks[4]&lt;br&gt;+ sfxClips (WAV 22050Hz)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#2e7d32;strokeWidth=1.2;" parent="pkg_views" vertex="1">
+          <mxGeometry x="1400" y="285" width="225" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="pkg_contracts" value="&amp;lt;&amp;lt;package&amp;gt;&amp;gt; IncrementalExplosions.ViewContracts  (noEngineReferences: true &amp;#183; C# puro)" style="swimlane;whiteSpace=wrap;html=1;startSize=32;rounded=1;arcSize=4;fillColor=#fff59d;strokeColor=#f9a825;strokeWidth=2;swimlaneFillColor=#fffde7;fontStyle=1;fontSize=14;align=left;spacingLeft=12;" parent="1" vertex="1">
+          <mxGeometry x="120" y="520" width="2780" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="IMenuView" value="&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;IMenuView&lt;/b&gt;&lt;hr size='1'&gt;+ OpenLanguageDropdown(...)&lt;br&gt;+ SetLanguageStatusMessage(...)&lt;br&gt;+ OnNewGame / OnContinue" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#f9a825;strokeWidth=1.2;" parent="pkg_contracts" vertex="1">
+          <mxGeometry x="320" y="50" width="210" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="IGameView" value="&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;IGameView&lt;/b&gt;&lt;hr size='1'&gt;+ RenderBoard(IReadOnlyBoard, ...)&lt;br&gt;+ ShowNewEnemyPopup(...)&lt;br&gt;+ ShowDamage / ShowCoin" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#f9a825;strokeWidth=1.2;" parent="pkg_contracts" vertex="1">
+          <mxGeometry x="560" y="50" width="225" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="IPauseView" value="&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;IPauseView&lt;/b&gt;&lt;hr size='1'&gt;+ OnResume / OnMainMenu&lt;br&gt;+ OnTutorialClicked&lt;br&gt;+ SetAudioVolumes(...)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#f9a825;strokeWidth=1.2;" parent="pkg_contracts" vertex="1">
+          <mxGeometry x="815" y="50" width="205" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="ITutorialView" value="&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;ITutorialView&lt;/b&gt;&lt;hr size='1'&gt;+ SetEntries(TutorialEnemyEntryDto[])&lt;br&gt;+ SetDontShowAgain(bool)&lt;br&gt;+ OnCloseClicked" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#f9a825;strokeWidth=1.2;" parent="pkg_contracts" vertex="1">
+          <mxGeometry x="1050" y="50" width="205" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="ITriviaView" value="&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;ITriviaView&lt;/b&gt;&lt;hr size='1'&gt;+ ShowParticipationPrompt(...)&lt;br&gt;+ ShowQuestion(...)&lt;br&gt;+ OnParticipate / OnAnswer" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#f9a825;strokeWidth=1.2;" parent="pkg_contracts" vertex="1">
+          <mxGeometry x="1285" y="50" width="205" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="IStoreView" value="&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;IStoreView&lt;/b&gt;&lt;hr size='1'&gt;+ Render(StoreItemDto[], ...)&lt;br&gt;+ OnBuyUpgrade&lt;br&gt;+ OnContinue" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#f9a825;strokeWidth=1.2;" parent="pkg_contracts" vertex="1">
+          <mxGeometry x="1520" y="50" width="195" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="ITaxView" value="&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;ITaxView&lt;/b&gt;&lt;hr size='1'&gt;+ ShowTaxAudit(...)&lt;br&gt;+ ShowResult(paid)&lt;br&gt;+ OnContinue" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#f9a825;strokeWidth=1.2;" parent="pkg_contracts" vertex="1">
+          <mxGeometry x="1745" y="50" width="195" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="IGameOverView" value="&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;IGameOverView&lt;/b&gt;&lt;hr size='1'&gt;+ ShowOutcome(victory, ...)&lt;br&gt;+ OnRestart&lt;br&gt;+ OnMainMenu" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#f9a825;strokeWidth=1.2;" parent="pkg_contracts" vertex="1">
+          <mxGeometry x="1970" y="50" width="195" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="TutorialEnemyEntryDto" value="&lt;i&gt;&amp;lt;&amp;lt;DTO&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;TutorialEnemyEntryDto&lt;/b&gt;&lt;hr size='1'&gt;+ EnemyType Type&lt;br&gt;+ int UnlockRound&lt;br&gt;+ string Name / Description" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#f9a825;strokeWidth=1.2;" parent="pkg_contracts" vertex="1">
+          <mxGeometry x="2200" y="50" width="225" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="StoreItemDto" value="&lt;i&gt;&amp;lt;&amp;lt;DTO&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;StoreItemDto&lt;/b&gt;&lt;hr size='1'&gt;+ UpgradeType Type&lt;br&gt;+ int Level / Cost&lt;br&gt;+ bool CanAfford" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#f9a825;strokeWidth=1.2;" parent="pkg_contracts" vertex="1">
+          <mxGeometry x="2460" y="50" width="215" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="pkg_presenters" value="&amp;lt;&amp;lt;package&amp;gt;&amp;gt; IncrementalExplosions.Presenters  (noEngineReferences: true &amp;#183; C# puro)" style="swimlane;whiteSpace=wrap;html=1;startSize=32;rounded=1;arcSize=4;fillColor=#ffe0b2;strokeColor=#ef6c00;strokeWidth=2;swimlaneFillColor=#fff3e0;fontStyle=1;fontSize=14;align=left;spacingLeft=12;" parent="1" vertex="1">
+          <mxGeometry x="120" y="785" width="2780" height="320" as="geometry" />
+        </mxCell>
+        <mxCell id="MenuPresenter" value="&lt;b&gt;MenuPresenter&lt;/b&gt;&lt;hr size='1'&gt;+ RequestLanguageDropdownAsync()&lt;br&gt;+ SwitchLanguageAsync(code)&lt;br&gt;+ StartNewGame / ContinueGame&lt;br&gt;+ Dispose()" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#ef6c00;strokeWidth=1.2;" parent="pkg_presenters" vertex="1">
+          <mxGeometry x="320" y="50" width="210" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="GamePresenter" value="&lt;b&gt;GamePresenter&lt;/b&gt;&lt;hr size='1'&gt;+ Show() / Hide()&lt;br&gt;+ RefreshView()&lt;br&gt;+ Dispose()" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#ef6c00;strokeWidth=1.2;" parent="pkg_presenters" vertex="1">
+          <mxGeometry x="560" y="50" width="225" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="PausePresenter" value="&lt;b&gt;PausePresenter&lt;/b&gt;&lt;hr size='1'&gt;+ IsPaused: bool&lt;hr size='1'&gt;+ TogglePause() / Resume()&lt;br&gt;+ Dispose()" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#ef6c00;strokeWidth=1.2;" parent="pkg_presenters" vertex="1">
+          <mxGeometry x="815" y="50" width="205" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="TutorialPresenter" value="&lt;b&gt;TutorialPresenter&lt;/b&gt;&lt;hr size='1'&gt;+ TryShowOnFirstStart()&lt;br&gt;+ ShowFromPause()&lt;br&gt;+ Hide() / Dispose()" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#ef6c00;strokeWidth=1.2;" parent="pkg_presenters" vertex="1">
+          <mxGeometry x="1050" y="50" width="205" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="TriviaPresenter" value="&lt;b&gt;TriviaPresenter&lt;/b&gt;&lt;hr size='1'&gt;+ Phase: TriviaPhase&lt;hr size='1'&gt;+ ShowPrompt(round, earnings)&lt;br&gt;+ LoadCurrentQuestionAsync()&lt;br&gt;+ OnCompleted" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#ef6c00;strokeWidth=1.2;" parent="pkg_presenters" vertex="1">
+          <mxGeometry x="1285" y="50" width="205" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="StorePresenter" value="&lt;b&gt;StorePresenter&lt;/b&gt;&lt;hr size='1'&gt;+ Show(round)&lt;br&gt;+ Hide() / Refresh()&lt;br&gt;+ OnContinue" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#ef6c00;strokeWidth=1.2;" parent="pkg_presenters" vertex="1">
+          <mxGeometry x="1520" y="50" width="195" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="TaxPresenter" value="&lt;b&gt;TaxPresenter&lt;/b&gt;&lt;hr size='1'&gt;+ ProcessTax(round)&lt;br&gt;+ Hide()&lt;br&gt;+ OnTaxResolved(paid)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#ef6c00;strokeWidth=1.2;" parent="pkg_presenters" vertex="1">
+          <mxGeometry x="1745" y="50" width="195" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="GameOverPresenter" value="&lt;b&gt;GameOverPresenter&lt;/b&gt;&lt;hr size='1'&gt;+ ShowOutcome(victory, ...)&lt;br&gt;+ Hide() / Dispose()" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#ef6c00;strokeWidth=1.2;" parent="pkg_presenters" vertex="1">
+          <mxGeometry x="1970" y="50" width="195" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="InputPresenter" value="&lt;b&gt;InputPresenter&lt;/b&gt;&lt;hr size='1'&gt;+ OnMoveInput(GridPos)&lt;br&gt;+ OnPauseInput()" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#ef6c00;strokeWidth=1.2;" parent="pkg_presenters" vertex="1">
+          <mxGeometry x="2195" y="50" width="195" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="ExecutePresenter" value="&lt;b&gt;ExecutePresenter&lt;/b&gt;&lt;hr size='1'&gt;+ Tick(float dt)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#ef6c00;strokeWidth=1.2;" parent="pkg_presenters" vertex="1">
+          <mxGeometry x="2420" y="50" width="185" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="RoundHubPresenter" value="&lt;b&gt;RoundHubPresenter&lt;/b&gt;&lt;hr size='1'&gt;+ Phase: RoundHubPhase&lt;hr size='1'&gt;Coordina Trivia -&amp;gt; Store -&amp;gt; Tax -&amp;gt; GameOver / NextRound" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#ef6c00;strokeWidth=1.2;" parent="pkg_presenters" vertex="1">
+          <mxGeometry x="1445" y="215" width="360" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="LocalizationSubscription" value="&lt;i&gt;&amp;lt;&amp;lt;IDisposable&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;LocalizationSubscription&lt;/b&gt;&lt;hr size='1'&gt;+ Apply() / Dispose()&lt;br&gt;Suscripcion i18n compartida" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#ef6c00;strokeWidth=1.2;" parent="pkg_presenters" vertex="1">
+          <mxGeometry x="320" y="215" width="250" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="EnemyCatalogText" value="&lt;i&gt;&amp;lt;&amp;lt;static&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;EnemyCatalogText&lt;/b&gt;&lt;hr size='1'&gt;+ BuildEntries(prototypes, getText)&lt;br&gt;+ GetNameKey / GetDescKey" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#ef6c00;strokeWidth=1.2;" parent="pkg_presenters" vertex="1">
+          <mxGeometry x="990" y="215" width="255" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="pkg_services" value="&amp;lt;&amp;lt;package&amp;gt;&amp;gt; IncrementalExplosions.Core :: Services  (noEngineReferences: true &amp;#183; C# puro)" style="swimlane;whiteSpace=wrap;html=1;startSize=32;rounded=1;arcSize=4;fillColor=#e1bee7;strokeColor=#6a1b9a;strokeWidth=2;swimlaneFillColor=#f3e5f5;fontStyle=1;fontSize=14;align=left;spacingLeft=12;" parent="1" vertex="1">
+          <mxGeometry x="120" y="1175" width="880" height="855" as="geometry" />
+        </mxCell>
+        <mxCell id="ITranslationService" value="&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;ITranslationService&lt;/b&gt;&lt;hr size='1'&gt;+ CurrentLanguage: string&lt;br&gt;+ CheckApiAvailabilityAsync(ct)&lt;br&gt;+ SetLanguageAsync(lang)&lt;br&gt;+ GetText(key): string" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#6a1b9a;strokeWidth=1.2;" parent="pkg_services" vertex="1">
+          <mxGeometry x="30" y="50" width="260" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="FallbackTranslationService" value="&lt;b&gt;FallbackTranslationService&lt;/b&gt;&lt;hr size='1'&gt;+ CurrentLanguage: string&lt;br&gt;+ IsUsingFallback: bool&lt;hr size='1'&gt;+ CheckApiAvailabilityAsync(ct)&lt;br&gt;+ SetLanguageAsync(lang)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#6a1b9a;strokeWidth=1.2;" parent="pkg_services" vertex="1">
+          <mxGeometry x="320" y="50" width="245" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="SupportedLanguages" value="&lt;i&gt;&amp;lt;&amp;lt;static&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;SupportedLanguages&lt;/b&gt;&lt;hr size='1'&gt;10 idiomas soportados&lt;br&gt;+ IsLocalLanguage(code): bool (es/en)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#6a1b9a;strokeWidth=1.2;" parent="pkg_services" vertex="1">
+          <mxGeometry x="595" y="50" width="255" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="ApiTranslationService" value="&lt;b&gt;ApiTranslationService&lt;/b&gt;&lt;hr size='1'&gt;MyMemory API (&amp;lt;=420 chars)&lt;br&gt;+ CheckApiAvailabilityAsync (&amp;lt;=2s)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#6a1b9a;strokeWidth=1.2;" parent="pkg_services" vertex="1">
+          <mxGeometry x="30" y="195" width="255" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="LocalTranslationService" value="&lt;b&gt;LocalTranslationService&lt;/b&gt;&lt;hr size='1'&gt;Carga i18n_fallback.json (ES/EN)&lt;br&gt;+ CheckApiAvailabilityAsync -&amp;gt; false" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#6a1b9a;strokeWidth=1.2;" parent="pkg_services" vertex="1">
+          <mxGeometry x="320" y="195" width="245" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="ITriviaService" value="&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;ITriviaService&lt;/b&gt;&lt;hr size='1'&gt;+ HandlesTranslation: bool&lt;br&gt;+ GetQuestionAsync(round, lang)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#6a1b9a;strokeWidth=1.2;" parent="pkg_services" vertex="1">
+          <mxGeometry x="30" y="330" width="255" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="FallbackTriviaService" value="&lt;b&gt;FallbackTriviaService&lt;/b&gt;&lt;hr size='1'&gt;+ HandlesTranslation: bool&lt;hr size='1'&gt;+ GetQuestionAsync(round, lang)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#6a1b9a;strokeWidth=1.2;" parent="pkg_services" vertex="1">
+          <mxGeometry x="320" y="330" width="245" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="TriviaQuestion" value="&lt;b&gt;TriviaQuestion&lt;/b&gt;&lt;hr size='1'&gt;+ Prompt: string&lt;br&gt;+ Options: string[]&lt;br&gt;+ CorrectIndex / Difficulty" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#6a1b9a;strokeWidth=1.2;" parent="pkg_services" vertex="1">
+          <mxGeometry x="595" y="330" width="255" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="GeminiTriviaService" value="&lt;b&gt;GeminiTriviaService&lt;/b&gt;&lt;hr size='1'&gt;Cloudflare Worker proxy&lt;br&gt;(gemini-3.1-flash-lite)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#6a1b9a;strokeWidth=1.2;" parent="pkg_services" vertex="1">
+          <mxGeometry x="30" y="460" width="255" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="LocalJsonTriviaService" value="&lt;b&gt;LocalJsonTriviaService&lt;/b&gt;&lt;hr size='1'&gt;Banco local trivia_bank.json&lt;br&gt;(60 preguntas dif. 1..50)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#6a1b9a;strokeWidth=1.2;" parent="pkg_services" vertex="1">
+          <mxGeometry x="320" y="460" width="245" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="IHttpClient" value="&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;IHttpClient&lt;/b&gt;&lt;hr size='1'&gt;+ GetAsync(url, timeout)&lt;br&gt;+ PostJsonAsync(url, body)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#6a1b9a;strokeWidth=1.2;" parent="pkg_services" vertex="1">
+          <mxGeometry x="30" y="585" width="225" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="HttpResponse" value="&lt;b&gt;HttpResponse&lt;/b&gt;&lt;hr size='1'&gt;+ StatusCode: long&lt;br&gt;+ Body / Error: string&lt;br&gt;+ IsSuccess: bool" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#6a1b9a;strokeWidth=1.2;" parent="pkg_services" vertex="1">
+          <mxGeometry x="280" y="585" width="195" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="ITranslationCache" value="&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;ITranslationCache&lt;/b&gt;&lt;hr size='1'&gt;+ TryGet(key)&lt;br&gt;+ Set(key, val)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#6a1b9a;strokeWidth=1.2;" parent="pkg_services" vertex="1">
+          <mxGeometry x="500" y="585" width="180" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="ITextResourceLoader" value="&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;ITextResourceLoader&lt;/b&gt;&lt;hr size='1'&gt;+ LoadText(path)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#6a1b9a;strokeWidth=1.2;" parent="pkg_services" vertex="1">
+          <mxGeometry x="700" y="585" width="160" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="IAudioService" value="&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;IAudioService&lt;/b&gt;&lt;hr size='1'&gt;+ SetMusicContext(MusicContext)&lt;br&gt;+ PlayExplosion / PlayEnemyHit&lt;br&gt;+ PlayCoin / PlayUiClick&lt;br&gt;+ MusicVolume / SfxVolume" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#6a1b9a;strokeWidth=1.2;" parent="pkg_services" vertex="1">
+          <mxGeometry x="30" y="715" width="255" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="NullAudioService" value="&lt;b&gt;NullAudioService&lt;/b&gt;&lt;hr size='1'&gt;+ Instance (No-Op)&lt;br&gt;Tests y fallback" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#6a1b9a;strokeWidth=1.2;" parent="pkg_services" vertex="1">
+          <mxGeometry x="315" y="715" width="185" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="IAudioPreferencesStorage" value="&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;IAudioPreferencesStorage&lt;/b&gt;&lt;hr size='1'&gt;+ LoadMusic/Sfx()&lt;br&gt;+ SaveMusic/Sfx()" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#6a1b9a;strokeWidth=1.2;" parent="pkg_services" vertex="1">
+          <mxGeometry x="525" y="715" width="165" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="ITutorialPreferencesStorage" value="&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;ITutorialPreferencesStorage&lt;/b&gt;&lt;hr size='1'&gt;+ ShouldShowOnStart()&lt;br&gt;+ SetDontShowAgain()" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#6a1b9a;strokeWidth=1.2;" parent="pkg_services" vertex="1">
+          <mxGeometry x="705" y="715" width="160" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="pkg_infra" value="&amp;lt;&amp;lt;package&amp;gt;&amp;gt; IncrementalExplosions.Infrastructure  (Adaptadores UnityEngine)" style="swimlane;whiteSpace=wrap;html=1;startSize=32;rounded=1;arcSize=4;fillColor=#ffcdd2;strokeColor=#c62828;strokeWidth=2;swimlaneFillColor=#ffebee;fontStyle=1;fontSize=14;align=left;spacingLeft=12;" parent="1" vertex="1">
+          <mxGeometry x="120" y="2090" width="880" height="370" as="geometry" />
+        </mxCell>
+        <mxCell id="GameConfig" value="&lt;i&gt;&amp;lt;&amp;lt;ScriptableObject&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;GameConfig&lt;/b&gt;&lt;hr size='1'&gt;+ GeminiProxyUrl: string&lt;br&gt;+ TranslationApiUrl: string&lt;br&gt;+ SimulateOffline: bool" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#c62828;strokeWidth=1.2;" parent="pkg_infra" vertex="1">
+          <mxGeometry x="30" y="50" width="255" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="UnityHttpClient" value="&lt;b&gt;UnityHttpClient&lt;/b&gt;&lt;hr size='1'&gt;UnityWebRequest&lt;br&gt;+ GetAsync / PostJsonAsync" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#c62828;strokeWidth=1.2;" parent="pkg_infra" vertex="1">
+          <mxGeometry x="315" y="50" width="250" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="PlayerPrefsTranslationCache" value="&lt;b&gt;PlayerPrefsTranslationCache&lt;/b&gt;&lt;hr size='1'&gt;Persiste traducciones&lt;br&gt;en PlayerPrefs" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#c62828;strokeWidth=1.2;" parent="pkg_infra" vertex="1">
+          <mxGeometry x="595" y="50" width="255" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="UnityTextResourceLoader" value="&lt;b&gt;UnityTextResourceLoader&lt;/b&gt;&lt;hr size='1'&gt;Resources.Load&amp;lt;TextAsset&amp;gt;&lt;br&gt;+ LoadText(path)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#c62828;strokeWidth=1.2;" parent="pkg_infra" vertex="1">
+          <mxGeometry x="30" y="205" width="255" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="LocalStorage" value="&lt;b&gt;LocalStorage&lt;/b&gt;&lt;hr size='1'&gt;IE_WONKA_SAVE_V1&lt;br&gt;+ Save / Load / HasSave / Clear" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#c62828;strokeWidth=1.2;" parent="pkg_infra" vertex="1">
+          <mxGeometry x="315" y="205" width="250" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="PlayerPrefsAudioPreferencesStorage" value="&lt;b&gt;PlayerPrefsAudioPreferencesStorage&lt;/b&gt;&lt;hr size='1'&gt;IE_WONKA_MUSIC/SFX_VOL_V1" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#c62828;strokeWidth=1.2;" parent="pkg_infra" vertex="1">
+          <mxGeometry x="595" y="175" width="255" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="PlayerPrefsTutorialPreferencesStorage" value="&lt;b&gt;PlayerPrefsTutorialPreferencesStorage&lt;/b&gt;&lt;hr size='1'&gt;Persiste preferencia tutorial" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#c62828;strokeWidth=1.2;" parent="pkg_infra" vertex="1">
+          <mxGeometry x="595" y="270" width="255" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="pkg_model" value="&amp;lt;&amp;lt;package&amp;gt;&amp;gt; IncrementalExplosions.Core :: Model  (noEngineReferences: true &amp;#183; C# puro)" style="swimlane;whiteSpace=wrap;html=1;startSize=32;rounded=1;arcSize=4;fillColor=#bbdefb;strokeColor=#1565c0;strokeWidth=2;swimlaneFillColor=#e3f2fd;fontStyle=1;fontSize=14;align=left;spacingLeft=12;" parent="1" vertex="1">
+          <mxGeometry x="1090" y="1175" width="1810" height="1285" as="geometry" />
+        </mxCell>
+        <mxCell id="GameManager" value="&lt;b&gt;GameManager&lt;/b&gt;&lt;hr size='1'&gt;+ Board: Board / Player: Player&lt;br&gt;+ Store: StoreManager / Tax: TaxManager&lt;br&gt;+ CurrentRound: int / RoundTimer: float&lt;br&gt;+ RoundEndPolicy: IRoundEndPolicy&lt;hr size='1'&gt;+ StartNewGame() / LoadFromSave()&lt;br&gt;+ Tick(dt) / TryMovePlayer(GridPos)&lt;br&gt;+ SettleRoundEarnings(delta)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="pkg_model" vertex="1">
+          <mxGeometry x="40" y="50" width="310" height="175" as="geometry" />
+        </mxCell>
+        <mxCell id="IRoundEndPolicy" value="&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;IRoundEndPolicy&lt;/b&gt;&lt;hr size='1'&gt;+ OnRoundExpired(...)&lt;br&gt;AutoAdvance / WaitAndSettle /&lt;br&gt;WaitAndDeferSettlement" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="pkg_model" vertex="1">
+          <mxGeometry x="385" y="50" width="220" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="StoreManager" value="&lt;b&gt;StoreManager&lt;/b&gt;&lt;hr size='1'&gt;+ GetCost(UpgradeType) (saturado)&lt;br&gt;+ BuyUpgrade(Player, type)&lt;br&gt;+ OnUpgradePurchased" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="pkg_model" vertex="1">
+          <mxGeometry x="640" y="50" width="220" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="TaxManager" value="&lt;b&gt;TaxManager&lt;/b&gt;&lt;hr size='1'&gt;+ CalculateTaxForRound(r)&lt;br&gt;+ TryPayTax(Player): bool&lt;br&gt;+ RestoreTax(r, amount)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="pkg_model" vertex="1">
+          <mxGeometry x="890" y="50" width="220" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="PlayerStatsCalculator" value="&lt;b&gt;PlayerStatsCalculator&lt;/b&gt;&lt;hr size='1'&gt;+ Calculate(StoreManager)&lt;br&gt;Proteccion long contra overflow" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="pkg_model" vertex="1">
+          <mxGeometry x="1140" y="50" width="210" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="TriviaRewardCalculator" value="&lt;b&gt;TriviaRewardCalculator&lt;/b&gt;&lt;hr size='1'&gt;+ ZeroCorrect = +25&lt;br&gt;+ ZeroWrong = -30&lt;hr size='1'&gt;+ ApplyChoice(G, part, ok)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="pkg_model" vertex="1">
+          <mxGeometry x="1380" y="50" width="200" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="UpgradeType" value="&lt;i&gt;&amp;lt;&amp;lt;enumeration&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;UpgradeType&lt;/b&gt;&lt;hr size='1'&gt;Radius, Time, Speed,&lt;br&gt;Damage, Luck" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="pkg_model" vertex="1">
+          <mxGeometry x="1605" y="50" width="170" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="IGameConfig" value="&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;IGameConfig&lt;/b&gt;&lt;hr size='1'&gt;+ GeminiProxyUrl / Timeouts&lt;br&gt;Implementado por GameSettings&lt;br&gt;y Infrastructure.GameConfig" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="pkg_model" vertex="1">
+          <mxGeometry x="385" y="180" width="220" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="ISaveStorage" value="&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;ISaveStorage&lt;/b&gt;&lt;hr size='1'&gt;+ Save(SaveData) / Load()&lt;br&gt;+ HasSave() / Clear()" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="pkg_model" vertex="1">
+          <mxGeometry x="640" y="185" width="220" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="SaveData" value="&lt;b&gt;SaveData&lt;/b&gt;&lt;hr size='1'&gt;+ CurrentRound / Balance&lt;br&gt;+ NextTaxAmount / Upgrades[5]&lt;br&gt;+ LanguageCode" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="pkg_model" vertex="1">
+          <mxGeometry x="890" y="185" width="220" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="Board" value="&lt;b&gt;Board (20x20)&lt;/b&gt;&lt;hr size='1'&gt;+ Width: int / Height: int&lt;hr size='1'&gt;+ SpawnEntity(Entity, GridPos, sink)&lt;br&gt;+ GetCrossCells(GridPos, radius)&lt;br&gt;+ TryMoveEntity(...)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="pkg_model" vertex="1">
+          <mxGeometry x="40" y="310" width="260" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="IReadOnlyBoard" value="&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;IReadOnlyBoard / IReadOnlyCell&lt;/b&gt;&lt;hr size='1'&gt;Contratos de solo lectura&lt;br&gt;expuestos hacia IGameView" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="pkg_model" vertex="1">
+          <mxGeometry x="40" y="460" width="260" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="Cell" value="&lt;b&gt;Cell&lt;/b&gt;&lt;hr size='1'&gt;+ Position: GridPos&lt;br&gt;+ Entities: IReadOnlyList&amp;lt;Entity&amp;gt;&lt;hr size='1'&gt;Ordenado por Precedence" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="pkg_model" vertex="1">
+          <mxGeometry x="335" y="310" width="215" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="GridPos" value="&lt;i&gt;&amp;lt;&amp;lt;struct &amp;#183; C# puro&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;GridPos&lt;/b&gt;&lt;hr size='1'&gt;+ x, y: int (+,-,==,!=)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="pkg_model" vertex="1">
+          <mxGeometry x="335" y="450" width="215" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="IExplosionSystem" value="&lt;b&gt;IExplosionSystem / ExplosionSystem&lt;/b&gt;&lt;hr size='1'&gt;+ TriggerCrossExplosion(...)&lt;br&gt;+ Tick(dt) / ActiveExplosions" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="pkg_model" vertex="1">
+          <mxGeometry x="585" y="310" width="245" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="IWaveSpawner" value="&lt;b&gt;IWaveSpawner / WaveSpawner&lt;/b&gt;&lt;hr size='1'&gt;+ ScheduleWave(round)&lt;br&gt;+ Tick(dt) / PendingSpawns" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="pkg_model" vertex="1">
+          <mxGeometry x="865" y="310" width="235" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="IEnemyFactory" value="&lt;b&gt;IEnemyFactory / EnemyFactory&lt;/b&gt;&lt;hr size='1'&gt;+ Create(type, hp) (0 switch)&lt;br&gt;+ GetBaseHealth(type)&lt;br&gt;+ CreateDefaultPrototypes()" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="pkg_model" vertex="1">
+          <mxGeometry x="1135" y="310" width="255" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="RoundEnemiesData" value="&lt;b&gt;RoundEnemiesData&lt;/b&gt;&lt;hr size='1'&gt;+ OrderedPrototypes&lt;br&gt;+ GetUnlockedTypes(round)&lt;br&gt;+ GetNewlyUnlockedTypes(round)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="pkg_model" vertex="1">
+          <mxGeometry x="1425" y="310" width="255" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="ICombatEventSink" value="&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;ICombatEventSink&lt;/b&gt;&lt;hr size='1'&gt;+ NotifyEnemyDamaged(pos, dmg, crit)&lt;br&gt;+ OnCoinCollected / OnCoinDestroyed&lt;br&gt;+ OnEnemyKilled(enemy, drop)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="pkg_model" vertex="1">
+          <mxGeometry x="585" y="450" width="245" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="IEntryRule" value="&lt;i&gt;&amp;lt;&amp;lt;interface + impl&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;IEntryRule / SolidBodyEntryRule&lt;/b&gt;&lt;hr size='1'&gt;+ CanEnter(cell, incoming)&lt;br&gt;Impide superposicion de solidos" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="pkg_model" vertex="1">
+          <mxGeometry x="865" y="450" width="235" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="ICollisionResolver" value="&lt;i&gt;&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;ICollisionResolver&lt;/b&gt;&lt;hr size='1'&gt;+ Resolve(cell, incoming, sink)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="pkg_model" vertex="1">
+          <mxGeometry x="1135" y="450" width="215" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="ExplosionCollision" value="&lt;b&gt;ExplosionCollision&lt;/b&gt;&lt;hr size='1'&gt;+ Resolve(...)&lt;br&gt;+ DestroyBrittleCoinIfPresent()" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="pkg_model" vertex="1">
+          <mxGeometry x="1380" y="450" width="195" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="CoinCollision" value="&lt;b&gt;CoinCollision&lt;/b&gt;&lt;hr size='1'&gt;+ Resolve(...)&lt;br&gt;Recolecta monedas" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="pkg_model" vertex="1">
+          <mxGeometry x="1595" y="450" width="175" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="Entity" value="&lt;i&gt;&amp;lt;&amp;lt;abstract&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;Entity&lt;/b&gt;&lt;hr size='1'&gt;+ Position: GridPos&lt;br&gt;+ Precedence: int {abstract}&lt;br&gt;+ BlocksMovement: bool&lt;hr size='1'&gt;+ TryMergeInto(Cell): bool&lt;br&gt;+ MarkBrittle()&lt;br&gt;+ Accept&amp;lt;T&amp;gt;(IEntityVisitor&amp;lt;T&amp;gt;)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="pkg_model" vertex="1">
+          <mxGeometry x="460" y="600" width="285" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="IEntityVisitor" value="&lt;i&gt;&amp;lt;&amp;lt;interface &amp;#183; Visitor&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;IEntityVisitor&amp;lt;out TResult&amp;gt;&lt;/b&gt;&lt;hr size='1'&gt;+ VisitPlayer / VisitExplosion / VisitCoin&lt;br&gt;+ VisitEnemy / VisitGhostEnemy&lt;br&gt;+ VisitImmolatorEnemy / VisitTeleporterEnemy" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="pkg_model" vertex="1">
+          <mxGeometry x="40" y="600" width="310" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="Player" value="&lt;b&gt;Player&lt;/b&gt;&lt;hr size='1'&gt;+ Balance / RoundEarnings: int&lt;br&gt;+ MoveCooldown / ExplosionCooldown&lt;hr size='1'&gt;Implements IReadOnlyPlayerState&lt;br&gt;+ TryDebit(int) (bloquea &amp;lt; 0)&lt;br&gt;+ ApplyCombatStats(...)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="pkg_model" vertex="1">
+          <mxGeometry x="40" y="790" width="255" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="Coin" value="&lt;b&gt;Coin&lt;/b&gt;&lt;hr size='1'&gt;+ Type: CoinType&lt;br&gt;+ Value: int / IsBrittle: bool&lt;hr size='1'&gt;+ TryMergeInto(Cell)&lt;br&gt;+ MarkBrittle()" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="pkg_model" vertex="1">
+          <mxGeometry x="335" y="790" width="210" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="CoinType" value="&lt;i&gt;&amp;lt;&amp;lt;enumeration&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;CoinType&lt;/b&gt;&lt;hr size='1'&gt;Bronze(5), Silver(15),&lt;br&gt;Gold(50), GoldenTicket(100)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="pkg_model" vertex="1">
+          <mxGeometry x="335" y="935" width="210" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="Explosion" value="&lt;b&gt;Explosion&lt;/b&gt;&lt;hr size='1'&gt;+ Damage: int / IsCritical: bool&lt;br&gt;+ RemainingTime: float&lt;hr size='1'&gt;+ TryRegisterHit(Enemy): bool" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="pkg_model" vertex="1">
+          <mxGeometry x="580" y="790" width="215" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="Enemy" value="&lt;i&gt;&amp;lt;&amp;lt;abstract &amp;#183; Prototype&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;Enemy&lt;/b&gt;&lt;hr size='1'&gt;+ Type: EnemyType {abstract}&lt;br&gt;+ BaseHealth / UnlockRound {abstract}&lt;br&gt;+ Health: int&lt;hr size='1'&gt;+ Create(hp, rng): Enemy {abstract}&lt;br&gt;+ TakeDamage(int): int&lt;br&gt;+ Tick(dt, board, player, sink)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="pkg_model" vertex="1">
+          <mxGeometry x="920" y="770" width="315" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="EnemyType" value="&lt;i&gt;&amp;lt;&amp;lt;enumeration&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;EnemyType&lt;/b&gt;&lt;hr size='1'&gt;Basic, Evasive, Greedy, Tank,&lt;br&gt;Ghost, Fast, Mimic, Immolator,&lt;br&gt;ToothDecay, Teleporter" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="pkg_model" vertex="1">
+          <mxGeometry x="1295" y="790" width="225" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="BasicEnemy" value="&lt;b&gt;BasicEnemy (R1)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="pkg_model" vertex="1">
+          <mxGeometry x="40" y="1120" width="160" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="EvasiveEnemy" value="&lt;b&gt;EvasiveEnemy (R6)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="pkg_model" vertex="1">
+          <mxGeometry x="215" y="1120" width="160" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="GreedyEnemy" value="&lt;b&gt;GreedyEnemy (R11)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="pkg_model" vertex="1">
+          <mxGeometry x="390" y="1120" width="160" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="TankEnemy" value="&lt;b&gt;TankEnemy (R16)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="pkg_model" vertex="1">
+          <mxGeometry x="565" y="1120" width="160" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="GhostEnemy" value="&lt;b&gt;GhostEnemy (R21)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="pkg_model" vertex="1">
+          <mxGeometry x="740" y="1120" width="160" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="FastEnemy" value="&lt;b&gt;FastEnemy (R26)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="pkg_model" vertex="1">
+          <mxGeometry x="915" y="1120" width="160" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="MimicEnemy" value="&lt;b&gt;MimicEnemy (R31)&lt;/b&gt;" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="pkg_model" vertex="1">
+          <mxGeometry x="1090" y="1120" width="160" height="75" as="geometry" />
+        </mxCell>
+        <mxCell id="ImmolatorEnemy" value="&lt;b&gt;ImmolatorEnemy (R36)&lt;/b&gt;&lt;hr size='1'&gt;+ Detonate (cross)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="pkg_model" vertex="1">
+          <mxGeometry x="1265" y="1120" width="160" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="ToothDecayEnemy" value="&lt;b&gt;ToothDecayEnemy (R41)&lt;/b&gt;&lt;hr size='1'&gt;+ MarkBrittle()" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="pkg_model" vertex="1">
+          <mxGeometry x="1440" y="1120" width="160" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="TeleporterEnemy" value="&lt;b&gt;TeleporterEnemy (R46)&lt;/b&gt;&lt;hr size='1'&gt;+ TeleportAppearRemaining" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="pkg_model" vertex="1">
+          <mxGeometry x="1615" y="1120" width="160" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#2e7d32;strokeWidth=1.1;exitX=1;exitY=0.85;exitDx=0;exitDy=0;entryX=0.35;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameBootstrapper" target="UnityMenuView">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="410" y="232" />
+              <mxPoint x="520" y="232" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#2e7d32;strokeWidth=1.1;exitX=1;exitY=0.85;exitDx=0;exitDy=0;entryX=0.35;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameBootstrapper" target="UnityGameView">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="410" y="232" />
+              <mxPoint x="767" y="232" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#2e7d32;strokeWidth=1.1;exitX=1;exitY=0.85;exitDx=0;exitDy=0;entryX=0.35;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameBootstrapper" target="UnityPauseView">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="410" y="232" />
+              <mxPoint x="1013" y="232" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#2e7d32;strokeWidth=1.1;exitX=1;exitY=0.85;exitDx=0;exitDy=0;entryX=0.35;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameBootstrapper" target="UnityTutorialView">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="410" y="232" />
+              <mxPoint x="1247" y="232" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#2e7d32;strokeWidth=1.1;exitX=1;exitY=0.85;exitDx=0;exitDy=0;entryX=0.35;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameBootstrapper" target="UnityTriviaView">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="410" y="232" />
+              <mxPoint x="1483" y="232" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#2e7d32;strokeWidth=1.1;exitX=1;exitY=0.85;exitDx=0;exitDy=0;entryX=0.35;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameBootstrapper" target="UnityStoreView">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="410" y="232" />
+              <mxPoint x="1713" y="232" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#2e7d32;strokeWidth=1.1;exitX=1;exitY=0.85;exitDx=0;exitDy=0;entryX=0.35;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameBootstrapper" target="UnityTaxView">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="410" y="232" />
+              <mxPoint x="1937" y="232" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#2e7d32;strokeWidth=1.1;exitX=1;exitY=0.85;exitDx=0;exitDy=0;entryX=0.35;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameBootstrapper" target="UnityGameOverView">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="410" y="232" />
+              <mxPoint x="2163" y="232" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_9" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#2e7d32;strokeWidth=1.1;exitX=1;exitY=0.85;exitDx=0;exitDy=0;entryX=0.35;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameBootstrapper" target="InputView">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="410" y="232" />
+              <mxPoint x="2387" y="232" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_10" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#2e7d32;strokeWidth=1.1;exitX=1;exitY=0.85;exitDx=0;exitDy=0;entryX=0.35;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameBootstrapper" target="GameLoopExecute">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="410" y="232" />
+              <mxPoint x="2607" y="232" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_11" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#2e7d32;strokeWidth=1.1;exitX=1;exitY=0.95;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameBootstrapper" target="UnityAudioService">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="410" y="265" />
+              <mxPoint x="1352" y="265" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#2e7d32;strokeWidth=1.2;exitX=1;exitY=0.95;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameBootstrapper" target="WonkaAudioLibrary">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="410" y="275" />
+              <mxPoint x="1632" y="275" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_13" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#ef6c00;strokeWidth=1.1;exitX=0;exitY=0.45;exitDx=0;exitDy=0;entryX=0.35;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameBootstrapper" target="MenuPresenter">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="70" y="155" />
+              <mxPoint x="70" y="755" />
+              <mxPoint x="525" y="755" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_14" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#ef6c00;strokeWidth=1.1;exitX=0;exitY=0.45;exitDx=0;exitDy=0;entryX=0.35;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameBootstrapper" target="GamePresenter">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="70" y="155" />
+              <mxPoint x="70" y="755" />
+              <mxPoint x="772" y="755" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_15" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#ef6c00;strokeWidth=1.1;exitX=0;exitY=0.45;exitDx=0;exitDy=0;entryX=0.35;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameBootstrapper" target="PausePresenter">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="70" y="155" />
+              <mxPoint x="70" y="755" />
+              <mxPoint x="1018" y="755" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_16" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#ef6c00;strokeWidth=1.1;exitX=0;exitY=0.45;exitDx=0;exitDy=0;entryX=0.35;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameBootstrapper" target="TutorialPresenter">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="70" y="155" />
+              <mxPoint x="70" y="755" />
+              <mxPoint x="1252" y="755" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_17" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#ef6c00;strokeWidth=1.1;exitX=0;exitY=0.45;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameBootstrapper" target="RoundHubPresenter">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="70" y="155" />
+              <mxPoint x="70" y="1040" />
+              <mxPoint x="1500" y="1040" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_18" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#ef6c00;strokeWidth=1.1;exitX=0;exitY=0.45;exitDx=0;exitDy=0;entryX=0.35;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameBootstrapper" target="GameOverPresenter">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="70" y="155" />
+              <mxPoint x="70" y="755" />
+              <mxPoint x="2168" y="755" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_19" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#ef6c00;strokeWidth=1.1;exitX=0;exitY=0.45;exitDx=0;exitDy=0;entryX=0.35;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameBootstrapper" target="InputPresenter">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="70" y="155" />
+              <mxPoint x="70" y="755" />
+              <mxPoint x="2392" y="755" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_20" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#ef6c00;strokeWidth=1.1;exitX=0;exitY=0.45;exitDx=0;exitDy=0;entryX=0.35;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameBootstrapper" target="ExecutePresenter">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="70" y="155" />
+              <mxPoint x="70" y="755" />
+              <mxPoint x="2612" y="755" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_21" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#c62828;strokeWidth=1.2;exitX=0;exitY=0.85;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameBootstrapper" target="GameConfig">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="15" y="225" />
+              <mxPoint x="15" y="2195" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_22" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#c62828;strokeWidth=1.1;exitX=0;exitY=0.9;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameBootstrapper" target="LocalStorage">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="-10" y="235" />
+              <mxPoint x="-10" y="2490" />
+              <mxPoint x="560" y="2490" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_23" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#c62828;strokeWidth=1.1;exitX=0;exitY=0.8;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameBootstrapper" target="UnityTextResourceLoader">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="15" y="215" />
+              <mxPoint x="15" y="2340" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_24" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#6a1b9a;strokeWidth=1.1;exitX=0;exitY=0.65;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameBootstrapper" target="FallbackTranslationService">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="40" y="190" />
+              <mxPoint x="40" y="1140" />
+              <mxPoint x="562" y="1140" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_25" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#6a1b9a;strokeWidth=1.1;exitX=0;exitY=0.7;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameBootstrapper" target="FallbackTriviaService">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="40" y="200" />
+              <mxPoint x="40" y="1550" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_26" value="&amp;lt;&amp;lt;creates&amp;gt;&amp;gt;" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.1;exitX=0;exitY=0.55;exitDx=0;exitDy=0;entryX=0.25;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameBootstrapper" target="GameManager">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="55" y="175" />
+              <mxPoint x="55" y="1130" />
+              <mxPoint x="1225" y="1130" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_27" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=block;endFill=0;strokeColor=#2e7d32;strokeWidth=1.2;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="UnityMenuView" target="IMenuView">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="545" y="" />
+              <mxPoint x="485" y="" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_28" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=block;endFill=0;strokeColor=#2e7d32;strokeWidth=1.2;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="UnityGameView" target="IGameView">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="792" y="" />
+              <mxPoint x="485" y="" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_29" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=block;endFill=0;strokeColor=#2e7d32;strokeWidth=1.2;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="UnityPauseView" target="IPauseView">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1038" y="" />
+              <mxPoint x="485" y="" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_30" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=block;endFill=0;strokeColor=#2e7d32;strokeWidth=1.2;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="UnityTutorialView" target="ITutorialView">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1272" y="" />
+              <mxPoint x="485" y="" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_31" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=block;endFill=0;strokeColor=#2e7d32;strokeWidth=1.2;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="UnityTriviaView" target="ITriviaView">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1508" y="" />
+              <mxPoint x="485" y="" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_32" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=block;endFill=0;strokeColor=#2e7d32;strokeWidth=1.2;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="UnityStoreView" target="IStoreView">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1738" y="" />
+              <mxPoint x="485" y="" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_33" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=block;endFill=0;strokeColor=#2e7d32;strokeWidth=1.2;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="UnityTaxView" target="ITaxView">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1962" y="" />
+              <mxPoint x="485" y="" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_34" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=block;endFill=0;strokeColor=#2e7d32;strokeWidth=1.2;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="UnityGameOverView" target="IGameOverView">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2188" y="" />
+              <mxPoint x="485" y="" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_35" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#2e7d32;strokeWidth=1.2;exitX=0.3;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="UnityGameView" target="WonkaProceduralSpriteCatalog">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="752" y="245" />
+              <mxPoint x="558" y="245" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_36" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#2e7d32;strokeWidth=1.2;exitX=0.7;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="UnityGameView" target="WorldPopupController">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="832" y="245" />
+              <mxPoint x="828" y="245" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_37" value="EntityVisualVisitor" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.1;exitX=0.85;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="UnityGameView" target="IEntityVisitor">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2945" y="485" />
+              <mxPoint x="2945" y="1150" />
+              <mxPoint x="1285" y="1150" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_38" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#2e7d32;strokeWidth=1.2;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="UnityAudioService" target="WonkaAudioLibrary">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_39" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=block;endFill=0;strokeColor=#6a1b9a;strokeWidth=1.2;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="UnityAudioService" target="IAudioService">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1352" y="480" />
+              <mxPoint x="95" y="480" />
+              <mxPoint x="95" y="1875" />
+              <mxPoint x="278" y="1875" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_40" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#6a1b9a;strokeWidth=1.2;exitX=0.6;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="UnityAudioService" target="IAudioPreferencesStorage">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1377" y="495" />
+              <mxPoint x="1045" y="495" />
+              <mxPoint x="1045" y="1875" />
+              <mxPoint x="728" y="1875" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_41" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#ef6c00;strokeWidth=1.2;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="InputView" target="InputPresenter">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2412" y="485" />
+              <mxPoint x="2412" y="755" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_42" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#ef6c00;strokeWidth=1.2;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameLoopExecute" target="ExecutePresenter">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2632" y="485" />
+              <mxPoint x="2632" y="755" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_43" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#f9a825;strokeWidth=1.1;exitX=0.75;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="ITutorialView" target="TutorialEnemyEntryDto">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1312" y="740" />
+              <mxPoint x="2432" y="740" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_44" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#f9a825;strokeWidth=1.1;exitX=0.75;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="IStoreView" target="StoreItemDto">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1778" y="750" />
+              <mxPoint x="2688" y="750" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_45" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.1;exitX=0.15;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="IGameView" target="IReadOnlyBoard">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="722" y="740" />
+              <mxPoint x="1035" y="740" />
+              <mxPoint x="1035" y="1675" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_46" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#ef6c00;strokeWidth=1.2;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="MenuPresenter" target="IMenuView">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_47" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#ef6c00;strokeWidth=1.2;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GamePresenter" target="IGameView">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_48" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#ef6c00;strokeWidth=1.2;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="PausePresenter" target="IPauseView">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_49" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#ef6c00;strokeWidth=1.2;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="TutorialPresenter" target="ITutorialView">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_50" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#ef6c00;strokeWidth=1.2;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="TriviaPresenter" target="ITriviaView">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_51" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#ef6c00;strokeWidth=1.2;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="StorePresenter" target="IStoreView">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_52" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#ef6c00;strokeWidth=1.2;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="TaxPresenter" target="ITaxView">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_53" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#ef6c00;strokeWidth=1.2;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameOverPresenter" target="IGameOverView">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_54" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;startArrow=diamondThin;startFill=1;endArrow=open;endFill=0;strokeColor=#ef6c00;strokeWidth=1.2;exitX=0.2;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="RoundHubPresenter" target="TriviaPresenter">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_55" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;startArrow=diamondThin;startFill=1;endArrow=open;endFill=0;strokeColor=#ef6c00;strokeWidth=1.2;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="RoundHubPresenter" target="StorePresenter">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_56" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;startArrow=diamondThin;startFill=1;endArrow=open;endFill=0;strokeColor=#ef6c00;strokeWidth=1.2;exitX=0.8;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="RoundHubPresenter" target="TaxPresenter">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_57" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#ef6c00;strokeWidth=1.2;exitX=0;exitY=0.3;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="RoundHubPresenter" target="GamePresenter">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="792" y="" />
+              <mxPoint x="1020" y="" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_58" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#ef6c00;strokeWidth=1.2;exitX=1;exitY=0.3;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="RoundHubPresenter" target="GameOverPresenter">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2187" y="" />
+              <mxPoint x="1020" y="" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_59" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.2;exitX=0.2;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="RoundHubPresenter" target="GameManager">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1635" y="1140" />
+              <mxPoint x="1285" y="1140" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_60" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.2;exitX=0.8;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="RoundHubPresenter" target="ISaveStorage">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1855" y="1150" />
+              <mxPoint x="1840" y="1150" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_61" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.2;exitX=0.8;exitY=1;exitDx=0;exitDy=0;entryX=0.3;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="MenuPresenter" target="GameManager">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="610" y="1130" />
+              <mxPoint x="1245" y="1130" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_62" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#ef6c00;strokeWidth=1.2;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="MenuPresenter" target="GamePresenter">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_63" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#6a1b9a;strokeWidth=1.2;exitX=0.2;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="MenuPresenter" target="ITranslationService">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="480" y="1145" />
+              <mxPoint x="280" y="1145" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_64" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.2;exitX=0.6;exitY=1;exitDx=0;exitDy=0;entryX=0.3;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="MenuPresenter" target="ISaveStorage">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="565" y="1155" />
+              <mxPoint x="1800" y="1155" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_65" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#6a1b9a;strokeWidth=1.2;exitX=0.1;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.3;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="MenuPresenter" target="IAudioService">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="460" y="1150" />
+              <mxPoint x="85" y="1150" />
+              <mxPoint x="85" y="1925" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_66" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;startArrow=diamondThin;startFill=1;endArrow=open;endFill=0;strokeColor=#ef6c00;strokeWidth=1.2;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="MenuPresenter" target="LocalizationSubscription">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_67" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.2;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.4;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GamePresenter" target="GameManager">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="792" y="1135" />
+              <mxPoint x="1270" y="1135" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_68" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#6a1b9a;strokeWidth=1.2;exitX=0.2;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GamePresenter" target="IAudioService">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="742" y="1155" />
+              <mxPoint x="90" y="1155" />
+              <mxPoint x="90" y="1945" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_69" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;startArrow=diamondThin;startFill=1;endArrow=open;endFill=0;strokeColor=#ef6c00;strokeWidth=1.2;exitX=0.35;exitY=1;exitDx=0;exitDy=0;entryX=0.8;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GamePresenter" target="LocalizationSubscription">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_70" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#ef6c00;strokeWidth=1.1;exitX=0.75;exitY=1;exitDx=0;exitDy=0;entryX=0.2;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GamePresenter" target="EnemyCatalogText">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_71" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.2;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.45;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="PausePresenter" target="GameManager">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1038" y="1138" />
+              <mxPoint x="1285" y="1138" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_72" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#ef6c00;strokeWidth=1.2;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="PausePresenter" target="TutorialPresenter">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_73" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#6a1b9a;strokeWidth=1.2;exitX=0.2;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.7;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="PausePresenter" target="IAudioService">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="988" y="1158" />
+              <mxPoint x="95" y="1158" />
+              <mxPoint x="95" y="1965" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_74" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#6a1b9a;strokeWidth=1.2;exitX=0.2;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="TutorialPresenter" target="ITutorialPreferencesStorage">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1222" y="1148" />
+              <mxPoint x="1025" y="1148" />
+              <mxPoint x="1025" y="1870" />
+              <mxPoint x="905" y="1870" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_75" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.2;exitX=0.8;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="TutorialPresenter" target="RoundEnemiesData">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1322" y="1125" />
+              <mxPoint x="2642" y="1125" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_76" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#ef6c00;strokeWidth=1.1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="TutorialPresenter" target="EnemyCatalogText">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_77" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;startArrow=diamondThin;startFill=1;endArrow=open;endFill=0;strokeColor=#ef6c00;strokeWidth=1.2;exitX=0.3;exitY=1;exitDx=0;exitDy=0;entryX=0.9;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="TutorialPresenter" target="LocalizationSubscription">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_78" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#6a1b9a;strokeWidth=1.2;exitX=0.2;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="TriviaPresenter" target="ITriviaService">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1458" y="1142" />
+              <mxPoint x="1035" y="1142" />
+              <mxPoint x="1035" y="1550" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_79" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.2;exitX=0.8;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="TriviaPresenter" target="TriviaRewardCalculator">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1558" y="1132" />
+              <mxPoint x="2570" y="1132" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_80" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#6a1b9a;strokeWidth=1.2;exitX=0.35;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.85;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="TriviaPresenter" target="IAudioService">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1488" y="1162" />
+              <mxPoint x="100" y="1162" />
+              <mxPoint x="100" y="1985" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_81" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.2;exitX=0.3;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="StorePresenter" target="StoreManager">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1708" y="1136" />
+              <mxPoint x="1840" y="1136" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_82" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.2;exitX=0.7;exitY=1;exitDx=0;exitDy=0;entryX=0.3;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="StorePresenter" target="TaxManager">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1768" y="1144" />
+              <mxPoint x="2060" y="1144" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_83" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.2;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.3;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="StorePresenter" target="Player">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1738" y="1152" />
+              <mxPoint x="1060" y="1152" />
+              <mxPoint x="1060" y="2005" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_84" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#f9a825;strokeWidth=1.1;exitX=0.8;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="StorePresenter" target="StoreItemDto">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1783" y="765" />
+              <mxPoint x="2688" y="765" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_85" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.2;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.7;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="TaxPresenter" target="TaxManager">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1962" y="1146" />
+              <mxPoint x="2120" y="1146" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_86" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.2;exitX=0.7;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.7;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="TaxPresenter" target="Player">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1992" y="1156" />
+              <mxPoint x="1068" y="1156" />
+              <mxPoint x="1068" y="2050" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_87" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.2;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.7;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameOverPresenter" target="GameManager">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2188" y="1128" />
+              <mxPoint x="1325" y="1128" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_88" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#ef6c00;strokeWidth=1.2;exitX=0.8;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameOverPresenter" target="MenuPresenter">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2233" y="1085" />
+              <mxPoint x="545" y="1085" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_89" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.2;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.8;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="InputPresenter" target="GameManager">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2412" y="1122" />
+              <mxPoint x="1350" y="1122" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_90" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#ef6c00;strokeWidth=1.2;exitX=0.2;exitY=1;exitDx=0;exitDy=0;entryX=0.8;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="InputPresenter" target="PausePresenter">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2367" y="1075" />
+              <mxPoint x="1088" y="1075" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_91" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.2;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.9;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="ExecutePresenter" target="GameManager">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2632" y="1116" />
+              <mxPoint x="1375" y="1116" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_92" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=block;endFill=0;strokeColor=#6a1b9a;strokeWidth=1.2;exitX=0;exitY=0.4;exitDx=0;exitDy=0;entryX=1;entryY=0.4;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="FallbackTranslationService" target="ITranslationService">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_93" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=block;endFill=0;strokeColor=#6a1b9a;strokeWidth=1.2;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="ApiTranslationService" target="ITranslationService">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_94" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=block;endFill=0;strokeColor=#6a1b9a;strokeWidth=1.2;exitX=0.2;exitY=0;exitDx=0;exitDy=0;entryX=0.8;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="LocalTranslationService" target="ITranslationService">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_95" value="primary" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#6a1b9a;strokeWidth=1.2;exitX=0.3;exitY=1;exitDx=0;exitDy=0;entryX=0.8;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="FallbackTranslationService" target="ApiTranslationService">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_96" value="fallback" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#6a1b9a;strokeWidth=1.2;exitX=0.7;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="FallbackTranslationService" target="LocalTranslationService">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_97" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#6a1b9a;strokeWidth=1.1;exitX=1;exitY=0.2;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="ApiTranslationService" target="SupportedLanguages">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="420" y="1345" />
+              <mxPoint x="842" y="1345" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_98" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#6a1b9a;strokeWidth=1.2;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.3;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="ApiTranslationService" target="IHttpClient">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="135" y="1420" />
+              <mxPoint x="135" y="1785" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_99" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#6a1b9a;strokeWidth=1.2;exitX=0.8;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="ApiTranslationService" target="ITranslationCache">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="350" y="1490" />
+              <mxPoint x="690" y="1490" />
+              <mxPoint x="690" y="1740" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_100" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#6a1b9a;strokeWidth=1.2;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="LocalTranslationService" target="ITextResourceLoader">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="900" y="1415" />
+              <mxPoint x="900" y="1740" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_101" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=block;endFill=0;strokeColor=#6a1b9a;strokeWidth=1.2;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="FallbackTriviaService" target="ITriviaService">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_102" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=block;endFill=0;strokeColor=#6a1b9a;strokeWidth=1.2;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GeminiTriviaService" target="ITriviaService">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_103" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=block;endFill=0;strokeColor=#6a1b9a;strokeWidth=1.2;exitX=0.2;exitY=0;exitDx=0;exitDy=0;entryX=0.8;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="LocalJsonTriviaService" target="ITriviaService">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_104" value="primary" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#6a1b9a;strokeWidth=1.2;exitX=0.3;exitY=1;exitDx=0;exitDy=0;entryX=0.8;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="FallbackTriviaService" target="GeminiTriviaService">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_105" value="fallback" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#6a1b9a;strokeWidth=1.2;exitX=0.7;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="FallbackTriviaService" target="LocalJsonTriviaService">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_106" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#6a1b9a;strokeWidth=1.2;exitX=1;exitY=0.2;exitDx=0;exitDy=0;entryX=1;entryY=0.8;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="FallbackTriviaService" target="ITranslationService">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="700" y="1525" />
+              <mxPoint x="700" y="1310" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_107" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#6a1b9a;strokeWidth=1.2;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GeminiTriviaService" target="IHttpClient">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_108" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#6a1b9a;strokeWidth=1.2;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.3;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="LocalJsonTriviaService" target="ITextResourceLoader">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="875" y="1680" />
+              <mxPoint x="875" y="1740" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_109" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#6a1b9a;strokeWidth=1.1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="ITriviaService" target="TriviaQuestion">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="278" y="1495" />
+              <mxPoint x="842" y="1495" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_110" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#6a1b9a;strokeWidth=1.1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="IHttpClient" target="HttpResponse">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_111" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=block;endFill=0;strokeColor=#6a1b9a;strokeWidth=1.2;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="NullAudioService" target="IAudioService">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_112" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=block;endFill=0;strokeColor=#c62828;strokeWidth=1.2;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameConfig" target="IGameConfig">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="60" y="2195" />
+              <mxPoint x="60" y="2055" />
+              <mxPoint x="1040" y="2055" />
+              <mxPoint x="1040" y="1465" />
+              <mxPoint x="1585" y="1465" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_113" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=block;endFill=0;strokeColor=#c62828;strokeWidth=1.2;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.3;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="UnityHttpClient" target="IHttpClient">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="560" y="2060" />
+              <mxPoint x="135" y="2060" />
+              <mxPoint x="135" y="1860" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_114" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=block;endFill=0;strokeColor=#c62828;strokeWidth=1.2;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="PlayerPrefsTranslationCache" target="ITranslationCache">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="842" y="2050" />
+              <mxPoint x="710" y="2050" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_115" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=block;endFill=0;strokeColor=#c62828;strokeWidth=1.2;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="UnityTextResourceLoader" target="ITextResourceLoader">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="278" y="2475" />
+              <mxPoint x="1015" y="2475" />
+              <mxPoint x="1015" y="1865" />
+              <mxPoint x="900" y="1865" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_116" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=block;endFill=0;strokeColor=#c62828;strokeWidth=1.2;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="LocalStorage" target="ISaveStorage">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="560" y="2480" />
+              <mxPoint x="1050" y="2480" />
+              <mxPoint x="1050" y="1465" />
+              <mxPoint x="1840" y="1465" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_117" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=block;endFill=0;strokeColor=#c62828;strokeWidth=1.2;exitX=0.3;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="PlayerPrefsAudioPreferencesStorage" target="IAudioPreferencesStorage">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="802" y="2065" />
+              <mxPoint x="728" y="2065" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_118" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=block;endFill=0;strokeColor=#c62828;strokeWidth=1.2;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="PlayerPrefsTutorialPreferencesStorage" target="ITutorialPreferencesStorage">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="990" y="2400" />
+              <mxPoint x="990" y="2055" />
+              <mxPoint x="905" y="2055" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_119" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;startArrow=diamondThin;startFill=1;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.2;exitX=0.3;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameManager" target="Board">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_120" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;startArrow=diamondThin;startFill=1;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.2;exitX=0.1;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameManager" target="Player">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1110" y="1425" />
+              <mxPoint x="1110" y="2030" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_121" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;startArrow=diamondThin;startFill=1;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.2;exitX=1;exitY=0.25;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameManager" target="StoreManager">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1460" y="1210" />
+              <mxPoint x="1840" y="1210" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_122" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;startArrow=diamondThin;startFill=1;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.2;exitX=1;exitY=0.15;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameManager" target="TaxManager">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1460" y="1200" />
+              <mxPoint x="2090" y="1200" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_123" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.2;exitX=1;exitY=0.45;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameManager" target="IRoundEndPolicy">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_124" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.2;exitX=0.75;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameManager" target="IWaveSpawner">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1360" y="1468" />
+              <mxPoint x="2072" y="1468" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_125" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.2;exitX=0.6;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameManager" target="IExplosionSystem">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1315" y="1460" />
+              <mxPoint x="1798" y="1460" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_126" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.2;exitX=0.85;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameManager" target="IEnemyFactory">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1390" y="1474" />
+              <mxPoint x="2352" y="1474" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_127" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.2;exitX=0.95;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameManager" target="RoundEnemiesData">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1425" y="1480" />
+              <mxPoint x="2642" y="1480" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_128" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.1;exitX=1;exitY=0.1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameManager" target="PlayerStatsCalculator">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1460" y="1192" />
+              <mxPoint x="2335" y="1192" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_129" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=block;endFill=0;strokeColor=#1565c0;strokeWidth=1.2;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameManager" target="ICombatEventSink">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1285" y="1455" />
+              <mxPoint x="1655" y="1455" />
+              <mxPoint x="1655" y="1675" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_130" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.1;exitX=0.9;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GameManager" target="SaveData">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1405" y="1455" />
+              <mxPoint x="2090" y="1455" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_131" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="StoreManager" target="UpgradeType">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1840" y="1205" />
+              <mxPoint x="2780" y="1205" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_132" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="ISaveStorage" target="SaveData">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_133" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=block;endFill=0;strokeColor=#1565c0;strokeWidth=1.2;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="Board" target="IReadOnlyBoard">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_134" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;startArrow=diamondThin;startFill=1;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.2;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="Board" target="Cell">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_135" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.1;exitX=0.8;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="Board" target="IEntryRule">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1335" y="1615" />
+              <mxPoint x="2072" y="1615" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_136" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="Cell" target="GridPos">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_137" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.2;exitX=1;exitY=0.8;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="Cell" target="Entity">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1655" y="1575" />
+              <mxPoint x="1655" y="1750" />
+              <mxPoint x="1692" y="1750" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_138" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.1;exitX=0;exitY=0.3;exitDx=0;exitDy=0;entryX=1;entryY=0.2;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="IExplosionSystem" target="Board">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1660" y="1515" />
+              <mxPoint x="1660" y="1475" />
+              <mxPoint x="1410" y="1475" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_139" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.1;exitX=0;exitY=0.7;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="IExplosionSystem" target="Explosion">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1665" y="1555" />
+              <mxPoint x="1665" y="1935" />
+              <mxPoint x="1778" y="1935" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_140" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.2;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="IWaveSpawner" target="IEnemyFactory">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_141" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.2;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="IWaveSpawner" target="RoundEnemiesData">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2072" y="1470" />
+              <mxPoint x="2642" y="1470" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_142" value="prototypes" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="IEnemyFactory" target="Enemy">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2352" y="1605" />
+              <mxPoint x="2165" y="1605" />
+              <mxPoint x="2165" y="1925" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_143" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.1;exitX=0.8;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="IEnemyFactory" target="EnemyType">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2417" y="1600" />
+              <mxPoint x="2498" y="1600" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_144" value="UnlockRound" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.8;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="RoundEnemiesData" target="Enemy">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2642" y="1610" />
+              <mxPoint x="2875" y="1610" />
+              <mxPoint x="2875" y="1925" />
+              <mxPoint x="2248" y="1925" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_145" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=block;endFill=0;strokeColor=#1565c0;strokeWidth=1.2;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="ExplosionCollision" target="ICollisionResolver">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_146" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=block;endFill=0;strokeColor=#1565c0;strokeWidth=1.2;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="CoinCollision" target="ICollisionResolver">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2772" y="1735" />
+              <mxPoint x="2332" y="1735" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_147" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="ICollisionResolver" target="ICombatEventSink">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_148" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.2;exitX=1;exitY=0.3;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="Explosion" target="ExplosionCollision">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1910" y="1995" />
+              <mxPoint x="1910" y="1745" />
+              <mxPoint x="2568" y="1745" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_149" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.2;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="Coin" target="CoinCollision">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1530" y="1930" />
+              <mxPoint x="1925" y="1930" />
+              <mxPoint x="1925" y="1755" />
+              <mxPoint x="2772" y="1755" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_150" value="Accept" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="Entity" target="IEntityVisitor">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_151" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=block;endFill=0;strokeColor=#1565c0;strokeWidth=1.3;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.2;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="Player" target="Entity">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1258" y="1935" />
+              <mxPoint x="1612" y="1935" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_152" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=block;endFill=0;strokeColor=#1565c0;strokeWidth=1.3;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.4;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="Coin" target="Entity">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1530" y="1935" />
+              <mxPoint x="1672" y="1935" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_153" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=block;endFill=0;strokeColor=#1565c0;strokeWidth=1.3;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.6;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="Explosion" target="Entity">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1778" y="1935" />
+              <mxPoint x="1727" y="1935" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_154" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=block;endFill=0;strokeColor=#1565c0;strokeWidth=1.3;exitX=0.2;exitY=0;exitDx=0;exitDy=0;entryX=0.85;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="Enemy" target="Entity">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2078" y="1920" />
+              <mxPoint x="1787" y="1920" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_155" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="Coin" target="CoinType">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_156" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="Enemy" target="EnemyType">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_full_uml_157" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=block;endFill=0;strokeColor=#1565c0;strokeWidth=1.3;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="BasicEnemy" target="Enemy">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1210" y="2255" />
+              <mxPoint x="2168" y="2255" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_158" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=block;endFill=0;strokeColor=#1565c0;strokeWidth=1.3;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="EvasiveEnemy" target="Enemy">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1385" y="2255" />
+              <mxPoint x="2168" y="2255" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_159" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=block;endFill=0;strokeColor=#1565c0;strokeWidth=1.3;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GreedyEnemy" target="Enemy">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1560" y="2255" />
+              <mxPoint x="2168" y="2255" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_160" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=block;endFill=0;strokeColor=#1565c0;strokeWidth=1.3;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="TankEnemy" target="Enemy">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1735" y="2255" />
+              <mxPoint x="2168" y="2255" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_161" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=block;endFill=0;strokeColor=#1565c0;strokeWidth=1.3;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="GhostEnemy" target="Enemy">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1910" y="2255" />
+              <mxPoint x="2168" y="2255" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_162" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=block;endFill=0;strokeColor=#1565c0;strokeWidth=1.3;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="FastEnemy" target="Enemy">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2085" y="2255" />
+              <mxPoint x="2168" y="2255" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_163" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=block;endFill=0;strokeColor=#1565c0;strokeWidth=1.3;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="MimicEnemy" target="Enemy">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2260" y="2255" />
+              <mxPoint x="2168" y="2255" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_164" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=block;endFill=0;strokeColor=#1565c0;strokeWidth=1.3;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="ImmolatorEnemy" target="Enemy">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2435" y="2255" />
+              <mxPoint x="2168" y="2255" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_165" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=block;endFill=0;strokeColor=#1565c0;strokeWidth=1.3;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="ToothDecayEnemy" target="Enemy">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2610" y="2255" />
+              <mxPoint x="2168" y="2255" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_full_uml_166" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=block;endFill=0;strokeColor=#1565c0;strokeWidth=1.3;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="TeleporterEnemy" target="Enemy">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="2785" y="2255" />
+              <mxPoint x="2168" y="2255" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="simple_uml" name="2. Diagrama Simplificado (Capas y MVP)">
+    <mxGraphModel fold="1" pageWidth="1600" dx="1800" tooltips="1" guides="1" connect="1" grid="1" shadow="0" math="0" pageHeight="1200" dy="1200" gridSize="10" pageScale="1" page="0" arrows="1">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" value="Paquetes y Clases" parent="0" />
+        <mxCell id="layer_edges" value="Conexiones" parent="0" />
+        <mxCell id="s_views" value="&amp;lt;&amp;lt;asmdef&amp;gt;&amp;gt; IncrementalExplosions.Views  (UnityEngine.UI)" style="swimlane;whiteSpace=wrap;html=1;startSize=32;rounded=1;arcSize=4;fillColor=#c8e6c9;strokeColor=#2e7d32;strokeWidth=2;swimlaneFillColor=#e8f5e9;fontStyle=1;fontSize=14;align=left;spacingLeft=12;" parent="1" vertex="1">
+          <mxGeometry x="120" y="40" width="1120" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="s_boot" value="&lt;i&gt;&amp;lt;&amp;lt;Composition Root&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;GameBootstrapper&lt;/b&gt;&lt;hr size='1'&gt;Instancia y cablea todas las capas" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#2e7d32;strokeWidth=1.2;" parent="s_views" vertex="1">
+          <mxGeometry x="30" y="50" width="230" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="s_uiviews" value="&lt;b&gt;Vistas Pasivas (10 MonoBehaviours)&lt;/b&gt;&lt;hr size='1'&gt;UnityMenu/Game/Pause/Tutorial/Trivia/Store/Tax/GameOverView&lt;br&gt;InputView, GameLoopExecute, WorldPopupController" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#2e7d32;strokeWidth=1.2;" parent="s_views" vertex="1">
+          <mxGeometry x="300" y="50" width="390" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="s_audio" value="&lt;b&gt;UnityAudioService + WonkaAudioLibrary&lt;/b&gt;&lt;hr size='1'&gt;5 BGM CC-BY 4.0 (crossfade/ducking) + SFX WAV" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#2e7d32;strokeWidth=1.2;" parent="s_views" vertex="1">
+          <mxGeometry x="730" y="50" width="350" height="95" as="geometry" />
+        </mxCell>
+        <mxCell id="s_contracts" value="&amp;lt;&amp;lt;asmdef&amp;gt;&amp;gt; IncrementalExplosions.ViewContracts  (C# puro &amp;#183; noEngineReferences: true)" style="swimlane;whiteSpace=wrap;html=1;startSize=32;rounded=1;arcSize=4;fillColor=#fff59d;strokeColor=#f9a825;strokeWidth=2;swimlaneFillColor=#fffde7;fontStyle=1;fontSize=14;align=left;spacingLeft=12;" parent="1" vertex="1">
+          <mxGeometry x="120" y="260" width="1120" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="s_iviews" value="&lt;i&gt;&amp;lt;&amp;lt;interfaces&amp;gt;&amp;gt;&lt;/i&gt;&lt;br&gt;&lt;b&gt;Contratos I*View + DTOs&lt;/b&gt;&lt;hr size='1'&gt;IMenuView, IGameView, IPauseView, ITutorialView, ITriviaView, IStoreView, ITaxView, IGameOverView" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#f9a825;strokeWidth=1.2;" parent="s_contracts" vertex="1">
+          <mxGeometry x="300" y="45" width="520" height="65" as="geometry" />
+        </mxCell>
+        <mxCell id="s_pres" value="&amp;lt;&amp;lt;asmdef&amp;gt;&amp;gt; IncrementalExplosions.Presenters  (C# puro &amp;#183; noEngineReferences: true)" style="swimlane;whiteSpace=wrap;html=1;startSize=32;rounded=1;arcSize=4;fillColor=#ffe0b2;strokeColor=#ef6c00;strokeWidth=2;swimlaneFillColor=#fff3e0;fontStyle=1;fontSize=14;align=left;spacingLeft=12;" parent="1" vertex="1">
+          <mxGeometry x="120" y="435" width="1120" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="s_plist" value="&lt;b&gt;Presentadores por Pantalla (MVP)&lt;/b&gt;&lt;hr size='1'&gt;MenuPresenter, GamePresenter, PausePresenter, TutorialPresenter&lt;br&gt;GameOverPresenter, InputPresenter, ExecutePresenter, LocalizationSubscription" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#ef6c00;strokeWidth=1.2;" parent="s_pres" vertex="1">
+          <mxGeometry x="60" y="50" width="470" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="s_hub" value="&lt;b&gt;RoundHubPresenter (Coordinador entre rondas)&lt;/b&gt;&lt;hr size='1'&gt;Orquesta TriviaPresenter -&amp;gt; StorePresenter -&amp;gt; TaxPresenter -&amp;gt; NextRound / GameOver" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#ef6c00;strokeWidth=1.2;" parent="s_pres" vertex="1">
+          <mxGeometry x="580" y="50" width="480" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="s_model" value="&amp;lt;&amp;lt;asmdef&amp;gt;&amp;gt; IncrementalExplosions.Core :: Model  (C# puro &amp;#183; noEngineReferences: true)" style="swimlane;whiteSpace=wrap;html=1;startSize=32;rounded=1;arcSize=4;fillColor=#bbdefb;strokeColor=#1565c0;strokeWidth=2;swimlaneFillColor=#e3f2fd;fontStyle=1;fontSize=14;align=left;spacingLeft=12;" parent="1" vertex="1">
+          <mxGeometry x="120" y="645" width="540" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="s_gm" value="&lt;b&gt;GameManager + IRoundEndPolicy&lt;/b&gt;&lt;hr size='1'&gt;Orquestacion de rondas y combate" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="s_model" vertex="1">
+          <mxGeometry x="25" y="45" width="240" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="s_grid" value="&lt;b&gt;Board (20x20) + Entity + IEntityVisitor&lt;/b&gt;&lt;hr size='1'&gt;GridPos, Player, Coin, Explosion, IReadOnlyBoard" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="s_model" vertex="1">
+          <mxGeometry x="285" y="45" width="235" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="s_enemies" value="&lt;b&gt;Enemy (10 subclases) + EnemyFactory&lt;/b&gt;&lt;hr size='1'&gt;Prototype/Factory sin switch + WaveSpawner&lt;br&gt;Collisions: IEntryRule, ICollisionResolver" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="s_model" vertex="1">
+          <mxGeometry x="25" y="150" width="240" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="s_econ" value="&lt;b&gt;Economia y Persistencia&lt;/b&gt;&lt;hr size='1'&gt;StoreManager, TaxManager (saturados)&lt;br&gt;TriviaRewardCalculator, ISaveStorage" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#1565c0;strokeWidth=1.2;" parent="s_model" vertex="1">
+          <mxGeometry x="285" y="150" width="235" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="s_serv" value="&amp;lt;&amp;lt;asmdef&amp;gt;&amp;gt; IncrementalExplosions.Core :: Services  (C# puro &amp;#183; noEngineReferences: true)" style="swimlane;whiteSpace=wrap;html=1;startSize=32;rounded=1;arcSize=4;fillColor=#e1bee7;strokeColor=#6a1b9a;strokeWidth=2;swimlaneFillColor=#f3e5f5;fontStyle=1;fontSize=14;align=left;spacingLeft=12;" parent="1" vertex="1">
+          <mxGeometry x="700" y="645" width="540" height="260" as="geometry" />
+        </mxCell>
+        <mxCell id="s_trivia" value="&lt;b&gt;ITriviaService (Fallback)&lt;/b&gt;&lt;hr size='1'&gt;GeminiTriviaService (Worker Proxy)&lt;br&gt;-&amp;gt; LocalJsonTriviaService (60 preg.)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#6a1b9a;strokeWidth=1.2;" parent="s_serv" vertex="1">
+          <mxGeometry x="25" y="45" width="235" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="s_i18n" value="&lt;b&gt;ITranslationService (Fallback)&lt;/b&gt;&lt;hr size='1'&gt;ApiTranslationService (MyMemory + sonda)&lt;br&gt;-&amp;gt; LocalTranslationService (ES/EN)" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#6a1b9a;strokeWidth=1.2;" parent="s_serv" vertex="1">
+          <mxGeometry x="280" y="45" width="235" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="s_ports" value="&lt;b&gt;Puertos Puros (DIP)&lt;/b&gt;&lt;hr size='1'&gt;IHttpClient, ITranslationCache, ITextResourceLoader, IAudioService, IAudioPreferencesStorage, ITutorialPreferencesStorage" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#6a1b9a;strokeWidth=1.2;" parent="s_serv" vertex="1">
+          <mxGeometry x="25" y="150" width="490" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="s_infra" value="&amp;lt;&amp;lt;asmdef&amp;gt;&amp;gt; IncrementalExplosions.Infrastructure  (UnityEngine)" style="swimlane;whiteSpace=wrap;html=1;startSize=32;rounded=1;arcSize=4;fillColor=#ffcdd2;strokeColor=#c62828;strokeWidth=2;swimlaneFillColor=#ffebee;fontStyle=1;fontSize=14;align=left;spacingLeft=12;" parent="1" vertex="1">
+          <mxGeometry x="700" y="960" width="540" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="s_adapters" value="&lt;b&gt;Adaptadores Concretos de Unity&lt;/b&gt;&lt;hr size='1'&gt;GameConfig (ScriptableObject), UnityHttpClient, LocalStorage, UnityTextResourceLoader, PlayerPrefs*Storage/Cache" style="rounded=0;whiteSpace=wrap;html=1;align=left;verticalAlign=top;spacingLeft=6;spacingRight=6;spacingTop=4;spacingBottom=4;fontSize=11;fillColor=#ffffff;strokeColor=#c62828;strokeWidth=1.2;" parent="s_infra" vertex="1">
+          <mxGeometry x="25" y="45" width="490" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="e_simple_uml_1" value="wires" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#2e7d32;strokeWidth=1.1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="s_boot" target="s_uiviews">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_simple_uml_2" value="wires" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#ef6c00;strokeWidth=1.1;exitX=0;exitY=0.35;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="s_boot" target="s_plist">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="70" y="123" />
+              <mxPoint x="70" y="527" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_simple_uml_3" value="wires" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.1;exitX=0;exitY=0.6;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="s_boot" target="s_gm">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="45" y="147" />
+              <mxPoint x="45" y="732" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_simple_uml_4" value="wires" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=open;endFill=0;strokeColor=#c62828;strokeWidth=1.1;exitX=0;exitY=0.85;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="s_boot" target="s_adapters">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="20" y="170" />
+              <mxPoint x="20" y="1045" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_simple_uml_5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=block;endFill=0;strokeColor=#2e7d32;strokeWidth=1.2;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.35;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="s_uiviews" target="s_iviews">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_simple_uml_6" value="IAudioService" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=block;endFill=0;strokeColor=#6a1b9a;strokeWidth=1.2;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="s_audio" target="s_ports">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1290" y="137" />
+              <mxPoint x="1290" y="840" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_simple_uml_7" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#ef6c00;strokeWidth=1.2;exitX=0.75;exitY=0;exitDx=0;exitDy=0;entryX=0.3;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="s_plist" target="s_iviews">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_simple_uml_8" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#ef6c00;strokeWidth=1.2;exitX=0.3;exitY=0;exitDx=0;exitDy=0;entryX=0.75;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="s_hub" target="s_iviews">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_simple_uml_9" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.2;exitX=0.3;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="s_plist" target="s_gm">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="320" y="615" />
+              <mxPoint x="265" y="615" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_simple_uml_10" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#1565c0;strokeWidth=1.2;exitX=0.2;exitY=1;exitDx=0;exitDy=0;entryX=0.8;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="s_hub" target="s_gm">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="796" y="622" />
+              <mxPoint x="337" y="622" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_simple_uml_11" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#6a1b9a;strokeWidth=1.2;exitX=0.85;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="s_plist" target="s_i18n">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="580" y="610" />
+              <mxPoint x="1098" y="610" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_simple_uml_12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;endArrow=open;endFill=0;strokeColor=#6a1b9a;strokeWidth=1.2;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="s_hub" target="s_trivia">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="940" y="625" />
+              <mxPoint x="842" y="625" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_simple_uml_13" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=block;endFill=0;strokeColor=#c62828;strokeWidth=1.2;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="s_adapters" target="s_ports">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_simple_uml_14" value="ISaveStorage" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=16;jumpStyle=arc;jumpSize=6;html=1;fontSize=10;dashed=1;endArrow=block;endFill=0;strokeColor=#c62828;strokeWidth=1.2;exitX=0.15;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" parent="layer_edges" edge="1" source="s_adapters" target="s_econ">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="800" y="932" />
+              <mxPoint x="522" y="932" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
